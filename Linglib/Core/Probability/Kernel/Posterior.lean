@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.MeasureTheory.Measure.Dirac
 public import Linglib.Core.Probability.Kernel.Composition.Lemmas
 public import Mathlib.Probability.Kernel.Invariance
 public import Mathlib.Probability.Kernel.Posterior
@@ -32,6 +33,8 @@ prior invariant.
 * `ProbabilityTheory.posterior_apply_eq_smul_withDensity`: at an observation of positive mass,
   `(κ†μ) x = ((κ ∘ₘ μ) {x})⁻¹ • μ.withDensity (fun ω ↦ κ ω {x})`.
 * `ProbabilityTheory.posterior_apply_singleton`: `(κ†μ) x {ω} = μ {ω} * κ ω {x} / (κ ∘ₘ μ) {x}`.
+* `ProbabilityTheory.posterior_comp_apply_singleton_ne_zero_iff`: from a state the prior charges,
+  the chain `κ†μ ∘ₖ κ` steps to the states the prior charges that share an observation with it.
 * `ProbabilityTheory.posterior_apply_eq_cond`: if the likelihood of `x` is a positive constant on
   `s` and zero off it, `(κ†μ) x = μ[|s]`.
 * `ProbabilityTheory.posterior_deterministic_eq_cond`, `ProbabilityTheory.posterior_apply_eq_self`:
@@ -127,6 +130,25 @@ theorem posterior_apply_singleton_ne_zero_iff {x : 𝓧} (hx : (κ ∘ₘ μ) {x
   rw [posterior_apply_singleton κ μ hx, ne_eq, ENNReal.div_eq_zero_iff, mul_eq_zero, not_or,
     not_or]
   exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, measure_ne_top _ _⟩⟩
+
+/-- From a state the prior charges, the chain that observes and then draws from the posterior
+steps to exactly the states the prior charges that share an observation with it. -/
+theorem posterior_comp_apply_singleton_ne_zero_iff [Fintype 𝓧] {ω : Ω} (hω : μ {ω} ≠ 0) (ω' : Ω) :
+    (κ†μ ∘ₖ κ) ω {ω'} ≠ 0 ↔ μ {ω'} ≠ 0 ∧ ∃ x, κ ω {x} ≠ 0 ∧ κ ω' {x} ≠ 0 := by
+  rw [Kernel.comp_apply_singleton_ne_zero_iff]
+  refine ⟨fun ⟨x, hx, h⟩ ↦ ?_, fun ⟨h, x, hx, hx'⟩ ↦ ⟨x, hx, ?_⟩⟩
+  · obtain ⟨h₁, h₂⟩ := (posterior_apply_singleton_ne_zero_iff κ μ
+      (Measure.comp_apply_singleton_ne_zero κ μ hω hx) ω').1 h
+    exact ⟨h₁, x, hx, h₂⟩
+  · exact (posterior_apply_singleton_ne_zero_iff κ μ
+      (Measure.comp_apply_singleton_ne_zero κ μ hω hx) ω').2 ⟨h, hx'⟩
+
+/-- The chain that observes and then draws from the posterior can stay at any state the prior
+charges. -/
+theorem posterior_comp_apply_self_ne_zero [Fintype 𝓧] [IsMarkovKernel κ] {ω : Ω}
+    (hω : μ {ω} ≠ 0) : (κ†μ ∘ₖ κ) ω {ω} ≠ 0 := by
+  obtain ⟨x, hx⟩ := Measure.exists_measure_singleton_ne_zero (κ ω)
+  exact (posterior_comp_apply_singleton_ne_zero_iff κ μ hω ω).2 ⟨hω, x, hx, hx⟩
 
 theorem posterior_real_singleton {x : 𝓧} (hx : (κ ∘ₘ μ) {x} ≠ 0) (ω : Ω) :
     ((κ†μ) x).real {ω} = μ.real {ω} * (κ ω).real {x} / (κ ∘ₘ μ).real {x} := by

@@ -5,48 +5,55 @@ public import Linglib.Core.Probability.Kernel.Composition.Lemmas
 public import Linglib.Core.Probability.Kernel.Invariance
 public import Linglib.Core.Probability.Kernel.Posterior
 public import Linglib.Core.Probability.UniformOn
-public import Linglib.Core.MeasureTheory.Measure.Dirac
+public import Mathlib.Probability.Distributions.Bernoulli
 
 /-!
 # Griffiths and Kalish (2007): Language Evolution by Iterated Learning With Bayesian Agents
 
-With a production kernel $\kappa$ and a learning kernel $L$, the languages of successive learners
-form a Markov chain with transition $L \circ \kappa$. Learners who sample from the posterior under
-a prior $\mu$ [keep the prior stationary](##ProbabilityTheory.invariant_posterior_comp). Between
-two languages with noisy production, learners who take a language of greatest posterior mass have
-[one stationary distribution, the same for every bias the model
-allows](##invariant_mapLearner_comp_produce_iff), so they [keep the prior only when it already has
-that value](##invariant_mapLearner_comp_produce_prior_iff), and their chain [converges to that
-distribution](##tendsto_pow_mapLearner_comp_produce) from any start.
+In iterated learning each learner sees data produced by the previous learner and adopts a
+language. With a production kernel $\kappa$ from languages to data and a learning kernel $L$ from
+data to languages, the languages of successive learners form a Markov chain with transition
+$L \circ \kappa$.
+
+A learner who samples from the posterior under a prior $\mu$ has $L = \kappa^\dagger_\mu$, and the
+chain keeps $\mu$ stationary. A learner who takes a language of greatest posterior mass, choosing
+uniformly among ties, is the MAP learner.
+
+Both chains are worked out for two languages $L_1$ and $L_2$. A datum is an object $x$ drawn
+from a fixed distribution $P$ together with a speaker's answer to whether $x$ elicits the
+utterance; a speaker of $L_i$ answers as $L_i$ does with probability $1 - \varepsilon$. The prior
+gives $L_1$ probability $\alpha$, and $s$ is the mass of the objects on which the two languages
+agree. Unless $s = 0$ and $\varepsilon = 0$, the sampling chain has the prior as its only
+stationary distribution and converges to it from any start. For $\alpha > 1/2$ and
+$\varepsilon < 1/2$ the MAP chain moves from $L_1$ to $L_2$ with probability
+$(1 - s)\,\varepsilon\,\rho$ and stays at $L_2$ with probability $(1 - s)(1 - \varepsilon)\,\rho$,
+where $\rho$ is $1$, $1/2$ or $0$ as $\varepsilon$ is below, at or above $1 - \alpha$. Below
+$1 - \alpha$ its only stationary distribution gives $L_1$ probability
+$(s + (1 - s)\varepsilon) / (s + 2 (1 - s)\varepsilon)$, whatever the value of $\alpha$, and the
+chain converges to it at rate $(1 - s)(1 - 2\varepsilon)$; above $1 - \alpha$ the chain is
+absorbed in $L_1$.
 
 ## Implementation notes
 
-* Stationarity is mathlib's `Kernel.Invariant`; the chains are compositions of kernels, so they get
-  no definitions. The sampling results hold for any likelihood on a standard Borel space of
-  languages, as the paper's first note says finiteness is not necessary, so they live with the
-  posterior in `Linglib/Core/Probability/Kernel/Posterior.lean`. There the sampler also keeps the
-  data at the prior predictive (`ProbabilityTheory.invariant_comp_posterior`) and, as a Gibbs
-  sampler, the joint (`ProbabilityTheory.invariant_id_prod_comp_prodMkLeft_posterior`).
-* The sampling learner is mathlib's posterior `κ†μ`, which is fixed only up to a null set of data.
-  `ProbabilityTheory.invariant_comp_of_ae_eq_posterior` therefore takes any learner that agrees
-  with it on the data the prior predicts.
-* The MAP learner (eq. (41)) chooses uniformly among tied languages. On a datum no language
-  produces, every language ties.
-* In the two-language model the parameters are real: the prior `α` of `L₁`, the production noise
-  `ε`, and the agreement `s`, the mass of the objects on which the languages agree. The paper's
-  conditions `α > 1/2` and `ε < 1 - α` already give `ε < 1/2`. The characterization of the MAP
-  chain's stationary distribution assumes `0 < ε`, which makes `q₁₂ + q₂₁ = s + 2 (1 - s) ε`
-  positive.
+* Stationarity is mathlib's `Kernel.Invariant`, and the chains are compositions of kernels, so
+  they get no definitions. The stationarity of the prior under sampling holds for any likelihood
+  on a standard Borel space of languages and is stated with the posterior, as
+  `ProbabilityTheory.invariant_posterior_comp`.
+* The sampling learner is mathlib's posterior `κ†μ`, which is determined only up to a null set of
+  data. The chain's steps from a language of positive prior mass do not depend on the version.
+* On a datum no language produces, every language ties and the MAP learner chooses uniformly.
+* The prior is mathlib's Bernoulli measure `Ber(one, two, α)` and the speaker's answer is
+  `Ber(b, !b, σ ε)` at the language's answer `b`, with `α` and `ε` in the unit interval, so the
+  kernels are Markov kernels with no side conditions.
+* The stationary distribution of a chain on the two languages is given by its mass at `L₁`.
 
 ## TODO
 
-* Eq. (8), convergence of an ergodic finite chain to its stationary distribution from any start,
-  is imported by the paper from Markov chain theory. Mathlib has `Kernel.IsIrreducible` and
-  `Matrix.IsPrimitive` but no Perron–Frobenius or Doeblin convergence theorem for finite Markov
-  kernels; once it does, the sampler's convergence to the prior follows. Here only the two-state
-  case is proved.
-* §6's compositionality simulations (eqs. (44)–(45)) and §7's population dynamics are not
-  formalized.
+* Convergence of an ergodic finite chain to its stationary distribution from any start is a
+  result of Markov chain theory that is not proved here. Mathlib has `Kernel.IsIrreducible` and
+  `Matrix.IsPrimitive` but no convergence theorem for finite Markov kernels, so convergence is
+  proved here for the two-language chains only.
+* The compositionality simulations and the population dynamics are not formalized.
 
 ## References
 
@@ -57,7 +64,7 @@ distribution](##tendsto_pow_mapLearner_comp_produce) from any start.
 
 namespace GriffithsKalish2007
 
-open MeasureTheory ProbabilityTheory Finset Filter
+open MeasureTheory ProbabilityTheory Finset Filter unitInterval
 open scoped ENNReal Topology
 
 /-! ### The MAP learner -/
@@ -114,302 +121,388 @@ end Language
 
 open Language
 
+-- Between two languages the MAP learner takes the one of greater prior times likelihood and
+-- splits a tie evenly.
+theorem mapLearner_real_two {D : Type*} [MeasurableSpace D] [Countable D]
+    [MeasurableSingletonClass D] (κ : Kernel Language D) [IsFiniteKernel κ] (μ : Measure Language)
+    [IsFiniteMeasure μ] (d : D) :
+    (mapLearner κ μ d).real {two} =
+      if μ.real {one} * (κ one).real {d} < μ.real {two} * (κ two).real {d} then 1
+      else if μ.real {two} * (κ two).real {d} < μ.real {one} * (κ one).real {d} then 0
+      else 2⁻¹ := by
+  have h (i j : Language) : μ {i} * κ i {d} < μ {j} * κ j {d} ↔
+      μ.real {i} * (κ i).real {d} < μ.real {j} * (κ j).real {d} := by
+    simp only [measureReal_def, ← ENNReal.toReal_mul]
+    exact (ENNReal.toReal_lt_toReal (ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _))
+      (ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _))).symm
+  rw [mapLearner_apply, Language.argmax_eq, uniformOn_finset_real_singleton]
+  simp only [h]
+  by_cases h₁ : μ.real {one} * (κ one).real {d} < μ.real {two} * (κ two).real {d}
+  · simp [h₁, lt_asymm h₁]
+  by_cases h₂ : μ.real {two} * (κ two).real {d} < μ.real {one} * (κ one).real {d}
+  · simp [h₁, h₂]
+  · simp [h₁, h₂, univ_eq]
+
 /-! #### The two-language model
 
-The learners see one object `x`, drawn from `P` whatever the language, and whether it elicits the
-utterance (`y`). Language `i` elicits the utterance on the objects of `G i`, and a speaker answers
-correctly with chance `1 - ε`. -/
+The learners see one object `x`, drawn from `P` whatever the language, and a speaker's answer to
+whether it elicits the utterance. Language `i` elicits the utterance on the objects of `G i`, and
+a speaker answers as the language does with probability `1 - ε`. -/
 
-variable {X : Type*} [Fintype X] [MeasurableSpace X] [MeasurableSingletonClass X]
-  (P : Measure X) (G : Language → Set X) [∀ i, DecidablePred (· ∈ G i)] (ε : ℝ)
+variable {X : Type*} [MeasurableSpace X] [MeasurableSingletonClass X]
+  (P : Measure X) (G : Language → Set X) [∀ i, DecidablePred (· ∈ G i)] (ε : I)
 
-/-- Eq. (20): the production kernel of the two-language model. -/
-noncomputable def produce : Kernel Language (X × Bool) :=
-  Kernel.ofFunOfCountable fun i ↦ ∑ d,
-    ENNReal.ofReal (P.real {d.1} * if d.2 = decide (d.1 ∈ G i) then 1 - ε else ε) • Measure.dirac d
+/-- §3.2: a speaker of language `i` says whether an object elicits the utterance, and answers as
+the language does with probability `1 - ε`. -/
+noncomputable def answer [Countable X] (i : Language) : Kernel X Bool :=
+  Kernel.ofFunOfCountable fun x ↦ Ber(decide (x ∈ G i), !decide (x ∈ G i), σ ε)
 
-/-- §3.2: the prior gives `L₁` probability `α`. -/
-noncomputable def prior (α : ℝ) : Measure Language :=
-  ∑ i, ENNReal.ofReal (match i with | .one => α | .two => 1 - α) • Measure.dirac i
+/-- Eq. (20): a speaker produces an object drawn from `P` and an answer for it. -/
+noncomputable def produce [Countable X] : Kernel Language (X × Bool) :=
+  Kernel.ofFunOfCountable fun i ↦ P ⊗ₘ answer G ε i
 
-instance (i : Language) : IsFiniteMeasure (produce P G ε i) :=
-  inferInstanceAs (IsFiniteMeasure (∑ b, _ • Measure.dirac b))
+/-- §4.3: the agreement `s` of the two languages, the mass of the objects that elicit the
+utterance in both or in neither. -/
+noncomputable abbrev agreement : ℝ := P.real {x | x ∈ G one ↔ x ∈ G two}
 
-instance : IsFiniteKernel (produce P G ε) :=
-  ⟨⟨∑ i, produce P G ε i Set.univ, ENNReal.sum_lt_top.2 fun _ _ ↦ measure_lt_top _ _,
-    fun i ↦ single_le_sum (f := fun i ↦ produce P G ε i Set.univ) (fun _ _ ↦ zero_le)
-      (mem_univ i)⟩⟩
+variable [Fintype X]
 
-instance (α : ℝ) : IsFiniteMeasure (prior α) :=
-  inferInstanceAs (IsFiniteMeasure (∑ b, _ • Measure.dirac b))
+theorem answer_apply (i : Language) (x : X) :
+    answer G ε i x = Ber(decide (x ∈ G i), !decide (x ∈ G i), σ ε) := rfl
 
-theorem produce_apply_singleton (i : Language) (d : X × Bool) :
-    produce P G ε i {d} =
-      ENNReal.ofReal (P.real {d.1} * if d.2 = decide (d.1 ∈ G i) then 1 - ε else ε) :=
-  Measure.finsetSum_smul_dirac_singleton
+theorem produce_apply (i : Language) : produce P G ε i = P ⊗ₘ answer G ε i := rfl
 
-theorem isMarkovKernel_produce [IsProbabilityMeasure P] (h₀ : 0 ≤ ε) (h₁ : ε ≤ 1) :
-    IsMarkovKernel (produce P G ε) := by
-  refine ⟨fun i ↦ Measure.isProbabilityMeasure_finsetSum_ofReal_smul_dirac
-    (fun d ↦ mul_nonneg measureReal_nonneg (by split_ifs <;> linarith)) ?_⟩
-  have (x : X) : (P.real {x} * if true = decide (x ∈ G i) then 1 - ε else ε) +
-      (P.real {x} * if false = decide (x ∈ G i) then 1 - ε else ε) = P.real {x} := by
-    by_cases h : x ∈ G i <;> simp [h, ← mul_add]
-  rw [Fintype.sum_prod_type]
-  simp_rw [Fintype.sum_bool, this]
-  rw [sum_measureReal_singleton, coe_univ, probReal_univ]
+variable [IsProbabilityMeasure P]
 
-theorem prior_apply_singleton (α : ℝ) (i : Language) :
-    prior α {i} = ENNReal.ofReal (match i with | .one => α | .two => 1 - α) :=
-  Measure.finsetSum_smul_dirac_singleton
+instance (i : Language) : IsMarkovKernel (answer G ε i) :=
+  ⟨fun x ↦ by rw [answer_apply]; infer_instance⟩
 
-theorem isProbabilityMeasure_prior {α : ℝ} (h₀ : 0 ≤ α) (h₁ : α ≤ 1) :
-    IsProbabilityMeasure (prior α) :=
-  Measure.isProbabilityMeasure_finsetSum_ofReal_smul_dirac
-    (fun i ↦ by cases i <;> dsimp <;> linarith)
-    (by simp [univ_eq])
+instance : IsMarkovKernel (produce P G ε) :=
+  ⟨fun i ↦ by rw [produce_apply]; infer_instance⟩
 
-theorem prior_real_one {α : ℝ} (h : 0 ≤ α) : (prior α).real {one} = α := by
-  rw [measureReal_def, prior_apply_singleton]
-  exact ENNReal.toReal_ofReal h
+theorem answer_real_singleton (i : Language) (x : X) (y : Bool) :
+    (answer G ε i x).real {y} = if y = decide (x ∈ G i) then 1 - (ε : ℝ) else ε := by
+  rw [answer_apply]
+  by_cases h : x ∈ G i <;> cases y <;> simp [h, coe_symm_eq]
 
-theorem prior_real_two {α : ℝ} (h : α ≤ 1) : (prior α).real {two} = 1 - α := by
-  rw [measureReal_def, prior_apply_singleton]
-  exact ENNReal.toReal_ofReal (sub_nonneg.2 h)
+theorem produce_real_singleton (i : Language) (d : X × Bool) :
+    (produce P G ε i).real {d} =
+      P.real {d.1} * if d.2 = decide (d.1 ∈ G i) then 1 - (ε : ℝ) else ε := by
+  rw [produce_apply, Measure.compProd_real_singleton,
+    answer_real_singleton]
 
-theorem prior_inj {α α' : ℝ} (h : 0 ≤ α) (h' : 0 ≤ α') : prior α = prior α' ↔ α = α' :=
-  ⟨fun he ↦ by rw [← prior_real_one h, ← prior_real_one h', he], congrArg prior⟩
+private theorem ber_real_one (α : I) : Ber(one, two, α).real {one} = α := by simp
+
+private theorem ber_real_two (α : I) : Ber(one, two, α).real {two} = 1 - α := by simp
+
+private theorem ber_one_ne_zero {α : I} (h : 0 < α) : Ber(one, two, α) {one} ≠ 0 := fun h₀ ↦ by
+  have := ber_real_one α
+  rw [measureReal_def, h₀, ENNReal.toReal_zero] at this
+  exact h.ne' (Subtype.ext this.symm)
+
+private theorem ber_two_ne_zero {α : I} (h : α < 1) : Ber(one, two, α) {two} ≠ 0 := fun h₀ ↦ by
+  have := ber_real_two α
+  rw [measureReal_def, h₀, ENNReal.toReal_zero] at this
+  exact h.ne (Subtype.ext (show (α : ℝ) = 1 by linarith))
 
 variable {P G ε}
 
-theorem produce_real_singleton (h₀ : 0 ≤ ε) (h₁ : ε ≤ 1) (i : Language) (d : X × Bool) :
-    (produce P G ε i).real {d} = P.real {d.1} * if d.2 = decide (d.1 ∈ G i) then 1 - ε else ε :=
-  Measure.finsetSum_ofReal_smul_dirac_real_singleton
-    (fun d ↦ mul_nonneg measureReal_nonneg (by split_ifs <;> linarith)) d
+-- Unless the languages agree nowhere and there is no noise, some datum can come from a speaker
+-- of either language.
+private theorem exists_produce_ne_zero (hε : ε < 1) (h : 0 < ε ∨ 0 < agreement P G) :
+    ∃ d, produce P G ε one {d} ≠ 0 ∧ produce P G ε two {d} ≠ 0 := by
+  have hε₁ : (0 : ℝ) < 1 - ε := sub_pos.2 hε
+  have key (d : X × Bool) (hd : ∀ i, 0 < (produce P G ε i).real {d}) :
+      produce P G ε one {d} ≠ 0 ∧ produce P G ε two {d} ≠ 0 :=
+    ⟨fun h₀ ↦ (hd one).ne' (by rw [measureReal_def, h₀]; rfl),
+      fun h₀ ↦ (hd two).ne' (by rw [measureReal_def, h₀]; rfl)⟩
+  rcases h with h | h
+  · obtain ⟨x, hx⟩ := Measure.exists_measure_singleton_ne_zero P
+    refine ⟨(x, true), key _ fun i ↦ ?_⟩
+    rw [produce_real_singleton]
+    exact mul_pos (ENNReal.toReal_pos hx (measure_ne_top _ _)) (by split_ifs <;> assumption)
+  · obtain ⟨x, hxS, hx⟩ : ∃ x ∈ {x | x ∈ G one ↔ x ∈ G two}, P {x} ≠ 0 := by
+      by_contra! h₀
+      exact h.ne' (by
+        rw [agreement, measureReal_def, (measure_null_iff_singleton (Set.to_countable _)).2 h₀]
+        rfl)
+    refine ⟨(x, decide (x ∈ G one)), key _ fun i ↦ ?_⟩
+    rw [produce_real_singleton]
+    have : decide (x ∈ G one) = decide (x ∈ G i) := by
+      cases i
+      · rfl
+      · exact decide_eq_decide.2 hxS
+    simp only [this, ↓reduceIte]
+    exact mul_pos (ENNReal.toReal_pos hx (measure_ne_top _ _)) hε₁
+
+/-! #### Sampling from the posterior with two languages -/
+
+/-- §4.3: unless the two languages agree nowhere and there is no noise, the prior is the only
+stationary distribution of learners who sample from the posterior. -/
+theorem invariant_posterior_comp_produce_iff {α : I} (hα₀ : 0 < α) (hα₁ : α < 1) (hε : ε < 1)
+    (h : 0 < ε ∨ 0 < agreement P G) (ν : Measure Language) [IsProbabilityMeasure ν] :
+    ((produce P G ε)†Ber(one, two, α) ∘ₖ produce P G ε).Invariant ν ↔ ν = Ber(one, two, α) := by
+  obtain ⟨d, hd₁, hd₂⟩ := exists_produce_ne_zero hε h
+  refine ⟨fun hν ↦ ?_, fun hν ↦ by subst hν; exact invariant_posterior_comp⟩
+  exact Kernel.Invariant.eq_of_pair (by decide) eq_one_or_eq_two hν invariant_posterior_comp
+    (.inl ((posterior_comp_apply_singleton_ne_zero_iff _ _ (ber_two_ne_zero hα₁) one).2
+      ⟨ber_one_ne_zero hα₀, d, hd₂, hd₁⟩))
+
+/-- §4.3: unless the two languages agree nowhere and there is no noise, the probability that a
+learner who samples from the posterior speaks `L₁` converges to its prior probability from any
+start. -/
+theorem tendsto_pow_posterior_comp_produce {α : I} (hα₀ : 0 < α) (hα₁ : α < 1) (hε : ε < 1)
+    (h : 0 < ε ∨ 0 < agreement P G) (ν : Measure Language) [IsProbabilityMeasure ν] :
+    Tendsto (fun n : ℕ ↦
+      ((((produce P G ε)†Ber(one, two, α) ∘ₖ produce P G ε) ^ n) ∘ₘ ν).real {one}) atTop
+      (𝓝 α) := by
+  obtain ⟨d, hd₁, hd₂⟩ := exists_produce_ne_zero hε h
+  have h := Kernel.Invariant.tendsto_pow_comp_real_singleton_of_pair (by decide) eq_one_or_eq_two
+    (invariant_posterior_comp (κ := produce P G ε) (μ := Ber(one, two, α)))
+    (.inl ((posterior_comp_apply_singleton_ne_zero_iff _ _ (ber_two_ne_zero hα₁) one).2
+      ⟨ber_one_ne_zero hα₀, d, hd₂, hd₁⟩))
+    (.inl (posterior_comp_apply_self_ne_zero _ _ (ber_one_ne_zero hα₀))) ν
+  rwa [ber_real_one] at h
 
 /-! #### MAP estimation with two languages -/
 
--- Which language has the greater weight at a datum does not depend on `α` in the range
--- `1/2 < α < 1 - ε`: it is the comparison of the likelihoods `p w₁` and `p w₂`.
-private theorem cmp_iff {α ε p w₁ w₂ : ℝ} (hα : 1 / 2 < α) (hαε : ε < 1 - α) (hε : 0 ≤ ε)
-    (hp : 0 ≤ p) (hw₁ : w₁ = 1 - ε ∨ w₁ = ε) (hw₂ : w₂ = 1 - ε ∨ w₂ = ε) :
-    ((1 - α) * (p * w₂) < α * (p * w₁) ∧ 0 < α * (p * w₁) ↔ p * w₂ ≤ p * w₁ ∧ 0 < p * w₁) ∧
-      (α * (p * w₁) < (1 - α) * (p * w₂) ∧ 0 < (1 - α) * (p * w₂) ↔ p * w₁ < p * w₂) := by
-  have h₁ : ε < 1 - ε := by linarith
-  have h₂ : 0 < α - ε := by linarith
-  refine ⟨⟨fun ⟨h, h'⟩ ↦ ⟨?_, ?_⟩, fun ⟨h, h'⟩ ↦ ⟨?_, ?_⟩⟩,
-    ⟨fun ⟨h, h'⟩ ↦ ?_, fun h ↦ ⟨?_, ?_⟩⟩⟩ <;>
-    rcases hw₁ with rfl | rfl <;> rcases hw₂ with rfl | rfl <;> nlinarith
+-- The MAP choices at one object: `b₁` and `b₂` are the answers of the two languages, and the
+-- speaker's language is `i`.
+private theorem sum_bool_mul_ite {α ε p : ℝ} (hα : 1 / 2 < α) (hε : 0 ≤ ε)
+    (hε' : ε < 1 / 2) (hp : 0 ≤ p) (i : Language) (b₁ b₂ : Bool) :
+    ∑ y : Bool, (p * if y = (if i = two then b₂ else b₁) then 1 - ε else ε) *
+      (if α * (p * if y = b₁ then 1 - ε else ε) < (1 - α) * (p * if y = b₂ then 1 - ε else ε)
+        then 1
+      else if (1 - α) * (p * if y = b₂ then 1 - ε else ε) < α * (p * if y = b₁ then 1 - ε else ε)
+        then 0
+      else 2⁻¹) =
+      p * if b₁ = b₂ then 0 else (if i = two then 1 - ε else ε) *
+        if ε < 1 - α then 1 else if 1 - α < ε then 0 else 2⁻¹ := by
+  rcases hp.eq_or_lt with rfl | hp
+  · simp
+  have k₁ (u v : ℝ) : α * (p * u) < (1 - α) * (p * v) ↔ α * u < (1 - α) * v := by
+    rw [← sub_pos, show (1 - α) * (p * v) - α * (p * u) = p * ((1 - α) * v - α * u) by ring,
+      mul_pos_iff_of_pos_left hp, sub_pos]
+  have k₂ (u v : ℝ) : (1 - α) * (p * v) < α * (p * u) ↔ (1 - α) * v < α * u := by
+    rw [← sub_pos, show α * (p * u) - (1 - α) * (p * v) = p * (α * u - (1 - α) * v) by ring,
+      mul_pos_iff_of_pos_left hp, sub_pos]
+  have f₁ : (1 - α) * ε < α * (1 - ε) := by linarith
+  have f₂ : α * ε < (1 - α) * (1 - ε) ↔ ε < 1 - α := by constructor <;> intro h <;> linarith
+  have f₃ : (1 - α) * (1 - ε) < α * ε ↔ 1 - α < ε := by constructor <;> intro h <;> linarith
+  have f₄ : (1 - α) * (1 - ε) < α * (1 - ε) := by nlinarith
+  have f₅ : ¬ α * ε < (1 - α) * ε := not_lt.2 (by nlinarith)
+  have f₇ : α * ε ≤ (1 - α) * ε ↔ ε = 0 :=
+    ⟨fun h ↦ le_antisymm (le_of_not_gt fun h' ↦ absurd
+      (mul_pos (by linarith : 0 < 2 * α - 1) h') (by linarith)) hε, fun h ↦ by simp [h]⟩
+  simp only [k₁, k₂]
+  cases i <;> cases b₁ <;> cases b₂ <;>
+    simp +contextual [f₁, f₁.not_gt, f₂, f₃, f₄, f₄.not_gt, f₅, f₇, mul_assoc]
 
-private theorem ite_eq_or (ε : ℝ) (c : Prop) [Decidable c] :
-    (if c then 1 - ε else ε) = 1 - ε ∨ (if c then 1 - ε else ε) = ε := by
-  split_ifs <;> simp
-
--- §5.2: the MAP choice at each datum, in a form free of `α`.
-theorem argmax_prior_mul_produce {α : ℝ} (hα : 1 / 2 < α) (hαε : ε < 1 - α) (hε : 0 ≤ ε)
-    (d : X × Bool) :
-    univ.argmax (fun i ↦ prior α {i} * produce P G ε i {d}) =
-      if (produce P G ε two).real {d} ≤ (produce P G ε one).real {d} ∧
-          0 < (produce P G ε one).real {d} then {one}
-      else if (produce P G ε one).real {d} < (produce P G ε two).real {d} then {two}
-      else univ := by
-  obtain ⟨hA, hB⟩ := cmp_iff hα hαε hε (measureReal_nonneg (μ := P) (s := {d.1}))
-    (ite_eq_or ε (d.2 = decide (d.1 ∈ G one))) (ite_eq_or ε (d.2 = decide (d.1 ∈ G two)))
-  rw [Language.argmax_eq, produce_real_singleton hε (by linarith),
-    produce_real_singleton hε (by linarith)]
-  simp only [prior_apply_singleton, produce_apply_singleton,
-    ← ENNReal.ofReal_mul (show (0 : ℝ) ≤ α by linarith),
-    ← ENNReal.ofReal_mul (show (0 : ℝ) ≤ 1 - α by linarith), ENNReal.ofReal_lt_ofReal_iff', hA, hB]
-
--- Table 1: the MAP learner is the same for every prior with `1/2 < α < 1 - ε`.
-theorem mapLearner_prior_eq {α α' : ℝ} (hα : 1 / 2 < α) (hα' : 1 / 2 < α') (hαε : ε < 1 - α)
-    (hα'ε : ε < 1 - α') (hε : 0 ≤ ε) :
-    mapLearner (produce P G ε) (prior α) = mapLearner (produce P G ε) (prior α') :=
-  Kernel.ext fun d ↦ by
-    rw [mapLearner_apply, mapLearner_apply, argmax_prior_mul_produce hα hαε hε,
-      argmax_prior_mul_produce hα' hα'ε hε]
-
--- At a datum either language produces, the MAP learner takes the language of greater likelihood,
--- `L₁` on ties; a datum neither language produces does not count.
-private theorem mul_uniformOn_real {l₁ l₂ l : ℝ} (h₁ : 0 ≤ l₁) (h₂ : 0 ≤ l₂) (hl : l = l₁ ∨ l = l₂)
-    (k : Language) :
-    l * (uniformOn ↑(if l₂ ≤ l₁ ∧ 0 < l₁ then {one} else if l₁ < l₂ then {two} else
-      (univ : Finset Language))).real {k} = l * if (l₁ < l₂ ↔ k = two) then 1 else 0 := by
-  rw [uniformOn_finset_real_singleton]
-  by_cases hA : l₂ ≤ l₁ ∧ 0 < l₁
-  · cases k <;> simp [hA, not_lt.2 hA.1]
-  by_cases hB : l₁ < l₂
-  · cases k <;> simp [hA, hB]
-  have hl₁ : l₁ = 0 := le_antisymm (not_lt.1 fun h ↦ hA ⟨not_lt.1 hB, h⟩) h₁
-  have hl₂ : l₂ = 0 := le_antisymm ((not_lt.1 hB).trans hl₁.le) h₂
-  rcases hl with rfl | rfl <;> simp [hl₁, hl₂]
-
-private theorem mul_uniformOn_real_two {l₁ l₂ l : ℝ} (h₁ : 0 ≤ l₁) (h₂ : 0 ≤ l₂)
-    (hl : l = l₁ ∨ l = l₂) :
-    l * (uniformOn ↑(if l₂ ≤ l₁ ∧ 0 < l₁ then {one} else if l₁ < l₂ then {two} else
-      (univ : Finset Language))).real {two} = l * if l₁ < l₂ then 1 else 0 := by
-  simpa using mul_uniformOn_real h₁ h₂ hl two
-
-private theorem mul_uniformOn_real_one {l₁ l₂ l : ℝ} (h₁ : 0 ≤ l₁) (h₂ : 0 ≤ l₂)
-    (hl : l = l₁ ∨ l = l₂) :
-    l * (uniformOn ↑(if l₂ ≤ l₁ ∧ 0 < l₁ then {one} else if l₁ < l₂ then {two} else
-      (univ : Finset Language))).real {one} = l * if l₂ ≤ l₁ then 1 else 0 := by
-  simpa using mul_uniformOn_real h₁ h₂ hl one
-
-private theorem sum_q₂₁ {ε p : ℝ} (hε : 0 ≤ ε) (hε' : ε < 1 / 2) (hp : 0 ≤ p) (b₁ b₂ : Bool) :
-    ∑ y : Bool, (p * if y = b₁ then 1 - ε else ε) *
-      (if (p * if y = b₁ then 1 - ε else ε) < p * if y = b₂ then 1 - ε else ε then 1 else 0) =
-      p * if b₁ = b₂ then 0 else ε := by
-  cases b₁ <;> cases b₂ <;> simp only [Fintype.sum_bool, Bool.true_eq_false, Bool.false_eq_true,
-    ite_true, ite_false, lt_irrefl, mul_zero, add_zero] <;> split_ifs <;> nlinarith
-
-private theorem sum_q₁₂ {ε p : ℝ} (hε : 0 ≤ ε) (hε' : ε < 1 / 2) (hp : 0 ≤ p) (b₁ b₂ : Bool) :
-    ∑ y : Bool, (p * if y = b₂ then 1 - ε else ε) *
-      (if (p * if y = b₂ then 1 - ε else ε) ≤ p * if y = b₁ then 1 - ε else ε then 1 else 0) =
-      p * if b₁ = b₂ then 1 else ε := by
-  cases b₁ <;> cases b₂ <;> simp only [Fintype.sum_bool, Bool.true_eq_false, Bool.false_eq_true,
-    ite_true, ite_false, le_refl] <;> (try split_ifs) <;> nlinarith
-
-private theorem sum_mul_ite_agree [IsProbabilityMeasure P] (a b : ℝ) :
+private theorem sum_mul_ite_agree (a b : ℝ) :
     ∑ x : X, P.real {x} * (if decide (x ∈ G one) = decide (x ∈ G two) then a else b) =
-      P.real {x | x ∈ G one ↔ x ∈ G two} * a +
-        (1 - P.real {x | x ∈ G one ↔ x ∈ G two}) * b := by
+      agreement P G * a + (1 - agreement P G) * b := by
   simp only [decide_eq_decide, mul_ite, sum_ite, ← sum_mul, sum_measureReal_singleton]
-  rw [← probReal_compl_eq_one_sub .of_discrete, coe_filter, coe_filter]
+  rw [agreement, ← probReal_compl_eq_one_sub .of_discrete, coe_filter, coe_filter]
   simp [Set.compl_ofPred]
 
--- Table 1, `ε < 1 - α`: `q₂₁ = (1 - s) ε`.
-theorem mapLearner_comp_real_one_two [IsProbabilityMeasure P] {α : ℝ} (hα : 1 / 2 < α)
-    (hαε : ε < 1 - α) (hε : 0 ≤ ε) :
-    ((mapLearner (produce P G ε) (prior α) ∘ₖ produce P G ε) one).real {two} =
-      (1 - P.real {x | x ∈ G one ↔ x ∈ G two}) * ε := by
-  have := isMarkovKernel_produce P G ε hε (by linarith)
+-- Table 1, the transitions in all three rows: the MAP chain reaches `L₂` only from a datum on
+-- which the languages disagree and which `L₂` fits, and then by the comparison of `ε` with
+-- `1 - α`.
+theorem mapLearner_comp_produce_real_two {α : I} (hα : 1 / 2 < (α : ℝ)) (hε : (ε : ℝ) < 1 / 2)
+    (i : Language) :
+    ((mapLearner (produce P G ε) Ber(one, two, α) ∘ₖ produce P G ε) i).real {two} =
+      (1 - agreement P G) * ((if i = two then 1 - (ε : ℝ) else ε) *
+        if (ε : ℝ) < 1 - α then 1 else if 1 - (α : ℝ) < ε then 0 else 2⁻¹) := by
   rw [Kernel.comp_real_singleton]
-  simp_rw [mapLearner_apply, argmax_prior_mul_produce hα hαε hε,
-    mul_uniformOn_real_two measureReal_nonneg measureReal_nonneg (.inl rfl),
-    produce_real_singleton hε (by linarith : ε ≤ 1), Fintype.sum_prod_type]
-  rw [sum_congr rfl fun x _ ↦ sum_q₂₁ hε (by linarith) (measureReal_nonneg (μ := P) (s := {x}))
-    (decide (x ∈ G one)) (decide (x ∈ G two)), sum_mul_ite_agree]
-  ring
+  simp_rw [mapLearner_real_two, produce_real_singleton, ber_real_one, ber_real_two,
+    Fintype.sum_prod_type]
+  have key (x : X) := sum_bool_mul_ite hα ε.2.1 hε (measureReal_nonneg (μ := P) (s := {x}))
+    i (decide (x ∈ G one)) (decide (x ∈ G two))
+  cases i
+  · simp only [reduceCtorEq, ↓reduceIte] at key ⊢
+    rw [sum_congr rfl fun x _ ↦ key x, sum_mul_ite_agree]
+    ring
+  · simp only [↓reduceIte] at key ⊢
+    rw [sum_congr rfl fun x _ ↦ key x, sum_mul_ite_agree]
+    ring
+
+private theorem real_one_add_real_two (μ : Measure Language) [IsProbabilityMeasure μ] :
+    μ.real {one} + μ.real {two} = 1 :=
+  measureReal_singleton_add_singleton_of_pair μ (by decide) fun c _ ↦ eq_one_or_eq_two c
+
+-- Table 1, `ε < 1 - α`: `q₂₁ = (1 - s) ε`.
+theorem mapLearner_comp_produce_real_one_two {α : I} (hα : 1 / 2 < (α : ℝ))
+    (hαε : (ε : ℝ) < 1 - α) :
+    ((mapLearner (produce P G ε) Ber(one, two, α) ∘ₖ produce P G ε) one).real {two} =
+      (1 - agreement P G) * ε := by
+  rw [mapLearner_comp_produce_real_two hα (by linarith)]
+  simp [hαε]
 
 -- Table 1, `ε < 1 - α`: `q₁₂ = s + (1 - s) ε`.
-theorem mapLearner_comp_real_two_one [IsProbabilityMeasure P] {α : ℝ} (hα : 1 / 2 < α)
-    (hαε : ε < 1 - α) (hε : 0 ≤ ε) :
-    ((mapLearner (produce P G ε) (prior α) ∘ₖ produce P G ε) two).real {one} =
-      P.real {x | x ∈ G one ↔ x ∈ G two} + (1 - P.real {x | x ∈ G one ↔ x ∈ G two}) * ε := by
-  have := isMarkovKernel_produce P G ε hε (by linarith)
-  rw [Kernel.comp_real_singleton]
-  simp_rw [mapLearner_apply, argmax_prior_mul_produce hα hαε hε,
-    mul_uniformOn_real_one measureReal_nonneg measureReal_nonneg (.inr rfl),
-    produce_real_singleton hε (by linarith : ε ≤ 1), Fintype.sum_prod_type]
-  rw [sum_congr rfl fun x _ ↦ sum_q₁₂ hε (by linarith) (measureReal_nonneg (μ := P) (s := {x}))
-    (decide (x ∈ G one)) (decide (x ∈ G two)), sum_mul_ite_agree]
+theorem mapLearner_comp_produce_real_two_one {α : I} (hα : 1 / 2 < (α : ℝ))
+    (hαε : (ε : ℝ) < 1 - α) :
+    ((mapLearner (produce P G ε) Ber(one, two, α) ∘ₖ produce P G ε) two).real {one} =
+      agreement P G + (1 - agreement P G) * ε := by
+  have h := mapLearner_comp_produce_real_two (P := P) (G := G) (ε := ε) hα (by linarith) two
+  simp only [↓reduceIte, hαε] at h
+  linarith [real_one_add_real_two
+    ((mapLearner (produce P G ε) Ber(one, two, α) ∘ₖ produce P G ε) two)]
+
+omit [MeasurableSingletonClass X] [∀ i, DecidablePred (· ∈ G i)] [Fintype X] in
+private theorem pos_of_or (h : 0 < ε ∨ 0 < agreement P G) (hε : (ε : ℝ) < 1 / 2) :
+    0 < agreement P G + (1 - agreement P G) * ε + (1 - agreement P G) * ε := by
+  have h₀ : 0 ≤ agreement P G := measureReal_nonneg
+  have h₁ : agreement P G ≤ 1 := measureReal_le_one
+  have hε₀ : (0 : ℝ) ≤ ε := ε.2.1
+  rcases h with h | h
+  · have : (0 : ℝ) < ε := h
+    nlinarith [mul_nonneg h₀ (by linarith : (0 : ℝ) ≤ 1 - 2 * ε)]
+  · nlinarith [mul_nonneg (sub_nonneg.2 h₁) hε₀]
+
+/-- Table 1, `ε < 1 - α`: unless the languages agree nowhere and there is no noise, MAP learners
+have exactly one stationary distribution. It gives `L₁` probability
+`(s + (1 - s) ε) / (s + 2 (1 - s) ε)`, which does not depend on the prior `α`. -/
+theorem invariant_mapLearner_comp_produce_iff {α : I} (hα : 1 / 2 < (α : ℝ))
+    (hαε : (ε : ℝ) < 1 - α) (h : 0 < ε ∨ 0 < agreement P G) (ν : Measure Language)
+    [IsProbabilityMeasure ν] :
+    (mapLearner (produce P G ε) Ber(one, two, α) ∘ₖ produce P G ε).Invariant ν ↔
+      ν.real {one} = (agreement P G + (1 - agreement P G) * ε) /
+        (agreement P G + 2 * (1 - agreement P G) * ε) := by
+  rw [Kernel.invariant_iff_real_singleton_of_pair (by decide) eq_one_or_eq_two
+      (by rw [mapLearner_comp_produce_real_two_one hα hαε,
+        mapLearner_comp_produce_real_one_two hα hαε]
+          exact (pos_of_or h (by linarith)).ne'),
+    mapLearner_comp_produce_real_two_one hα hαε, mapLearner_comp_produce_real_one_two hα hαε,
+    show agreement P G + (1 - agreement P G) * ε + (1 - agreement P G) * ε =
+      agreement P G + 2 * (1 - agreement P G) * ε by ring]
+
+-- Table 1, `ε < 1 - α`: the distance of the probability of `L₁` from its stationary value
+-- shrinks by `λ₂ = (1 - s) (1 - 2 ε)` at each generation.
+theorem pow_mapLearner_comp_produce_real_one_sub {α : I} (hα : 1 / 2 < (α : ℝ))
+    (hαε : (ε : ℝ) < 1 - α) (h : 0 < ε ∨ 0 < agreement P G) (ν : Measure Language)
+    [IsProbabilityMeasure ν] (n : ℕ) :
+    (((mapLearner (produce P G ε) Ber(one, two, α) ∘ₖ produce P G ε) ^ n) ∘ₘ ν).real {one} -
+        (agreement P G + (1 - agreement P G) * ε) /
+          (agreement P G + 2 * (1 - agreement P G) * ε) =
+      ((1 - agreement P G) * (1 - 2 * ε)) ^ n * (ν.real {one} -
+        (agreement P G + (1 - agreement P G) * ε) /
+          (agreement P G + 2 * (1 - agreement P G) * ε)) := by
+  have h := Kernel.pow_comp_real_singleton_sub_of_pair (by decide) eq_one_or_eq_two
+    (κ := mapLearner (produce P G ε) Ber(one, two, α) ∘ₖ produce P G ε) (μ := ν) n
+    (by rw [mapLearner_comp_produce_real_two_one hα hαε,
+      mapLearner_comp_produce_real_one_two hα hαε]
+        exact (pos_of_or h (by linarith)).ne')
+  rw [mapLearner_comp_produce_real_two_one hα hαε,
+    mapLearner_comp_produce_real_one_two hα hαε] at h
+  convert h using 3 <;> ring
+
+/-- Table 1, `ε < 1 - α`: the MAP chain on two languages converges from any start to its
+stationary probability of `L₁`, which does not involve the prior. -/
+theorem tendsto_pow_mapLearner_comp_produce {α : I} (hα : 1 / 2 < (α : ℝ))
+    (hαε : (ε : ℝ) < 1 - α) (h : 0 < ε ∨ 0 < agreement P G) (ν : Measure Language)
+    [IsProbabilityMeasure ν] :
+    Tendsto (fun n : ℕ ↦
+      (((mapLearner (produce P G ε) Ber(one, two, α) ∘ₖ produce P G ε) ^ n) ∘ₘ ν).real {one})
+      atTop (𝓝 ((agreement P G + (1 - agreement P G) * ε) /
+        (agreement P G + 2 * (1 - agreement P G) * ε))) := by
+  have h₀ : 0 ≤ agreement P G := measureReal_nonneg
+  have h₁ : agreement P G ≤ 1 := measureReal_le_one
+  have hε₀ : (0 : ℝ) ≤ ε := ε.2.1
+  have h' := Kernel.tendsto_pow_comp_real_singleton_of_pair (by decide) eq_one_or_eq_two
+    (κ := mapLearner (produce P G ε) Ber(one, two, α) ∘ₖ produce P G ε) (μ := ν)
+  rw [mapLearner_comp_produce_real_two_one hα hαε,
+    mapLearner_comp_produce_real_one_two hα hαε] at h'
+  convert h' (pos_of_or h (by linarith)) (by nlinarith) using 2
   ring
 
-/-- Table 1, `ε < 1 - α`: with noise, MAP learners between two languages have exactly one
-stationary distribution. It gives `L₁` probability `(s + (1 - s) ε) / (s + 2 (1 - s) ε)`, where
-`s` is the mass of the objects on which the languages agree, and does not depend on the prior
-`α`. -/
-theorem invariant_mapLearner_comp_produce_iff [IsProbabilityMeasure P] {α : ℝ} (hα : 1 / 2 < α)
-    (hαε : ε < 1 - α) (hε : 0 < ε) (ν : Measure Language) [IsProbabilityMeasure ν] :
-    (mapLearner (produce P G ε) (prior α) ∘ₖ produce P G ε).Invariant ν ↔
-      ν = prior ((P.real {x | x ∈ G one ↔ x ∈ G two} +
-          (1 - P.real {x | x ∈ G one ↔ x ∈ G two}) * ε) /
-        (P.real {x | x ∈ G one ↔ x ∈ G two} +
-          2 * (1 - P.real {x | x ∈ G one ↔ x ∈ G two}) * ε)) := by
-  have q₂₁ := mapLearner_comp_real_one_two (P := P) (G := G) hα hαε hε.le
-  have q₁₂ := mapLearner_comp_real_two_one (P := P) (G := G) hα hαε hε.le
-  have hs₀ : 0 ≤ P.real {x | x ∈ G one ↔ x ∈ G two} := measureReal_nonneg
-  have hs₁ : P.real {x | x ∈ G one ↔ x ∈ G two} ≤ 1 := measureReal_le_one (μ := P)
-  have := isMarkovKernel_produce P G ε hε.le (by linarith)
-  set Q := mapLearner (produce P G ε) (prior α) ∘ₖ produce P G ε
-  generalize P.real {x | x ∈ G one ↔ x ∈ G two} = s at *
-  have hD : 0 < s + 2 * (1 - s) * ε := by nlinarith
-  have hN : 0 ≤ s + (1 - s) * ε := by nlinarith
-  have hθ₀ : 0 ≤ (s + (1 - s) * ε) / (s + 2 * (1 - s) * ε) := div_nonneg hN hD.le
-  have hθ₁ : (s + (1 - s) * ε) / (s + 2 * (1 - s) * ε) ≤ 1 :=
-    div_le_one_of_le₀ (by nlinarith) hD.le
-  have := isProbabilityMeasure_prior hθ₀ hθ₁
-  refine ⟨fun h ↦ Measure.ext_of_measureReal_singleton_of_pair (by decide) eq_one_or_eq_two ?_,
-    fun h ↦ ?_⟩
-  · rw [h.real_singleton_of_pair (by decide) eq_one_or_eq_two
-      (by rw [q₁₂, q₂₁]; exact ne_of_gt (by linarith)), q₁₂, q₂₁,
-      prior_real_one hθ₀]
-    ring
-  · rw [h, Kernel.invariant_iff_of_pair (by decide) eq_one_or_eq_two, q₂₁, q₁₂,
-      prior_real_one hθ₀, prior_real_two hθ₁, one_sub_div hD.ne',
-      div_mul_eq_mul_div, div_mul_eq_mul_div, div_left_inj₀ hD.ne']
-    ring
+-- Table 1, `ε = 1 - α`: a datum that fits `L₂` alone ties, and the stationary probability of
+-- `L₁` is `(s + (1 - s) (1 + ε) / 2) / (s + (1 - s) (1 + 2 ε) / 2)`.
+theorem invariant_mapLearner_comp_produce_iff_of_eq {α : I} (hα : 1 / 2 < (α : ℝ))
+    (hαε : (ε : ℝ) = 1 - α) (ν : Measure Language) [IsProbabilityMeasure ν] :
+    (mapLearner (produce P G ε) Ber(one, two, α) ∘ₖ produce P G ε).Invariant ν ↔
+      ν.real {one} = (agreement P G + (1 - agreement P G) * (1 + ε) / 2) /
+        (agreement P G + (1 - agreement P G) * (1 + 2 * ε) / 2) := by
+  have h₀ : 0 ≤ agreement P G := measureReal_nonneg
+  have h₁ : agreement P G ≤ 1 := measureReal_le_one
+  have hε₀ : (0 : ℝ) ≤ ε := ε.2.1
+  have q₂₁ := mapLearner_comp_produce_real_two (P := P) (G := G) (ε := ε) hα (by linarith) one
+  have q₂₂ := mapLearner_comp_produce_real_two (P := P) (G := G) (ε := ε) hα (by linarith) two
+  simp only [reduceCtorEq, ↓reduceIte, hαε.not_lt, hαε.not_gt] at q₂₁ q₂₂
+  have q₁₂ : ((mapLearner (produce P G ε) Ber(one, two, α) ∘ₖ produce P G ε) two).real {one} =
+      agreement P G + (1 - agreement P G) * (1 + ε) / 2 := by
+    linarith [real_one_add_real_two
+      ((mapLearner (produce P G ε) Ber(one, two, α) ∘ₖ produce P G ε) two)]
+  rw [Kernel.invariant_iff_real_singleton_of_pair (by decide) eq_one_or_eq_two
+      (by rw [q₁₂, q₂₁]; nlinarith [mul_nonneg (sub_nonneg.2 h₁) hε₀]), q₁₂, q₂₁,
+    show agreement P G + (1 - agreement P G) * (1 + ε) / 2 + (1 - agreement P G) * (ε * 2⁻¹) =
+      agreement P G + (1 - agreement P G) * (1 + 2 * ε) / 2 by ring]
 
--- MAP learners keep the prior `α` stationary only when it already gives `L₁` the stationary
--- probability.
-theorem invariant_mapLearner_comp_produce_prior_iff [IsProbabilityMeasure P] {α : ℝ}
-    (hα : 1 / 2 < α) (hαε : ε < 1 - α) (hε : 0 < ε) :
-    (mapLearner (produce P G ε) (prior α) ∘ₖ produce P G ε).Invariant (prior α) ↔
-      α = (P.real {x | x ∈ G one ↔ x ∈ G two} + (1 - P.real {x | x ∈ G one ↔ x ∈ G two}) * ε) /
-        (P.real {x | x ∈ G one ↔ x ∈ G two} +
-          2 * (1 - P.real {x | x ∈ G one ↔ x ∈ G two}) * ε) := by
-  have := isProbabilityMeasure_prior (α := α) (by linarith) (by linarith)
-  have hs₀ : 0 ≤ P.real {x | x ∈ G one ↔ x ∈ G two} := measureReal_nonneg
-  have hs₁ : P.real {x | x ∈ G one ↔ x ∈ G two} ≤ 1 := measureReal_le_one (μ := P)
-  rw [invariant_mapLearner_comp_produce_iff hα hαε hε]
-  exact prior_inj (by linarith) (div_nonneg (by nlinarith) (by nlinarith))
+/-- Table 1, `ε > 1 - α`: when the noise exceeds the prior of `L₂`, MAP learners always choose
+`L₁`, which is then their only stationary distribution. -/
+theorem invariant_mapLearner_comp_produce_iff_of_lt {α : I} (hα : 1 / 2 < (α : ℝ))
+    (hαε : 1 - (α : ℝ) < ε) (hε : (ε : ℝ) < 1 / 2) (ν : Measure Language)
+    [IsProbabilityMeasure ν] :
+    (mapLearner (produce P G ε) Ber(one, two, α) ∘ₖ produce P G ε).Invariant ν ↔
+      ν = Measure.dirac one := by
+  have q₂₁ := mapLearner_comp_produce_real_two (P := P) (G := G) (ε := ε) hα hε one
+  have q₂₂ := mapLearner_comp_produce_real_two (P := P) (G := G) (ε := ε) hα hε two
+  simp only [hαε, hαε.not_gt, ↓reduceIte, mul_zero] at q₂₁ q₂₂
+  have q₁₂ : ((mapLearner (produce P G ε) Ber(one, two, α) ∘ₖ produce P G ε) two).real {one} =
+      1 := by
+    linarith [real_one_add_real_two
+      ((mapLearner (produce P G ε) Ber(one, two, α) ∘ₖ produce P G ε) two)]
+  rw [Kernel.invariant_iff_real_singleton_of_pair (by decide) eq_one_or_eq_two
+    (by rw [q₁₂, q₂₁]; norm_num), q₁₂, q₂₁, add_zero, div_one]
+  exact ⟨fun h ↦ Measure.ext_of_measureReal_singleton_of_pair (by decide) eq_one_or_eq_two
+    (by simpa using h), fun h ↦ by simp [h]⟩
 
 /-- When the languages agree on no object, sampling learners keep the prior `α`, while MAP
-learners spread over both languages evenly, whatever the bias toward `L₁`, and so do not keep
-it. -/
-example [IsProbabilityMeasure P] {α : ℝ} (hα : 1 / 2 < α) (hαε : ε < 1 - α) (hε : 0 < ε)
-    (hG : ∀ x, x ∈ G one ↔ x ∉ G two) :
-    ((produce P G ε)†(prior α) ∘ₖ produce P G ε).Invariant (prior α) ∧
-      (mapLearner (produce P G ε) (prior α) ∘ₖ produce P G ε).Invariant (prior (1 / 2)) ∧
-      ¬ (mapLearner (produce P G ε) (prior α) ∘ₖ produce P G ε).Invariant (prior α) := by
-  have := isMarkovKernel_produce P G ε hε.le (by linarith)
-  have := isProbabilityMeasure_prior (α := 1 / 2) (by norm_num) (by norm_num)
-  have hs : P.real {x | x ∈ G one ↔ x ∈ G two} = 0 := by
-    rw [show {x | x ∈ G one ↔ x ∈ G two} = ∅ by ext x; simp [hG x]]
+learners with `ε < 1 - α` spread over both languages evenly, whatever the bias toward `L₁`. -/
+example {α : I} (hα : 1 / 2 < (α : ℝ)) (hαε : (ε : ℝ) < 1 - α) (hε : 0 < ε)
+    (hG : ∀ x, x ∈ G one ↔ x ∉ G two) (ν : Measure Language) [IsProbabilityMeasure ν] :
+    (((produce P G ε)†Ber(one, two, α) ∘ₖ produce P G ε).Invariant ν ↔ ν.real {one} = α) ∧
+      ((mapLearner (produce P G ε) Ber(one, two, α) ∘ₖ produce P G ε).Invariant ν ↔
+        ν.real {one} = 1 / 2) := by
+  have hs : agreement P G = 0 := by
+    rw [agreement, show {x | x ∈ G one ↔ x ∈ G two} = ∅ by ext x; simp [hG x]]
     simp
-  have hθ : (P.real {x | x ∈ G one ↔ x ∈ G two} + (1 - P.real {x | x ∈ G one ↔ x ∈ G two}) * ε) /
-      (P.real {x | x ∈ G one ↔ x ∈ G two} + 2 * (1 - P.real {x | x ∈ G one ↔ x ∈ G two}) * ε) =
-        1 / 2 := by
-    rw [hs]
-    field_simp
-    ring
-  refine ⟨invariant_posterior_comp, ?_, ?_⟩
-  · rw [invariant_mapLearner_comp_produce_iff hα hαε hε, hθ]
-  · rw [invariant_mapLearner_comp_produce_prior_iff hα hαε hε, hθ]
-    exact fun h ↦ by linarith
+  have hε₀ : (0 : ℝ) < ε := hε
+  have hα₁ : α < 1 := by
+    have : (α : ℝ) < 1 := by linarith
+    exact_mod_cast this
+  have hε₁ : ε < 1 := by
+    have : (ε : ℝ) < 1 := by linarith
+    exact_mod_cast this
+  refine ⟨?_, ?_⟩
+  · rw [invariant_posterior_comp_produce_iff (by
+      have : (0 : ℝ) < α := by linarith
+      exact_mod_cast this) hα₁ hε₁ (.inl hε)]
+    exact ⟨fun h ↦ by rw [h, ber_real_one], fun h ↦
+      Measure.ext_of_measureReal_singleton_of_pair (by decide) eq_one_or_eq_two
+        (by rw [h, ber_real_one])⟩
+  · rw [invariant_mapLearner_comp_produce_iff hα hαε (.inl hε), hs]
+    have : (0 + (1 - 0) * (ε : ℝ)) / (0 + 2 * (1 - 0) * ε) = 1 / 2 := by
+      field_simp
+      ring
+    rw [this]
 
-/-- With noise, the MAP chain on two languages converges from any start to its stationary
-probability of `L₁`, which does not involve the prior. -/
-theorem tendsto_pow_mapLearner_comp_produce [IsProbabilityMeasure P] (ν : Measure Language)
-    [IsProbabilityMeasure ν] {α : ℝ} (hα : 1 / 2 < α) (hαε : ε < 1 - α) (hε : 0 < ε) :
-    Tendsto (fun n : ℕ ↦
-      (((mapLearner (produce P G ε) (prior α) ∘ₖ produce P G ε) ^ n) ∘ₘ ν).real {one}) atTop
-      (𝓝 ((P.real {x | x ∈ G one ↔ x ∈ G two} + (1 - P.real {x | x ∈ G one ↔ x ∈ G two}) * ε) /
-        (P.real {x | x ∈ G one ↔ x ∈ G two} +
-          2 * (1 - P.real {x | x ∈ G one ↔ x ∈ G two}) * ε))) := by
-  have := isMarkovKernel_produce P G ε hε.le (by linarith)
-  have hs₀ : 0 ≤ P.real {x | x ∈ G one ↔ x ∈ G two} := measureReal_nonneg
-  have hs₁ : P.real {x | x ∈ G one ↔ x ∈ G two} ≤ 1 := measureReal_le_one (μ := P)
-  have h := Kernel.tendsto_pow_comp_real_singleton_of_pair (by decide) eq_one_or_eq_two
-    (κ := mapLearner (produce P G ε) (prior α) ∘ₖ produce P G ε) (μ := ν)
-  rw [mapLearner_comp_real_one_two hα hαε hε.le, mapLearner_comp_real_two_one hα hαε hε.le] at h
-  convert h (by nlinarith) (by nlinarith) using 2
-  ring
-
-/-- One object, which `L₁` names and `L₂` does not, with prior `3/5` on `L₁` and noise `1/20`: MAP
-learners are stationary at probability `1/2` for `L₁`. -/
-example : (mapLearner (produce (Measure.dirac ()) (fun i ↦ {_x : Unit | i = one}) (1 / 20))
-      (prior (3 / 5)) ∘ₖ
-        produce (Measure.dirac ()) (fun i ↦ {_x : Unit | i = one}) (1 / 20)).Invariant
-      (prior (1 / 2)) := by
-  have := isProbabilityMeasure_prior (α := 1 / 2) (by norm_num) (by norm_num)
-  have hs : (Measure.dirac ()).real {x : Unit | x ∈ {_x : Unit | one = one} ↔
-      x ∈ {_x : Unit | two = one}} = 0 := by simp
-  have h := invariant_mapLearner_comp_produce_iff (P := Measure.dirac ())
-    (G := fun i ↦ {_x : Unit | i = one}) (α := 3 / 5) (ε := 1 / 20) (by norm_num) (by norm_num)
-    (by norm_num) (prior (1 / 2))
-  rw [hs] at h
-  exact h.2 (by congr 1; norm_num)
+/-- One object, which `L₁` names and `L₂` does not, with prior `3/5` on `L₁`. At noise `1/20` MAP
+learners are stationary exactly at probability `1/2` for `L₁`; at noise `9/20`, above the prior
+`2/5` of `L₂`, exactly at `L₁` alone. -/
+example (ν : Measure Language) [IsProbabilityMeasure ν] :
+    ((mapLearner (produce (Measure.dirac ()) (fun i ↦ {_x : Unit | i = one}) ⟨1 / 20, by norm_num,
+        by norm_num⟩) Ber(one, two, ⟨3 / 5, by norm_num, by norm_num⟩) ∘ₖ
+      produce (Measure.dirac ()) (fun i ↦ {_x : Unit | i = one}) ⟨1 / 20, by norm_num,
+        by norm_num⟩).Invariant ν ↔ ν.real {one} = 1 / 2) ∧
+    ((mapLearner (produce (Measure.dirac ()) (fun i ↦ {_x : Unit | i = one}) ⟨9 / 20, by norm_num,
+        by norm_num⟩) Ber(one, two, ⟨3 / 5, by norm_num, by norm_num⟩) ∘ₖ
+      produce (Measure.dirac ()) (fun i ↦ {_x : Unit | i = one}) ⟨9 / 20, by norm_num,
+        by norm_num⟩).Invariant ν ↔ ν = Measure.dirac one) := by
+  have hs : agreement (Measure.dirac ()) (fun i ↦ {_x : Unit | i = one}) = 0 := by simp [agreement]
+  refine ⟨?_, invariant_mapLearner_comp_produce_iff_of_lt (by norm_num) (by norm_num)
+    (by norm_num) ν⟩
+  rw [invariant_mapLearner_comp_produce_iff (by norm_num) (by norm_num)
+    (.inl (Subtype.mk_lt_mk.2 (by norm_num))), hs]
+  norm_num
 
 end GriffithsKalish2007

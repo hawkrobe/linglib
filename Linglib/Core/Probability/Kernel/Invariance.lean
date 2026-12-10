@@ -46,8 +46,10 @@ below one.
 * `ProbabilityTheory.Kernel.isIrreducible_count_of_measure_singleton_ne_zero`: a Markov kernel on
   a finite type whose invariant probability measures all charge every point is irreducible.
 * `ProbabilityTheory.Kernel.invariant_iff_of_pair`,
+  `ProbabilityTheory.Kernel.invariant_iff_real_singleton_of_pair`,
   `ProbabilityTheory.Kernel.tendsto_pow_comp_real_singleton_of_pair`: on two states, invariance is
-  detailed balance, and the chain converges to its invariant probability.
+  detailed balance, it fixes the mass of each state when there is a step between them, and the
+  chain converges to its invariant probability.
 
 ## Implementation notes
 
@@ -276,12 +278,35 @@ theorem invariant_iff_of_pair :
     linear_combination h - (κ b).real {a} * hμ
   · linear_combination h - hκ - (κ b).real {a} * hμ
 
+/-- On two states with a step between them, a probability measure is invariant exactly when it
+gives `a` the mass `κ b {a} / (κ b {a} + κ a {b})`. -/
+theorem invariant_iff_real_singleton_of_pair (h₀ : (κ b).real {a} + (κ a).real {b} ≠ 0) :
+    κ.Invariant μ ↔ μ.real {a} = (κ b).real {a} / ((κ b).real {a} + (κ a).real {b}) := by
+  have hμ := measureReal_singleton_add_singleton_of_pair μ hab fun c _ ↦ hall c
+  rw [invariant_iff_of_pair hab hall, eq_div_iff h₀]
+  constructor <;> intro h
+  · linear_combination h + (κ b).real {a} * hμ
+  · linear_combination h - (κ b).real {a} * hμ
+
 theorem Invariant.real_singleton_of_pair (hκ : κ.Invariant μ)
     (h₀ : (κ b).real {a} + (κ a).real {b} ≠ 0) :
-    μ.real {a} = (κ b).real {a} / ((κ b).real {a} + (κ a).real {b}) := by
-  have hμ := measureReal_singleton_add_singleton_of_pair μ hab fun c _ ↦ hall c
-  rw [eq_div_iff h₀]
-  linear_combination (invariant_iff_of_pair hab hall).1 hκ + (κ b).real {a} * hμ
+    μ.real {a} = (κ b).real {a} / ((κ b).real {a} + (κ a).real {b}) :=
+  (invariant_iff_real_singleton_of_pair hab hall h₀).1 hκ
+
+omit [Fintype α] [MeasurableSingletonClass α] hab hall [IsProbabilityMeasure μ] in
+private theorem add_pos_of_ne_zero_of_pair (h₀ : κ b {a} ≠ 0 ∨ κ a {b} ≠ 0) :
+    0 < (κ b).real {a} + (κ a).real {b} := by
+  rcases h₀ with h | h
+  · exact add_pos_of_pos_of_nonneg (ENNReal.toReal_pos h (measure_ne_top _ _)) measureReal_nonneg
+  · exact add_pos_of_nonneg_of_pos measureReal_nonneg (ENNReal.toReal_pos h (measure_ne_top _ _))
+
+/-- On two states with a step between them, a Markov kernel has at most one invariant probability
+measure. -/
+theorem Invariant.eq_of_pair [IsProbabilityMeasure ν] (hμ : κ.Invariant μ) (hν : κ.Invariant ν)
+    (h₀ : κ b {a} ≠ 0 ∨ κ a {b} ≠ 0) : μ = ν :=
+  Measure.ext_of_measureReal_singleton_of_pair hab hall <| by
+    rw [hμ.real_singleton_of_pair hab hall (add_pos_of_ne_zero_of_pair h₀).ne',
+      hν.real_singleton_of_pair hab hall (add_pos_of_ne_zero_of_pair h₀).ne']
 
 /-- On two states, the distance of the mass of `a` from its invariant probability shrinks by the
 factor `1 - κ b {a} - κ a {b}` at each step. -/
@@ -313,6 +338,24 @@ theorem tendsto_pow_comp_real_singleton_of_pair (h₀ : 0 < (κ b).real {a} + (�
   refine h.congr fun n ↦ ?_
   rw [← pow_comp_real_singleton_sub_of_pair hab hall n h₀.ne']
   ring
+
+/-- On two states, a chain with a step between the states and a step from a state to itself
+converges, from any start, to its invariant probability measure. -/
+theorem Invariant.tendsto_pow_comp_real_singleton_of_pair (hκ : κ.Invariant μ)
+    (h₀ : κ b {a} ≠ 0 ∨ κ a {b} ≠ 0) (h₁ : κ a {a} ≠ 0 ∨ κ b {b} ≠ 0) (ν : Measure α)
+    [IsProbabilityMeasure ν] :
+    Filter.Tendsto (fun n : ℕ ↦ ((κ ^ n) ∘ₘ ν).real {a}) Filter.atTop (nhds (μ.real {a})) := by
+  have hpos := add_pos_of_ne_zero_of_pair h₀
+  have ha := measureReal_singleton_add_singleton_of_pair (κ a) hab fun c _ ↦ hall c
+  have hb := measureReal_singleton_add_singleton_of_pair (κ b) hab fun c _ ↦ hall c
+  have hlt : (κ b).real {a} + (κ a).real {b} < 2 := by
+    rcases h₁ with h | h
+    · have : 0 < (κ a).real {a} := ENNReal.toReal_pos h (measure_ne_top _ _)
+      linarith [measureReal_nonneg (μ := κ b) (s := {b})]
+    · have : 0 < (κ b).real {b} := ENNReal.toReal_pos h (measure_ne_top _ _)
+      linarith [measureReal_nonneg (μ := κ a) (s := {a})]
+  rw [hκ.real_singleton_of_pair hab hall hpos.ne']
+  exact Kernel.tendsto_pow_comp_real_singleton_of_pair hab hall (μ := ν) hpos hlt
 
 end Pair
 
