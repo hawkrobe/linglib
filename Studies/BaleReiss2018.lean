@@ -2,6 +2,7 @@ module
 
 public import Linglib.Languages.Turkish.Phonology
 public import Linglib.Phonology.Segmental.Basic
+public import Linglib.Phonology.SearchCopy.Basic
 
 /-!
 # Bale & Reiss 2018: feature deletion and feature filling
@@ -21,16 +22,24 @@ root-final /t/ and /d/ that do not alternate and a stop that is [d] in onsets an
 The alternating stop is /D/, with no value for [voice]; every natural class that contains it
 contains /t/ and /d/, and filling [+voice] or [−voice] into the three changes /D/ alone.
 
+Vowel harmony is the same operation with the value found by a search: every vowel searches
+leftward for the first segment bearing a value for the harmonic feature and is filled with it.
+On every string of Turkish segments this rule for [back] computes what the fronting harmony of
+the Turkish phonology does, whose targets are the vowels with no value for [back].
+
 ## Implementation notes
 
 The operations are stated on one segment; the environment of a rule is not modelled. The
 Turkish segments are those of the Turkish phonology, where /D/ has the values that /t/ and /d/
 share.
 
+The search stops at the first segment with a value for the feature, whatever the segment. The
+Turkish consonants have values for [round], so the rule for [round] is not compared with the
+rounding harmony of the Turkish phonology, which searches among the vowels.
+
 ## TODO
 
-Rules on strings with their environments, Greek-letter variables, and the search and copy
-procedure for vowel harmony are not formalized.
+Rules on strings with their environments and Greek-letter variables are not formalized.
 
 ## References
 
@@ -126,6 +135,90 @@ theorem ite_le_fill_setFeature_bot (c s : Segment) (f : Feature) (v : Bool) :
   by_cases hc : c ≤ s <;> by_cases hs : s f = none <;>
     simp [hc, hs, fill_setFeature_bot_of_eq_none, fill_setFeature_bot_of_ne_none]
 
+/-! ### Search and copy -/
+
+/-- (532): each segment of the natural class `c` searches leftward for the first segment that
+bears a value for `f`, and is filled with that value. -/
+def harmony (f : Feature) (c : Segment) : SearchCopy Segment where
+  tier s := s f ≠ none
+  IsTarget s := c ≤ s
+  IsSource _ _ := True
+  value s := s f
+  write v s := fill ⟪f, v⟫ s
+  write_value _ _ _ h := fill_setFeature_bot_of_ne_none (by simp [h])
+
+section Fronting
+
+open Turkish.Phonology Harmony
+
+private abbrev H : SearchCopy Segment := harmony .back ⟪.syllabic, true⟫
+
+private abbrev F : SearchCopy Segment := fronting.searchCopy
+
+private theorem found_H (s : Segment) (q : Option Segment) :
+    H.found s q = q.bind (· .back) := by
+  cases q <;> simp [SearchCopy.found, harmony]
+
+private theorem found_F (s : Segment) (q : Option Segment) :
+    F.found s q = q.bind (· .back) := by
+  cases q <;> simp [SearchCopy.found, fronting, System.mk', System.ofFeature, System.searchCopy]
+
+private theorem emit_eq {q q' : Option Segment} (hq : q.bind (· .back) = q'.bind (· .back))
+    (s : Segment) : H.emit q s = F.emit q' s := by
+  simp only [SearchCopy.emit, SearchCopy.copied, found_H, found_F, hq]
+  rcases q'.bind (· .back) with _ | v
+  · simp [harmony, fronting, System.mk', System.ofFeature, System.searchCopy]
+  · by_cases hs : s .syllabic = some true <;> by_cases hb : s .back = none <;>
+      simp [harmony, fronting, System.mk', System.ofFeature, System.searchCopy, hs, hb,
+        fill_setFeature_bot_of_eq_none, fill_setFeature_bot_of_ne_none]
+
+private theorem back_emit_F {s : Segment} (hs : s .syllabic = some true) (hb : s .back = none)
+    (q : Option Segment) : (F.emit q s) .back = q.bind (· .back) := by
+  simp only [SearchCopy.emit, SearchCopy.copied, found_F]
+  rcases q.bind (· .back) with _ | v <;>
+    simp [fronting, System.mk', System.ofFeature, System.searchCopy, hs, hb]
+
+private theorem bind_step {q q' : Option Segment} (hq : q.bind (· .back) = q'.bind (· .back))
+    (s : Segment) :
+    (H.toMealy.step q s).bind (· .back) = (F.toMealy.step q' s).bind (· .back) := by
+  have hH : H.tier s ↔ s .back ≠ none := Iff.rfl
+  have hF : F.tier s ↔ s .back ≠ none ∨ s .syllabic = some true := by
+    simp only [fronting, System.mk', System.ofFeature, System.searchCopy]
+    tauto
+  rw [SearchCopy.toMealy_step, SearchCopy.toMealy_step]
+  by_cases hb : s .back = none <;> by_cases hs : s .syllabic = some true
+  · rw [ite_eq_right fun h ↦ hH.1 h hb, ite_eq_left (hF.2 (.inr hs))]
+    simpa [back_emit_F hs hb] using hq
+  · rw [ite_eq_right fun h ↦ hH.1 h hb, ite_eq_right fun h ↦ (hF.1 h).elim (· hb) hs]
+    exact hq
+  · rw [ite_eq_left (hH.2 hb), ite_eq_left (hF.2 (.inl hb)), emit_eq hq s]
+  · rw [ite_eq_left (hH.2 hb), ite_eq_left (hF.2 (.inl hb)), emit_eq hq s]
+
+private theorem runFrom_eq {q q' : Option Segment} (hq : q.bind (· .back) = q'.bind (· .back))
+    (w : List Segment) : H.toMealy.runFrom q w = F.toMealy.runFrom q' w := by
+  induction w generalizing q q' with
+  | nil => rfl
+  | cons s w ih =>
+    rw [Mealy.runFrom_cons, Mealy.runFrom_cons, SearchCopy.toMealy_output,
+      SearchCopy.toMealy_output, emit_eq hq s, ih (bind_step hq s)]
+
+/-- The rule in which every vowel searches for the first segment bearing a value for [back]
+and is filled with it computes, on every string, what Turkish fronting harmony does, in which
+the vowels with no value for [back] take the value of the vowel or palatal lateral before
+them. -/
+theorem apply_harmony_back_eq_fronting (w : List Segment) :
+    (harmony .back ⟪.syllabic, true⟫).apply w = fronting.searchCopy.apply w := by
+  rw [SearchCopy.apply_eq_scan _ rfl, SearchCopy.apply_eq_scan _ rfl]
+  exact runFrom_eq rfl w
+
+-- (534)
+theorem apply_harmony_back_öçlerin :
+    (harmony .back ⟪.syllabic, true⟫).apply [ö, ç, l, A, r, I, n] =
+      [ö, ç, l, e, r, I.setFeature .back false, n] := by
+  decide
+
+end Fronting
+
 /-! ### Turkish /t/, /d/ and /D/ -/
 
 section Turkish
@@ -143,7 +236,7 @@ theorem fill_voice_true :
     fill ⟪.voice, true⟫ D = d ∧ fill ⟪.voice, true⟫ d = d ∧ fill ⟪.voice, true⟫ t = t := by
   decide
 
-/-- (506): filling [−voice] makes /D/ a /t/ and changes neither /t/ nor /d/. -/
+-- (506)
 theorem fill_voice_false :
     fill ⟪.voice, false⟫ D = t ∧ fill ⟪.voice, false⟫ t = t ∧ fill ⟪.voice, false⟫ d = d := by
   decide
