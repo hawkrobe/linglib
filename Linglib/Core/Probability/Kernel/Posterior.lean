@@ -7,6 +7,7 @@ module
 
 public import Linglib.Core.MeasureTheory.Measure.Dirac
 public import Linglib.Core.Probability.Kernel.Composition.Lemmas
+public import Linglib.Core.Probability.Kernel.Invariance
 public import Mathlib.Probability.Kernel.Invariance
 public import Mathlib.Probability.Kernel.Posterior
 
@@ -40,6 +41,10 @@ prior invariant.
 * `ProbabilityTheory.posterior_deterministic_eq_cond`, `ProbabilityTheory.posterior_apply_eq_self`:
   a deterministic observation conditions the prior on its fibre, and an observation with a constant
   likelihood leaves the prior as it was.
+* `ProbabilityTheory.invariant_posterior_comp_iff`,
+  `ProbabilityTheory.tendsto_pow_posterior_comp_real_singleton`: on a finite space of states that
+  the prior charges and that shared observations connect, the prior is the only invariant
+  probability measure of `κ†μ ∘ₖ κ`, and the chain converges to it.
 * `ProbabilityTheory.invariant_posterior_comp`, `ProbabilityTheory.invariant_comp_posterior`,
   `ProbabilityTheory.invariant_id_prod_comp_prodMkLeft_posterior`: the chains that alternate the
   likelihood and the posterior leave the prior, the prior predictive and the joint invariant.
@@ -213,6 +218,55 @@ theorem invariant_id_prod_comp_prodMkLeft_posterior :
     Measure.compProd_eq_comp_prod]
 
 end Invariant
+
+/-! ### Convergence on a finite space of states
+
+Two states are linked when some observation has positive likelihood at both. If the prior charges
+every state and any two states are joined by a chain of links, the prior is the only invariant
+probability measure of the chain that observes and then draws from the posterior, and the chain
+converges to it from any start. -/
+
+section Finite
+
+variable [Fintype Ω] [MeasurableSingletonClass Ω] [StandardBorelSpace Ω] [Nonempty Ω]
+  [Fintype 𝓧] [MeasurableSingletonClass 𝓧] {κ : Kernel Ω 𝓧} [IsMarkovKernel κ] {μ : Measure Ω}
+  [IsProbabilityMeasure μ]
+
+omit [Fintype Ω] in
+private theorem exists_pow_posterior_comp_apply_singleton_ne_zero (hμ : ∀ ω, μ {ω} ≠ 0)
+    {ω ω' : Ω}
+    (h : Relation.ReflTransGen (fun ω ω' ↦ ∃ x, κ ω {x} ≠ 0 ∧ κ ω' {x} ≠ 0) ω ω') :
+    ∃ n, ((κ†μ ∘ₖ κ) ^ n) ω {ω'} ≠ 0 := by
+  induction h with
+  | refl => exact ⟨0, by simp [Kernel.one_def, Kernel.id_apply]⟩
+  | tail _ hstep ih =>
+    obtain ⟨n, hn⟩ := ih
+    exact ⟨n + 1, Kernel.pow_succ_apply_singleton_ne_zero hn
+      ((posterior_comp_apply_singleton_ne_zero_iff κ μ (hμ _) _).2 ⟨hμ _, hstep⟩)⟩
+
+/-- On a finite space of states that the prior charges and that shared observations connect, the
+prior is the only invariant probability measure of the chain that observes and then draws from the
+posterior. -/
+theorem invariant_posterior_comp_iff (hμ : ∀ ω, μ {ω} ≠ 0)
+    (h : ∀ ω ω', Relation.ReflTransGen (fun ω ω' ↦ ∃ x, κ ω {x} ≠ 0 ∧ κ ω' {x} ≠ 0) ω ω')
+    (ν : Measure Ω) [IsProbabilityMeasure ν] : (κ†μ ∘ₖ κ).Invariant ν ↔ ν = μ :=
+  ⟨fun hν ↦ hν.eq_of_exists_pow_apply_singleton_ne_zero invariant_posterior_comp
+    (posterior_comp_apply_self_ne_zero κ μ (hμ (Classical.arbitrary Ω)))
+    fun ω ↦ exists_pow_posterior_comp_apply_singleton_ne_zero hμ (h ω _),
+    fun hν ↦ by subst hν; exact invariant_posterior_comp⟩
+
+/-- On a finite space of states that the prior charges and that shared observations connect, the
+chain that observes and then draws from the posterior converges to the prior from any start. -/
+theorem tendsto_pow_posterior_comp_real_singleton (hμ : ∀ ω, μ {ω} ≠ 0)
+    (h : ∀ ω ω', Relation.ReflTransGen (fun ω ω' ↦ ∃ x, κ ω {x} ≠ 0 ∧ κ ω' {x} ≠ 0) ω ω')
+    (ν : Measure Ω) [IsProbabilityMeasure ν] (ω : Ω) :
+    Filter.Tendsto (fun n : ℕ ↦ (((κ†μ ∘ₖ κ) ^ n : Kernel Ω Ω) ∘ₘ ν).real {ω}) Filter.atTop
+      (nhds (μ.real {ω})) :=
+  (invariant_posterior_comp (κ := κ) (μ := μ)).tendsto_pow_comp_real_singleton_of_exists_pow ν
+    (posterior_comp_apply_self_ne_zero κ μ (hμ (Classical.arbitrary Ω)))
+    (fun ω ↦ exists_pow_posterior_comp_apply_singleton_ne_zero hμ (h ω _)) ω
+
+end Finite
 
 theorem posterior_const [StandardBorelSpace Ω] [Nonempty Ω] (ν : Measure 𝓧) [IsFiniteMeasure ν]
     (μ : Measure Ω) [IsProbabilityMeasure μ] :

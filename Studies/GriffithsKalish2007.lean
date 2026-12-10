@@ -16,8 +16,10 @@ data to languages, the languages of successive learners form a Markov chain with
 $L \circ \kappa$.
 
 A learner who samples from the posterior under a prior $\mu$ has $L = \kappa^\dagger_\mu$, and the
-chain keeps $\mu$ stationary. A learner who takes a language of greatest posterior mass, choosing
-uniformly among ties, is the MAP learner.
+chain keeps $\mu$ stationary. On a finite set of languages, each of positive prior mass and any
+two joined by a chain of languages that share a datum, $\mu$ is the only stationary distribution
+and the chain converges to it from any start. A learner who takes a language of greatest
+posterior mass, choosing uniformly among ties, is the MAP learner.
 
 Both chains are worked out for two languages $L_1$ and $L_2$. A datum is an object $x$ drawn
 from a fixed distribution $P$ together with a speaker's answer to whether $x$ elicits the
@@ -36,9 +38,10 @@ absorbed in $L_1$.
 ## Implementation notes
 
 * Stationarity is mathlib's `Kernel.Invariant`, and the chains are compositions of kernels, so
-  they get no definitions. The stationarity of the prior under sampling holds for any likelihood
-  on a standard Borel space of languages and is stated with the posterior, as
-  `ProbabilityTheory.invariant_posterior_comp`.
+  they get no definitions. The results on sampling that do not involve the two-language model are
+  stated with the posterior: `ProbabilityTheory.invariant_posterior_comp` for any likelihood on a
+  standard Borel space of languages, and `ProbabilityTheory.invariant_posterior_comp_iff` and
+  `ProbabilityTheory.tendsto_pow_posterior_comp_real_singleton` for a finite set of languages.
 * The sampling learner is mathlib's posterior `κ†μ`, which is determined only up to a null set of
   data. The chain's steps from a language of positive prior mass do not depend on the version.
 * On a datum no language produces, every language ties and the MAP learner chooses uniformly.
@@ -49,10 +52,9 @@ absorbed in $L_1$.
 
 ## TODO
 
-* Convergence of a finite chain to its stationary distribution is used here for chains with a
-  language that every language reaches in one step, which covers the two-language chains. The
-  general statement for an irreducible aperiodic chain, where only some power of the kernel has
-  such a language, is not proved.
+* Convergence of a finite chain is proved for chains with a language that can follow itself and
+  that every language reaches, which covers sampling learners on any finite set of languages. An
+  aperiodic chain with no such language is not covered.
 * The compositionality simulations and the population dynamics are not formalized.
 
 ## References
@@ -257,25 +259,26 @@ private theorem exists_produce_ne_zero (hε : ε < 1) (h : 0 < ε ∨ 0 < agreem
 
 /-! #### Sampling from the posterior with two languages -/
 
--- Unless the two languages agree nowhere and there is no noise, a sampling learner can adopt `L₁`
--- whatever the previous learner spoke.
-private theorem posterior_comp_produce_apply_one_ne_zero {α : I} (hα₀ : 0 < α) (hα₁ : α < 1)
-    (hε : ε < 1) (h : 0 < ε ∨ 0 < agreement P G) (i : Language) :
-    ((produce P G ε)†Ber(one, two, α) ∘ₖ produce P G ε) i {one} ≠ 0 := by
-  obtain ⟨d, hd₁, hd₂⟩ := exists_produce_ne_zero hε h
+private theorem ber_ne_zero {α : I} (hα₀ : 0 < α) (hα₁ : α < 1) (i : Language) :
+    Ber(one, two, α) {i} ≠ 0 := by
   cases i
-  · exact posterior_comp_apply_self_ne_zero _ _ (ber_one_ne_zero hα₀)
-  · exact (posterior_comp_apply_singleton_ne_zero_iff _ _ (ber_two_ne_zero hα₁) one).2
-      ⟨ber_one_ne_zero hα₀, d, hd₂, hd₁⟩
+  exacts [ber_one_ne_zero hα₀, ber_two_ne_zero hα₁]
+
+-- Unless the two languages agree nowhere and there is no noise, a shared datum links them.
+private theorem reflTransGen_produce (hε : ε < 1) (h : 0 < ε ∨ 0 < agreement P G)
+    (i j : Language) :
+    Relation.ReflTransGen
+      (fun i j ↦ ∃ d, produce P G ε i {d} ≠ 0 ∧ produce P G ε j {d} ≠ 0) i j := by
+  obtain ⟨d, hd₁, hd₂⟩ := exists_produce_ne_zero hε h
+  cases i <;> cases j
+  exacts [.refl, .single ⟨d, hd₁, hd₂⟩, .single ⟨d, hd₂, hd₁⟩, .refl]
 
 /-- §4.3: unless the two languages agree nowhere and there is no noise, the prior is the only
 stationary distribution of learners who sample from the posterior. -/
 theorem invariant_posterior_comp_produce_iff {α : I} (hα₀ : 0 < α) (hα₁ : α < 1) (hε : ε < 1)
     (h : 0 < ε ∨ 0 < agreement P G) (ν : Measure Language) [IsProbabilityMeasure ν] :
     ((produce P G ε)†Ber(one, two, α) ∘ₖ produce P G ε).Invariant ν ↔ ν = Ber(one, two, α) :=
-  ⟨fun hν ↦ hν.eq_of_forall_apply_singleton_ne_zero invariant_posterior_comp
-    (posterior_comp_produce_apply_one_ne_zero hα₀ hα₁ hε h),
-    fun hν ↦ by subst hν; exact invariant_posterior_comp⟩
+  invariant_posterior_comp_iff (ber_ne_zero hα₀ hα₁) (reflTransGen_produce hε h) ν
 
 /-- §4.3: unless the two languages agree nowhere and there is no noise, the probability that a
 learner who samples from the posterior speaks `L₁` converges to its prior probability from any
@@ -285,9 +288,8 @@ theorem tendsto_pow_posterior_comp_produce {α : I} (hα₀ : 0 < α) (hα₁ : 
     Tendsto (fun n : ℕ ↦
       ((((produce P G ε)†Ber(one, two, α) ∘ₖ produce P G ε) ^ n) ∘ₘ ν).real {one}) atTop
       (𝓝 α) := by
-  have h := (invariant_posterior_comp (κ := produce P G ε)
-    (μ := Ber(one, two, α))).tendsto_pow_comp_real_singleton_of_forall_ne_zero ν
-    (posterior_comp_produce_apply_one_ne_zero hα₀ hα₁ hε h) one
+  have h := tendsto_pow_posterior_comp_real_singleton (ber_ne_zero hα₀ hα₁)
+    (reflTransGen_produce hε h) ν one
   rwa [ber_real_one] at h
 
 /-! #### MAP estimation with two languages -/

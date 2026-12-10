@@ -26,9 +26,9 @@ Markov kernel whose invariant probability measures all charge every state is irr
 
 When every row of a Markov kernel on a finite type dominates a function `m`, one step shrinks
 the total difference in mass of two probability measures by the factor `1 - ∑ b, m b`. If `m` has
-positive total, as it does when some state is reached in one step from every state, the kernel has
-one invariant probability measure and the chain converges to it from any start, at that geometric
-rate.
+positive total for some power of the kernel, the kernel has one invariant probability measure and
+the chain converges to it from any start, at a geometric rate. That is the case when some state
+can follow itself and is reached from every state.
 
 ## Main statements
 
@@ -49,10 +49,12 @@ rate.
 * `ProbabilityTheory.Kernel.sum_abs_comp_real_singleton_sub_le`,
   `ProbabilityTheory.Kernel.Invariant.sum_abs_pow_comp_real_singleton_sub_le`: the contraction of
   one step under a lower bound on the rows, and the geometric bound it gives after `n` steps.
-* `ProbabilityTheory.Kernel.Invariant.eq_of_forall_apply_singleton_ne_zero`,
-  `ProbabilityTheory.Kernel.Invariant.tendsto_pow_comp_real_singleton_of_forall_ne_zero`: a kernel
-  with a state that every state reaches in one step has at most one invariant probability measure,
-  and its chain converges to it.
+* `ProbabilityTheory.Kernel.Invariant.sum_abs_pow_comp_real_singleton_sub_le_of_pow`: the
+  geometric bound when the lower bound holds for the `k`th power of the kernel.
+* `ProbabilityTheory.Kernel.Invariant.eq_of_exists_pow_apply_singleton_ne_zero`,
+  `ProbabilityTheory.Kernel.Invariant.tendsto_pow_comp_real_singleton_of_exists_pow`: a kernel
+  with a state that can follow itself and that every state reaches has at most one invariant
+  probability measure, and its chain converges to it.
 
 ## Implementation notes
 
@@ -244,6 +246,20 @@ theorem isIrreducible_count_of_measure_singleton_ne_zero [IsMarkovKernel κ]
     exact (Measure.comp_congr hae).trans hμ.def
   exact h μ hμp hκ b (hout b fun ⟨n, hn⟩ ↦ hn (hab n))
 
+/-- A state that can follow itself and that every state reaches is reached from every state in
+one and the same number of steps. -/
+theorem exists_pow_forall_apply_singleton_ne_zero {b : α} (hbb : κ b {b} ≠ 0)
+    (hb : ∀ a, ∃ n, (κ ^ n) a {b} ≠ 0) : ∃ k, k ≠ 0 ∧ ∀ a, (κ ^ k) a {b} ≠ 0 := by
+  choose n hn using hb
+  have mono (a : α) (j : ℕ) : (κ ^ (n a + j)) a {b} ≠ 0 := by
+    induction j with
+    | zero => exact hn a
+    | succ j ih => exact pow_succ_apply_singleton_ne_zero ih hbb
+  refine ⟨∑ a, n a + 1, Nat.succ_ne_zero _, fun a ↦ ?_⟩
+  have hle : n a ≤ ∑ a, n a := single_le_sum (fun _ _ ↦ Nat.zero_le _) (mem_univ a)
+  have h := mono a (∑ a, n a + 1 - n a)
+  rwa [Nat.add_sub_cancel' (hle.trans (Nat.le_succ _))] at h
+
 /-! ### Convergence -/
 
 section Convergence
@@ -277,6 +293,13 @@ theorem sum_abs_comp_real_singleton_sub_le (κ : Kernel α α) [IsMarkovKernel �
         refine sum_congr rfl fun a _ ↦ ?_
         rw [← mul_sum, sum_sub_distrib, sum_measureReal_singleton, coe_univ, probReal_univ,
           mul_comm]
+
+/-- One step of a Markov kernel on a finite type does not increase the total difference in mass
+of two probability measures. -/
+theorem sum_abs_comp_real_singleton_sub_le_self (κ : Kernel α α) [IsMarkovKernel κ]
+    (μ ν : Measure α) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
+    ∑ b, |(κ ∘ₘ μ).real {b} - (κ ∘ₘ ν).real {b}| ≤ ∑ a, |μ.real {a} - ν.real {a}| := by
+  simpa using sum_abs_comp_real_singleton_sub_le κ μ ν (m := 0) fun _ _ ↦ measureReal_nonneg
 
 omit [IsProbabilityMeasure ν] in
 private theorem sum_le_one_of_forall_le (μ : Measure α) [IsProbabilityMeasure μ]
@@ -360,6 +383,64 @@ theorem Invariant.tendsto_pow_comp_real_singleton_of_forall_ne_zero (hμ : κ.In
   have := nonempty_of_isProbabilityMeasure μ
   obtain ⟨m, hm, hpos⟩ := exists_forall_le_real_singleton hb
   exact hμ.tendsto_pow_comp_real_singleton ν hm hpos c
+
+/-- When every row of the `k`th power of a Markov kernel on a finite type dominates `m`, the total
+difference in mass between the chain after `n` steps and an invariant probability measure is at
+most `(1 - ∑ b, m b) ^ (n / k)` times the difference at the start. -/
+theorem Invariant.sum_abs_pow_comp_real_singleton_sub_le_of_pow (hμ : κ.Invariant μ)
+    (ν : Measure α) [IsProbabilityMeasure ν] {k : ℕ} (hm : ∀ a b, m b ≤ ((κ ^ k) a).real {b})
+    (n : ℕ) :
+    ∑ b, |((κ ^ n : Kernel α α) ∘ₘ ν).real {b} - μ.real {b}| ≤
+      (1 - ∑ b, m b) ^ (n / k) * ∑ a, |ν.real {a} - μ.real {a}| := by
+  have h₂ := sum_abs_comp_real_singleton_sub_le_self (κ ^ (n % k))
+    (((κ ^ k) ^ (n / k) : Kernel α α) ∘ₘ ν) μ
+  have e : κ ^ (n % k) * (κ ^ k) ^ (n / k) = κ ^ n := by
+    rw [← _root_.pow_mul, ← _root_.pow_add, Nat.mod_add_div]
+  rw [(hμ.pow (n % k)).def, Measure.comp_assoc, ← mul_def, e] at h₂
+  exact h₂.trans ((hμ.pow k).sum_abs_pow_comp_real_singleton_sub_le ν hm (n / k))
+
+/-- A Markov chain on a finite type some power of whose kernel has rows dominating a function of
+positive total converges, from any start, to its invariant probability measure. -/
+theorem Invariant.tendsto_pow_comp_real_singleton_of_pow (hμ : κ.Invariant μ) (ν : Measure α)
+    [IsProbabilityMeasure ν] {k : ℕ} (hk : k ≠ 0) (hm : ∀ a b, m b ≤ ((κ ^ k) a).real {b})
+    (hpos : 0 < ∑ b, m b) (b : α) :
+    Filter.Tendsto (fun n : ℕ ↦ ((κ ^ n : Kernel α α) ∘ₘ ν).real {b}) Filter.atTop
+      (nhds (μ.real {b})) := by
+  rw [← tendsto_sub_nhds_zero_iff]
+  have hdiv : Filter.Tendsto (fun n : ℕ ↦ n / k) Filter.atTop Filter.atTop :=
+    Filter.tendsto_atTop_atTop.2 fun j ↦
+      ⟨j * k, fun n hn ↦ (Nat.le_div_iff_mul_le (Nat.pos_of_ne_zero hk)).2 hn⟩
+  have hlim := ((tendsto_pow_atTop_nhds_zero_of_lt_one
+    (sub_nonneg.2 (sum_le_one_of_forall_le μ hm)) (by linarith)).comp hdiv).mul_const
+    (∑ a, |ν.real {a} - μ.real {a}|)
+  rw [zero_mul] at hlim
+  refine squeeze_zero_norm (fun n ↦ ?_) hlim
+  rw [Real.norm_eq_abs]
+  exact (single_le_sum (f := fun b ↦ |((κ ^ n : Kernel α α) ∘ₘ ν).real {b} - μ.real {b}|)
+    (fun _ _ ↦ abs_nonneg _) (mem_univ b)).trans
+    (hμ.sum_abs_pow_comp_real_singleton_sub_le_of_pow ν hm n)
+
+/-- A Markov kernel on a finite type with a state that can follow itself and that every state
+reaches has at most one invariant probability measure. -/
+theorem Invariant.eq_of_exists_pow_apply_singleton_ne_zero (hμ : κ.Invariant μ)
+    (hν : κ.Invariant ν) {b : α} (hbb : κ b {b} ≠ 0) (hb : ∀ a, ∃ n, (κ ^ n) a {b} ≠ 0) :
+    μ = ν := by
+  have := nonempty_of_isProbabilityMeasure μ
+  obtain ⟨k, -, hk⟩ := exists_pow_forall_apply_singleton_ne_zero hbb hb
+  obtain ⟨m, hm, hpos⟩ := exists_forall_le_real_singleton hk
+  exact (hμ.pow k).eq_of_forall_le_real_singleton (hν.pow k) hm hpos
+
+/-- A Markov chain on a finite type with a state that can follow itself and that every state
+reaches converges, from any start, to its invariant probability measure. -/
+theorem Invariant.tendsto_pow_comp_real_singleton_of_exists_pow (hμ : κ.Invariant μ)
+    (ν : Measure α) [IsProbabilityMeasure ν] {b : α} (hbb : κ b {b} ≠ 0)
+    (hb : ∀ a, ∃ n, (κ ^ n) a {b} ≠ 0) (c : α) :
+    Filter.Tendsto (fun n : ℕ ↦ ((κ ^ n : Kernel α α) ∘ₘ ν).real {c}) Filter.atTop
+      (nhds (μ.real {c})) := by
+  have := nonempty_of_isProbabilityMeasure μ
+  obtain ⟨k, hk0, hk⟩ := exists_pow_forall_apply_singleton_ne_zero hbb hb
+  obtain ⟨m, hm, hpos⟩ := exists_forall_le_real_singleton hk
+  exact hμ.tendsto_pow_comp_real_singleton_of_pow ν hk0 hm hpos c
 
 end Convergence
 
