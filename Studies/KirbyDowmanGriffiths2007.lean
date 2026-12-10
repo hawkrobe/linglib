@@ -19,6 +19,10 @@ the prior odds to the power $r$](##exponentiatedPrior_real_div), while MAP learn
 uniform distribution on the prior's modes](##invariant_mapLearner). In the paper's model without
 noise those are [the fully regular languages](##invariant_mapLearner_produce_zero), however weak
 the bias; noise meets the condition [only at two degenerate levels](##constantOrZero_produce_iff).
+When the prior gives every language positive mass and any two languages are joined by a chain of
+languages that share a datum, the distribution proportional to $P(h)^r$ is the only stationary
+one and the chain converges to it from any start. The model without noise meets this when two
+meanings have positive probability.
 
 ## Implementation notes
 
@@ -34,8 +38,9 @@ the bias; noise meets the condition [only at two degenerate levels](##constantOr
   probability give it the same.
 * The exponent is positive: at `r = 0` the extended-real `0 ^ 0 = 1` would give positive weight to
   languages that cannot produce the datum.
-* The paper assumes the chain on languages is ergodic. Invariance does not need it; uniqueness of
-  the stationary distribution does.
+* The paper assumes the chain on languages is ergodic. Invariance does not need it. Uniqueness
+  and convergence are proved from a condition on the model that implies it: every language has
+  positive prior mass, and languages that share a datum connect all of them.
 * The distribution of meanings `P` is a parameter, uniform in the paper's Fig. 3 and Zipfian in its
   Fig. 4. Both figures are simulations and are not formalized; Fig. 3's `α` and `ε` are not
   reported.
@@ -169,21 +174,22 @@ variable [Countable D] [MeasurableSingletonClass D] [Nonempty H] (κ : Kernel H 
 
 -- p. 5243: at `r = 1` the learner samples from the posterior, whose stationary distribution is
 -- the prior [griffiths-kalish-2007].
-theorem invariant_exponentiatedPosterior_one : (exponentiatedPosterior κ μ 1 ∘ₖ κ).Invariant μ :=
-  invariant_comp_of_ae_eq_posterior <| ae_iff_of_countable.2 fun d hd ↦
-    Measure.ext_of_singleton fun h ↦ by
-      simp only [exponentiatedPosterior, Kernel.ofWeights_apply_singleton, ENNReal.rpow_one,
-        posterior_apply_singleton κ μ hd, Measure.comp_apply_singleton]
+theorem exponentiatedPosterior_one_ae_eq_posterior :
+    exponentiatedPosterior κ μ 1 =ᵐ[κ ∘ₘ μ] κ†μ :=
+  ae_iff_of_countable.2 fun d hd ↦ Measure.ext_of_singleton fun h ↦ by
+    simp only [exponentiatedPosterior, Kernel.ofWeights_apply_singleton, ENNReal.rpow_one,
+      posterior_apply_singleton κ μ hd, Measure.comp_apply_singleton]
 
-/-- Methods, eqs. (6)–(10): if every datum is either impossible or equally likely under each
-language, iterated learning with the exponentiated posterior has a stationary distribution
-proportional to `P(h)^r`. The learner is the posterior under that distribution, so the result is
-[griffiths-kalish-2007]'s at a different prior. -/
-theorem invariant_exponentiatedPosterior (hκ : ConstantOrZero κ) {r : ℝ} (hr : 0 < r) :
-    (exponentiatedPosterior κ μ r ∘ₖ κ).Invariant (exponentiatedPrior μ r) := by
-  refine invariant_comp_of_ae_eq_posterior (ae_eq_posterior_of_eq_of_ne_zero κ _ hκ (μ {·} ^ r)
+theorem invariant_exponentiatedPosterior_one : (exponentiatedPosterior κ μ 1 ∘ₖ κ).Invariant μ :=
+  invariant_comp_of_ae_eq_posterior (exponentiatedPosterior_one_ae_eq_posterior κ μ)
+
+-- Under the condition, the learner with exponent `r` is the posterior under the prior
+-- proportional to `P(h)^r`, on the data that prior predicts.
+theorem exponentiatedPosterior_ae_eq_posterior (hκ : ConstantOrZero κ) {r : ℝ} (hr : 0 < r) :
+    exponentiatedPosterior κ μ r =ᵐ[κ ∘ₘ exponentiatedPrior μ r] κ†(exponentiatedPrior μ r) := by
+  refine ae_eq_posterior_of_eq_of_ne_zero κ _ hκ (μ {·} ^ r)
     (ENNReal.inv_ne_zero.2 (sum_rpow_ne_top μ hr.le)) (ENNReal.inv_ne_top.2 (sum_rpow_ne_zero μ r))
-    (exponentiatedPrior_apply_singleton μ r) fun d hd h ↦ ?_)
+    (exponentiatedPrior_apply_singleton μ r) fun d hd h ↦ ?_
   obtain ⟨h₀, -, hh₀⟩ := (Measure.comp_apply_singleton_ne_zero_iff κ _).1 hd
   have key (h : H) : (μ {h} * κ h {d}) ^ r =
       κ h₀ {d} ^ r * if κ h {d} = 0 then 0 else μ {h} ^ r := by
@@ -196,6 +202,47 @@ theorem invariant_exponentiatedPosterior (hκ : ConstantOrZero κ) {r : ℝ} (hr
   rw [← mul_sum, ENNReal.mul_div_mul_left _ _
     (ENNReal.rpow_pos (pos_iff_ne_zero.2 hh₀) (measure_ne_top _ _)).ne'
     (ENNReal.rpow_ne_top_of_nonneg hr.le (measure_ne_top _ _))]
+
+/-- Methods, eqs. (6)–(10): if every datum is either impossible or equally likely under each
+language, iterated learning with the exponentiated posterior has a stationary distribution
+proportional to `P(h)^r`. The learner is the posterior under that distribution, so the result is
+[griffiths-kalish-2007]'s at a different prior. -/
+theorem invariant_exponentiatedPosterior (hκ : ConstantOrZero κ) {r : ℝ} (hr : 0 < r) :
+    (exponentiatedPosterior κ μ r ∘ₖ κ).Invariant (exponentiatedPrior μ r) :=
+  invariant_comp_of_ae_eq_posterior (exponentiatedPosterior_ae_eq_posterior κ μ hκ hr)
+
+omit [Nonempty H] in
+private theorem exponentiatedPrior_apply_singleton_ne_zero {r : ℝ} (hr : 0 ≤ r) {h : H}
+    (hh : μ {h} ≠ 0) : exponentiatedPrior μ r {h} ≠ 0 := by
+  rw [exponentiatedPrior_apply_singleton]
+  exact mul_ne_zero (ENNReal.inv_ne_zero.2 (sum_rpow_ne_top μ hr))
+    (ENNReal.rpow_pos (pos_iff_ne_zero.2 hh) (measure_ne_top _ _)).ne'
+
+-- Under the condition, when the prior gives every language positive mass and any two languages
+-- are joined by a chain of languages that share a datum, the distribution proportional to
+-- `P(h)^r` is the only stationary distribution of iterated learning with the exponentiated
+-- posterior.
+theorem invariant_exponentiatedPosterior_iff [Fintype D] (hκ : ConstantOrZero κ) {r : ℝ}
+    (hr : 0 < r) (hμ : ∀ h, μ {h} ≠ 0)
+    (hconn : ∀ h h', Relation.ReflTransGen (fun h h' ↦ ∃ d, κ h {d} ≠ 0 ∧ κ h' {d} ≠ 0) h h')
+    (ν : Measure H) [IsProbabilityMeasure ν] :
+    (exponentiatedPosterior κ μ r ∘ₖ κ).Invariant ν ↔ ν = exponentiatedPrior μ r :=
+  have := isProbabilityMeasure_exponentiatedPrior μ hr.le
+  invariant_comp_iff_of_ae_eq_posterior
+    (fun h ↦ exponentiatedPrior_apply_singleton_ne_zero μ hr.le (hμ h)) hconn
+    (exponentiatedPosterior_ae_eq_posterior κ μ hκ hr) ν
+
+-- Under the same hypotheses the chain converges to that distribution from any start.
+theorem tendsto_pow_exponentiatedPosterior [Fintype D] (hκ : ConstantOrZero κ) {r : ℝ}
+    (hr : 0 < r) (hμ : ∀ h, μ {h} ≠ 0)
+    (hconn : ∀ h h', Relation.ReflTransGen (fun h h' ↦ ∃ d, κ h {d} ≠ 0 ∧ κ h' {d} ≠ 0) h h')
+    (ν : Measure H) [IsProbabilityMeasure ν] (h : H) :
+    Tendsto (fun n : ℕ ↦ (((exponentiatedPosterior κ μ r ∘ₖ κ) ^ n : Kernel H H) ∘ₘ ν).real {h})
+      atTop (nhds ((exponentiatedPrior μ r).real {h})) :=
+  have := isProbabilityMeasure_exponentiatedPrior μ hr.le
+  tendsto_pow_comp_real_singleton_of_ae_eq_posterior
+    (fun h ↦ exponentiatedPrior_apply_singleton_ne_zero μ hr.le (hμ h)) hconn
+    (exponentiatedPosterior_ae_eq_posterior κ μ hκ hr) ν h
 
 -- Under the condition, MAP learners keep the uniform distribution on any set `S` of modes of the
 -- prior that holds every mode producing a datum some member of `S` produces.
@@ -461,6 +508,45 @@ theorem invariant_mapLearner_dirac (P : Measure (Fin n)) [IsProbabilityMeasure P
     (singleton_nonempty _) (by
       rw [argmax_prior hα, singleton_subset_iff]
       exact mem_image.2 ⟨j, mem_univ _, rfl⟩) hSc
+
+-- Without noise, a language produces the datum that repeats one meaning with its class.
+private theorem produce_zero_apply_const_ne_zero (P : Measure (Fin n)) [IsFiniteMeasure P]
+    {x : Fin n} (hx : P {x} ≠ 0) {h : Fin n → Fin k} {y : Fin k} (hy : y = h x) :
+    produce (m := m) P 0 h {fun _ ↦ (x, y)} ≠ 0 := by
+  subst hy
+  rw [produce_apply_singleton]
+  simp only [↓reduceIte, sub_zero, mul_one]
+  exact prod_ne_zero_iff.2 fun _ _ ↦
+    (ENNReal.ofReal_pos.2 (ENNReal.toReal_pos hx (measure_ne_top _ _))).ne'
+
+-- Without noise, when two meanings have positive probability, any two languages are joined
+-- through the language that takes one meaning's class from each.
+private theorem reflTransGen_produce_zero (P : Measure (Fin n)) [IsFiniteMeasure P]
+    {x₁ x₂ : Fin n} (hx : x₁ ≠ x₂) (h₁ : P {x₁} ≠ 0) (h₂ : P {x₂} ≠ 0) (h h' : Fin n → Fin k) :
+    Relation.ReflTransGen (fun h h' ↦ ∃ d, produce (m := m) P 0 h {d} ≠ 0 ∧
+      produce (m := m) P 0 h' {d} ≠ 0) h h' :=
+  .tail (.single ⟨fun _ ↦ (x₁, h x₁), produce_zero_apply_const_ne_zero P h₁ rfl,
+      produce_zero_apply_const_ne_zero P h₁ (Function.update_of_ne hx _ _).symm⟩)
+    ⟨fun _ ↦ (x₂, h' x₂), produce_zero_apply_const_ne_zero P h₂
+      (Function.update_self (f := h) x₂ (h' x₂)).symm, produce_zero_apply_const_ne_zero P h₂ rfl⟩
+
+-- The meaning-class model without noise: when two meanings have positive probability, iterated
+-- learning with the exponentiated posterior converges from any start to the distribution
+-- proportional to `P(h)^r`.
+theorem tendsto_pow_exponentiatedPosterior_produce_zero (P : Measure (Fin n))
+    [IsProbabilityMeasure P] (hk : 2 ≤ k) {α : ℝ} (hα : 0 < α) {r : ℝ} (hr : 0 < r)
+    {x₁ x₂ : Fin n} (hx : x₁ ≠ x₂) (h₁ : P {x₁} ≠ 0) (h₂ : P {x₂} ≠ 0)
+    (ν : Measure (Fin n → Fin k)) [IsProbabilityMeasure ν] (h : Fin n → Fin k) :
+    Tendsto (fun j : ℕ ↦ (((exponentiatedPosterior (produce (m := m) P 0) (prior α) r ∘ₖ
+        produce P 0) ^ j : Kernel (Fin n → Fin k) (Fin n → Fin k)) ∘ₘ ν).real {h})
+      atTop (nhds ((exponentiatedPrior (prior α) r).real {h})) := by
+  have : NeZero k := ⟨by omega⟩
+  have := isMarkovKernel_produce (m := m) P hk le_rfl zero_le_one
+  have := isProbabilityMeasure_prior (n := n) (k := k) hα
+  refine tendsto_pow_exponentiatedPosterior _ _ (constantOrZero_produce P hk (.inl rfl)) hr
+    (fun h ↦ ?_) (reflTransGen_produce_zero P hx h₁ h₂) ν h
+  rw [prior, polyaUrn_singleton (fun _ ↦ hα.le)]
+  exact (ENNReal.ofReal_pos.2 (polyaUrnProb_pos (fun _ ↦ hα) _)).ne'
 
 /-- With two meanings and two classes, MAP learners without noise have a stationary distribution
 that gives each fully regular language probability `1/2` and the language giving each meaning its

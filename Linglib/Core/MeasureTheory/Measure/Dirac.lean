@@ -88,6 +88,17 @@ theorem _root_.MeasureTheory.measureReal_singleton_add_singleton_of_pair (μ : M
   rw [measureReal_def, measureReal_def,
     ← ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _), h, ENNReal.toReal_one]
 
+/-- Two probability measures on two points that agree at one of them are equal. -/
+theorem ext_of_measureReal_singleton_of_pair {μ ν : Measure α} [IsProbabilityMeasure μ]
+    [IsProbabilityMeasure ν] {a b : α} (hab : a ≠ b) (hall : ∀ c, c = a ∨ c = b)
+    (h : μ.real {a} = ν.real {a}) : μ = ν := by
+  have hμ := measureReal_singleton_add_singleton_of_pair μ hab fun c _ ↦ hall c
+  have hν := measureReal_singleton_add_singleton_of_pair ν hab fun c _ ↦ hall c
+  refine ext_of_measureReal_singleton fun c ↦ ?_
+  rcases hall c with rfl | rfl
+  · exact h
+  · linarith
+
 end Pair
 
 section FinsetSum
