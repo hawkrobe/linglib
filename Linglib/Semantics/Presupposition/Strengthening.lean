@@ -33,6 +33,8 @@ strongest alternative defined there.
 * `Presupposition.strengthen_eq_sdiff`: with one strictly stronger alternative above the others,
   strengthening removes its presupposition.
 * `Presupposition.strengthen_anti`: more alternatives strengthen more.
+* `Presupposition.strengthen_preimage_Ici`: for a map `π` into a partial order, strengthening the
+  presupposition that `π` is at least `a` gives the presupposition that `π` is exactly `a`.
 
 ## References
 
@@ -120,5 +122,33 @@ theorem strengthen_eq_sdiff (hψ : ψ ∈ alts φ) (hss : content ψ ⊂ content
 theorem disjoint_strengthen_of_ssubset (hψ : ψ ∈ alts φ) (h : content ψ ⊂ content φ) :
     Disjoint (content ψ) (strengthen alts content φ) :=
   Set.disjoint_left.2 fun _ hw hs ↦ (mem_strengthen_iff.1 hs).2 ψ hψ hw h
+
+/-! ### Presuppositions of a lower bound
+
+The expressions presuppose that a map `π : W → α` into a partial order is at least a value, as a
+bundle of features presupposes that its referent has at least those features. -/
+
+section PreimageIci
+
+variable {α : Type*} [PartialOrder α] {π : W → α} {β : S → α}
+
+/-- When `π` takes the value of `φ` somewhere and every greater value it takes is that of an
+alternative, strengthening the presupposition that `π` is at least the value of `φ` gives the
+presupposition that `π` is exactly that value. -/
+theorem strengthen_preimage_Ici (hφ : β φ ∈ Set.range π)
+    (h : ∀ w, β φ < π w → ∃ ψ ∈ alts φ, β ψ = π w) :
+    strengthen alts (fun ψ ↦ π ⁻¹' Set.Ici (β ψ)) φ = π ⁻¹' {β φ} := by
+  obtain ⟨y, hy⟩ := hφ
+  ext w
+  rw [mem_strengthen_iff]
+  refine ⟨fun ⟨hw, hall⟩ ↦ by_contra fun hne ↦ ?_, fun hw ↦ ?_⟩
+  · have hlt : β φ < π w := lt_of_le_of_ne hw (Ne.symm hne)
+    obtain ⟨ψ, hψ, e⟩ := h w hlt
+    refine hall ψ hψ e.le ⟨fun x hx ↦ (e ▸ hlt).le.trans hx, fun hsub ↦ ?_⟩
+    exact (e ▸ hlt).not_ge (hy ▸ hsub (Set.mem_preimage.2 (Set.mem_Ici.2 hy.ge)))
+  · have hw : π w = β φ := hw
+    exact ⟨hw.ge, fun ψ hψ hwψ hss ↦ hss.not_subset fun x hx ↦ (hw ▸ hwψ : β ψ ≤ β φ).trans hx⟩
+
+end PreimageIci
 
 end Presupposition

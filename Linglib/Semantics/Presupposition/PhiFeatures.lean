@@ -1,11 +1,8 @@
 module
 
-public import Mathlib.Order.Interval.Set.Defs
 public import Linglib.Semantics.Presupposition.Strengthening
-public import Linglib.Semantics.Mereology.Basic
 public import Linglib.Semantics.Reference.Context.Participants
 public import Linglib.Semantics.Reference.Gender
-public import Linglib.Core.Order.UpperLower.Finset
 public import Linglib.Semantics.Plurality.NumberFeatures
 public import Linglib.Syntax.Feature.Person.Decomposition
 public import Linglib.Syntax.Feature.Person.Deixis
@@ -14,33 +11,45 @@ public import Linglib.Syntax.Feature.Gender.Bivalent
 /-!
 # The domains of φ-features
 
-Following Sauerland, a φ-feature is a presuppositional partial identity function on entities: it
-asserts nothing and is defined on a domain, so it denotes that domain, a `Set` of entities. A bundle
-denotes the intersection of its features' domains (`Finset.inf`) and the empty bundle everything, so
-over well-formed bundles the domains nest by specification (`IsLowerSet.subset_or_subset` with
-`Finset.inf_mono`), the Feature-Subset Principle as a consequence of the privative geometry. Person
-is read at parthood of the agent and the addressee of the context of utterance, number at atomicity,
-and gender at the gender a referent is socially assigned (`Gendered`). For gender Sauerland makes
-masculine the unmarked value, the one coordinations of mixed gender take, with feminine presupposing
-non-masculinity and neuter genderlessness, so the neuter domain lies inside the feminine one. The
-person domains are the participant-set extents of `Person.Bears` pulled back along the participants
-of a referent, and a value of the standard tripartition denotes the referents in its domain and in
-no stronger one.
+A φ-feature denotes a partial identity function on entities, so it is given by its domain, a set
+of entities, and a bundle of features is defined on the intersection of its features' domains.
+We define the domains of the person, number and gender features and of their bundles, and
+compute what a value presupposes once it competes with the others under Maximize Presupposition.
+
+At a context of utterance, [speaker] is defined of the referents including the agent, [addressee]
+of those including the addressee, and [participant] of those including either. A bundle is defined
+of the referents whose participants bear each of its features, the referents whose own bundle
+includes it. The first person is the bundle of [participant] and [speaker], the second is
+[participant] alone and the third is empty, so the three domains are nested, and strengthening a
+person against the other two leaves the referents whose participants the person covers. With all
+three features, the bundle of the exclusive first person and that of the second person are not
+nested, and neither are their domains.
+
+The singular is defined of the atoms and every other number of everything, so the strengthened
+plural is defined of the non-atoms. Over a domain with referents gendered masculine and referents
+gendered feminine, [feminine] is defined of the referents not gendered masculine and [neuter] of
+those gendered neither way. The masculine restricts nothing, and strengthening leaves it the
+referents gendered masculine, the feminine those gendered feminine and the neuter the rest.
 
 ## Main definitions
 
+* `Person.Features.dom`: the domain of a bundle of person features at a context.
 * `Person.dom`, `Number.dom`, `Gender.dom`: the domain of an optional value.
+* `Person.alts`, `Number.alts`, `Gender.alts`: the values a value competes with.
 
 ## Main results
 
-* `Person.mem_dom_feature_iff`: a person feature's domain is the pullback of `Person.Bears`.
-* `Person.ValuedFeature.preimage_participants_plus`: the referents whose participants have the
-  plus value of a feature are the feature's domain.
-* `Person.dom_eq_preimage_lowerPolar`: a person's domain holds the referents whose participants
-  bear every feature of its bundle.
-* `Person.participants_mem_participantSets_iff`: a referent is of a person of the standard
-  tripartition exactly when the features defined of it are that person's.
-* `Gender.dom_neuter_subset_dom_feminine`: the neuter domain lies inside the feminine one.
+* `Person.Features.dom_eq_preimage_lowerPolar`: a bundle's domain is the pullback, along the
+  participants of a referent, of the participant sets that bear each of its features.
+* `Person.Features.strengthen_dom`: among all bundles, a bundle is strengthened to the referents
+  whose bundle it is.
+* `Person.strengthen_dom`: a person is strengthened to the referents whose participants it covers.
+* `Person.dom_subset_or_subset`: the domains of two persons are nested.
+* `Person.Features.not_dom_subset_dom`: the domains of the exclusive first person and of the
+  second person, as bundles of all three features, are not nested.
+* `Number.strengthen_plural`: the plural is strengthened to the non-atoms.
+* `Gender.strengthen_toUD`: the masculine and the feminine are strengthened to the referents
+  gendered that way.
 
 ## Implementation notes
 
@@ -48,20 +57,22 @@ An absent feature, and a value without a bundle, the impersonal person, the numb
 dual and the non-sex-based genders, denote the whole domain; the semantically unmarked values,
 third person, plural and masculine, are the empty bundles, whose unrestricted domain Wang finds
 recruited by honorification. A referent may be gendered neither way, and then it lies in all three
-gender domains. The person entries take the agent and the addressee as parts of the referent where
-Sauerland has them overlap it; the two coincide for an atomic agent and addressee. The
-two-feature decomposition does not see clusivity, so the inclusive is refined to referents
-including the addressee. The cells of the standard tripartition are stated one by one, since
-Maximize Presupposition (`Presupposition.strengthen`) yields them only when the agent is not
-part of the addressee; otherwise the first and second person domains coincide
-(`Sauerland2003.strengthen_second_of_degenerate`).
+gender domains.
 
-Number is read at the positive values of a bundle alone, so the plural, `[−atomic, −minimal]`,
-restricts nothing, where Harbour's region operators read the same bundle as excluding atoms.
-[Strengthening recovers those regions](##Number.strengthen_plural) for the singular and the plural
-but not for the dual, whose region is `[+minimal]` of `[−atomic]`, a value this reading
-lacks, so the dual restricts nothing. This is Martí's undergeneration argument against
-inclusive-only plurals.
+The person entries take the agent and the addressee as parts of the referent where Sauerland has
+them overlap it; the two coincide for an atomic agent and addressee. A person of the standard
+tripartition is the bundle of [participant] and [speaker], which does not see clusivity; the
+inclusive is the bundle of all three features. A person is strengthened to its referents only
+where it has one: the first person always has, and the second has exactly when the agent is not
+part of the addressee, since otherwise its domain is that of the first.
+
+Sauerland's singular is defined of the individuals with no atom as a proper part, which admits
+masses; the singular here is defined of the atoms. Number is read at the positive values of a
+bundle alone, so the plural, `[−atomic, −minimal]`, restricts nothing, where Harbour's region
+operators read the same bundle as excluding atoms. Strengthening recovers those regions for the
+singular and the plural but not for the dual, whose region is `[+minimal]` of `[−atomic]`, a
+value this reading lacks, so the dual restricts nothing. This is Martí's undergeneration argument
+against inclusive-only plurals.
 
 ## References
 
@@ -75,119 +86,122 @@ inclusive-only plurals.
 
 @[expose] public section
 
-open Mereology
-
-/-! ### Person -/
+/-! ### Person features -/
 
 namespace Person
 
-variable {W E P T : Type*} [PartialOrder E] (c : SpeechAct.Context W E P T) (x : E)
+open Presupposition
+
+variable {W E P T : Type*} [PartialOrder E] (c : SpeechAct.Context W E P T) {x : E}
 
 /-- At a context of utterance, a person feature is defined of the referents including the holder
 of a role it is about: [speaker] of those including the agent, [addressee] of those including the
 addressee, and [participant] of those including either. -/
 def Feature.dom (f : Feature) : Set E := ⋃ r ∈ f.roles, Set.Ici (c.holder r)
 
-@[simp] theorem Feature.mem_dom_speaker {x : E} : x ∈ Feature.dom c .speaker ↔ c.agent ≤ x := by
-  simp [Feature.dom, Feature.speaker]
+@[simp] theorem Feature.mem_dom_speaker : x ∈ Feature.dom c .speaker ↔ c.agent ≤ x := by
+  simp [Feature.dom]
 
-@[simp] theorem Feature.mem_dom_addressee {x : E} :
-    x ∈ Feature.dom c .addressee ↔ c.addressee ≤ x := by
-  simp [Feature.dom, Feature.addressee]
+@[simp] theorem Feature.mem_dom_addressee : x ∈ Feature.dom c .addressee ↔ c.addressee ≤ x := by
+  simp [Feature.dom]
 
-@[simp] theorem Feature.mem_dom_participant {x : E} :
+@[simp] theorem Feature.mem_dom_participant :
     x ∈ Feature.dom c .participant ↔ c.agent ≤ x ∨ c.addressee ≤ x := by
-  simp [Feature.dom, Feature.participant, SpeechAct.Role.exists_role]
-
-/-- At a context of utterance, the first person is defined of the referents including the agent,
-the second of those including the agent or the addressee, and the inclusive, beyond its person,
-of those including the addressee; the third person, an absent value, the impersonal, and the
-exclusive restrict nothing. -/
-def dom (p : Option Person) (cl : Option Clusivity := none) : Set E :=
-  (p.map (toFeatures {.participant, .speaker})).elim Set.univ (·.inf (Feature.dom c)) ∩
-    if cl = some .inclusive then Set.Ici c.addressee else Set.univ
-
-@[simp] theorem dom_none : dom c none = Set.univ := by simp [dom]
-
-@[simp] theorem mem_dom_first : x ∈ dom c (some .first) ↔ c.agent ≤ x := by
-  simp [dom, or_and_right]
-
-@[simp] theorem mem_dom_first_inclusive :
-    x ∈ dom c (some .first) (some .inclusive) ↔ c.agent ≤ x ∧ c.addressee ≤ x := by
-  simp only [dom, Option.map_some, Option.elim_some, ite_true, Set.mem_inter_iff, Set.mem_Ici]
-  simp only [or_and_right, toFeatures_first, Finset.inf_insert, Finset.inf_singleton,
-      Set.mem_inter_iff, Feature.mem_dom_participant, Feature.mem_dom_speaker]
-  tauto
-
-@[simp] theorem mem_dom_first_exclusive :
-    x ∈ dom c (some .first) (some .exclusive) ↔ c.agent ≤ x := by
-  simp [dom, or_and_right]
-
-@[simp] theorem mem_dom_second :
-    x ∈ dom c (some .second) ↔ c.agent ≤ x ∨ c.addressee ≤ x := by
-  simp [dom]
-
-@[simp] theorem dom_third : dom c (some .third) = Set.univ := by
-  simp [dom]
-
-/-- Clusivity only narrows the domain of a person. -/
-theorem dom_subset_dom (p : Option Person) (cl : Option Clusivity) : dom c p cl ⊆ dom c p :=
-  fun _ hx ↦ ⟨hx.1, by simp⟩
-
-end Person
-
-namespace Person
-
-variable {W E P T : Type*} [PartialOrder E] (c : SpeechAct.Context W E P T) (x : E)
+  simp [Feature.dom, SpeechAct.Role.exists_role]
 
 /-- A person feature's domain holds the referents whose participants bear the feature. -/
-theorem mem_dom_feature_iff (f : Feature) : x ∈ Feature.dom c f ↔ Bears (c.participants x) f := by
+theorem Feature.mem_dom_iff (f : Feature) : x ∈ Feature.dom c f ↔ Bears (c.participants x) f := by
   simp only [Feature.dom, Set.mem_iUnion₂, Set.mem_Ici, Bears, Finset.not_disjoint_iff,
     SpeechAct.Context.mem_participants, exists_prop, and_comm]
+
+/-- A feature is defined of fewer referents than the features it depends on. -/
+theorem Feature.dom_anti : Antitone (Feature.dom c : Feature → Set E) := fun _ _ h _ hx ↦
+  (Feature.mem_dom_iff c _).2 (Feature.le_iff_forall_bears.1 h _ ((Feature.mem_dom_iff c _).1 hx))
 
 /-- The referents whose participants have the plus value of a person feature are those the
 feature is defined of, so a demonstrative with the value is anchored on the domain a pronoun with
 the feature presupposes. -/
 theorem ValuedFeature.preimage_participants_plus (f : Feature) :
-    c.participants ⁻¹' ↑(⟨f, .plus⟩ : ValuedFeature).participantSets =
-      Feature.dom c f := by
-  ext x; simp [ValuedFeature.Holds, mem_dom_feature_iff]
+    c.participants ⁻¹' ↑(⟨f, .plus⟩ : ValuedFeature).participantSets = Feature.dom c f := by
+  ext x; simp [ValuedFeature.Holds, Feature.mem_dom_iff]
 
 /-- The referents whose participants have the minus value of a person feature are those the
 feature is not defined of. -/
 theorem ValuedFeature.preimage_participants_minus (f : Feature) :
-    c.participants ⁻¹' ↑(⟨f, .minus⟩ : ValuedFeature).participantSets =
-      (Feature.dom c f)ᶜ := by
-  ext x; simp [ValuedFeature.Holds, mem_dom_feature_iff]
+    c.participants ⁻¹' ↑(⟨f, .minus⟩ : ValuedFeature).participantSets = (Feature.dom c f)ᶜ := by
+  ext x; simp [ValuedFeature.Holds, Feature.mem_dom_iff]
 
-/-- The referents whose participants bear every feature of `F` are those in each feature's
-domain. -/
-theorem preimage_participants_lowerPolar (F : Set Feature) :
-    c.participants ⁻¹' lowerPolar Bears F = ⋂ f ∈ F, Feature.dom c f := by
-  ext x; simp [mem_lowerPolar_iff, mem_dom_feature_iff]
+/-! ### Bundles of person features -/
 
-/-- The domain of a person holds the referents whose participants bear every feature of its
-bundle of [participant] and [speaker]. -/
-theorem dom_eq_preimage_lowerPolar (p : Person) :
-    dom c (some p) =
-      c.participants ⁻¹' lowerPolar Bears ↑(p.toFeatures {.participant, .speaker}) := by
-  have h : dom c (some p) = (p.toFeatures {.participant, .speaker}).inf (Feature.dom c) := by
-    simp [dom]
-  rw [h, preimage_participants_lowerPolar]
-  ext x; simp [Finset.inf_set_eq_iInter]
+/-- A bundle of person features is defined of the referents each of its features is defined
+of. -/
+def Features.dom (F : Features) : Set E := F.inf (Feature.dom c)
 
-/-- The domain of the inclusive first person holds the referents whose participants bear all
-three features. -/
-theorem dom_first_inclusive_eq_preimage_lowerPolar :
-    dom c (some .first) (some .inclusive) =
-      c.participants ⁻¹' lowerPolar Bears ↑(Finset.univ : Features) := by
-  rw [preimage_participants_lowerPolar]
-  ext x
-  simp only [mem_dom_first_inclusive, Finset.coe_univ, Set.mem_univ, Set.iInter_true,
-    Set.mem_iInter]
-  exact ⟨fun h f ↦ by cases f <;> simp [h.1, h.2],
-    fun h ↦ ⟨(Feature.mem_dom_speaker c).1 (h .speaker),
-      (Feature.mem_dom_addressee c).1 (h .addressee)⟩⟩
+variable {F G : Features}
+
+theorem Features.mem_dom : x ∈ Features.dom c F ↔ ∀ f ∈ F, Bears (c.participants x) f := by
+  simp [Features.dom, Finset.inf_set_eq_iInter, Feature.mem_dom_iff]
+
+@[simp] theorem Features.dom_empty : Features.dom c ∅ = (Set.univ : Set E) := rfl
+
+/-- A bundle is defined of the referents whose own bundle includes it. -/
+theorem Features.dom_eq_preimage_Ici (F : Features) :
+    Features.dom c F = (fun x ↦ bundle Finset.univ (c.participants x)) ⁻¹' Set.Ici F := by
+  ext x; simp [Features.mem_dom, Finset.subset_iff]
+
+/-- A bundle's domain holds the referents whose participants bear each of its features. -/
+theorem Features.dom_eq_preimage_lowerPolar (F : Features) :
+    Features.dom c F = c.participants ⁻¹' lowerPolar Bears ↑F := by
+  ext x; simp [Features.mem_dom, mem_lowerPolar_iff]
+
+/-- A more specified bundle is defined of fewer referents. -/
+theorem Features.dom_anti : Antitone (Features.dom c : Features → Set E) :=
+  fun _ _ h ↦ Finset.inf_mono h
+
+/-- Among all bundles, a bundle some referent has is strengthened to the referents that have
+exactly it. -/
+theorem Features.strengthen_dom (h : ∃ y, bundle Finset.univ (c.participants y) = F) :
+    strengthen (fun _ ↦ Set.univ) (Features.dom c) F =
+      {x | bundle Finset.univ (c.participants x) = F} := by
+  rw [funext (Features.dom_eq_preimage_Ici c)]
+  exact strengthen_preimage_Ici (β := id) h fun w _ ↦ ⟨_, trivial, rfl⟩
+
+/-- Where the agent and the addressee are not part of one another, the domains of the exclusive
+first person and of the second person are not nested. -/
+theorem Features.not_dom_subset_dom (h₁ : ¬ c.agent ≤ c.addressee) (h₂ : ¬ c.addressee ≤ c.agent) :
+    ¬ Features.dom c {.participant, .speaker} ⊆ Features.dom c {.participant, .addressee} ∧
+      ¬ Features.dom c {.participant, .addressee} ⊆ Features.dom c {.participant, .speaker} := by
+  refine ⟨fun h ↦ h₂ ?_, fun h ↦ h₁ ?_⟩
+  · simpa [Features.dom] using h (a := c.agent) (by simp [Features.dom])
+  · simpa [Features.dom] using h (a := c.addressee) (by simp [Features.dom])
+
+/-! ### The three persons -/
+
+/-- At a context of utterance, the first person is defined of the referents including the agent
+and the second of those including the agent or the addressee; the third person, an absent value
+and the impersonal restrict nothing. -/
+def dom (p : Option Person) : Set E :=
+  p.elim Set.univ fun p ↦ Features.dom c (p.toFeatures {.participant, .speaker})
+
+@[simp] theorem dom_none : dom c none = Set.univ := rfl
+
+@[simp] theorem mem_dom_first : x ∈ dom c (some .first) ↔ c.agent ≤ x := by
+  simp [dom, Features.dom, or_and_right]
+
+@[simp] theorem mem_dom_second : x ∈ dom c (some .second) ↔ c.agent ≤ x ∨ c.addressee ≤ x := by
+  simp [dom, Features.dom]
+
+@[simp] theorem dom_third : dom c (some .third) = Set.univ := by
+  simp [dom]
+
+/-- A person higher in the order of resolution is defined of fewer referents. -/
+theorem dom_anti {p q : Person} (h : p ≤ q) : dom c (some q) ⊆ dom c (some p) :=
+  Features.dom_anti c (toFeatures_subset_toFeatures_iff.2 h)
+
+/-- The domains of two persons are nested. -/
+theorem dom_subset_or_subset (p q : Person) :
+    dom c (some p) ⊆ dom c (some q) ∨ dom c (some q) ⊆ dom c (some p) :=
+  (le_total q p).imp (dom_anti c) (dom_anti c)
 
 /-- A referent is of a person exactly when the features of [participant] and [speaker] defined of
 it are that person's. -/
@@ -196,7 +210,7 @@ theorem participants_mem_participantSets_iff {p : Person} :
       (x ∈ Feature.dom c f ↔ f ∈ p.toFeatures {.participant, .speaker}) := by
   rw [mem_participantSets_iff, Finset.ext_iff]
   refine forall_congr' fun f ↦ ?_
-  simp only [mem_bundle, mem_dom_feature_iff]
+  simp only [mem_bundle, Feature.mem_dom_iff]
   by_cases hf : f ∈ ({.participant, .speaker} : Features)
   · simp [hf, mem_toFeatures]
   · simp [hf, mem_toFeatures]
@@ -204,10 +218,60 @@ theorem participants_mem_participantSets_iff {p : Person} :
 /-- The first person's participant sets are those of the referents including the agent. -/
 theorem participants_mem_participantSets_first :
     c.participants x ∈ Person.first.participantSets ↔ c.agent ≤ x := by
-  rw [participants_mem_participantSets_iff c x]
-  refine ⟨fun h ↦ (Feature.mem_dom_speaker c).1 ((h .speaker (by simp)).2 (by decide)),
-    fun h f hf ↦ ?_⟩
-  cases f <;> simp [h] at hf ⊢
+  by_cases h : c.agent ≤ x <;> by_cases h' : c.addressee ≤ x <;>
+    simp [mem_participantSets_iff_eq_ofParticipants, ofParticipants, h, h']
+
+/-- The second person's participant sets are those of the referents including the addressee and
+not the agent. -/
+theorem participants_mem_participantSets_second :
+    c.participants x ∈ Person.second.participantSets ↔ c.addressee ≤ x ∧ ¬ c.agent ≤ x := by
+  by_cases h : c.agent ≤ x <;> by_cases h' : c.addressee ≤ x <;>
+    simp [mem_participantSets_iff_eq_ofParticipants, ofParticipants, h, h']
+
+/-- The third person's participant sets are those of the referents including neither the agent
+nor the addressee. -/
+theorem participants_mem_participantSets_third :
+    c.participants x ∈ Person.third.participantSets ↔ ¬ c.agent ≤ x ∧ ¬ c.addressee ≤ x := by
+  by_cases h : c.agent ≤ x <;> by_cases h' : c.addressee ≤ x <;>
+    simp [mem_participantSets_iff_eq_ofParticipants, ofParticipants, h, h']
+
+/-- Some referent is of the second person exactly when the agent is not part of the addressee. -/
+theorem exists_participants_mem_participantSets_second :
+    (∃ y, c.participants y ∈ Person.second.participantSets) ↔ ¬ c.agent ≤ c.addressee := by
+  simp only [participants_mem_participantSets_second]
+  exact ⟨fun ⟨_, hy, hn⟩ h ↦ hn (h.trans hy), fun h ↦ ⟨_, le_rfl, h⟩⟩
+
+/-- The alternatives of a person under Maximize Presupposition: a value competes with every
+person, and an absent value with nothing. -/
+def alts : Option Person → Set (Option Person)
+  | none => ∅
+  | some _ => Set.range some
+
+/-- Strengthened against the other persons, a person some referent is of is defined of exactly
+the referents whose participants it covers. -/
+theorem strengthen_dom {p : Person} (h : ∃ y, c.participants y ∈ p.participantSets) :
+    strengthen alts (dom c) (some p) = c.participants ⁻¹' ↑p.participantSets := by
+  have hdom : dom c = fun q : Option Person ↦
+      (fun x ↦ bundle {.participant, .speaker} (c.participants x)) ⁻¹'
+        Set.Ici (q.elim ∅ (toFeatures {.participant, .speaker})) := by
+    funext q
+    rcases q with _ | q
+    · ext; simp
+    · ext x
+      simp only [dom, Option.elim_some, Features.mem_dom, Set.mem_preimage, Set.mem_Ici,
+        Finset.subset_iff, mem_bundle]
+      exact forall₂_congr fun f hf ↦ (and_iff_right (mem_toFeatures.1 hf).1).symm
+  obtain ⟨y, hy⟩ := h
+  have hF : Feature.addressee ∉ ({.participant, .speaker} : Features) := by decide
+  have halt (w : E) : ∃ ψ ∈ alts (some p),
+      ψ.elim ∅ (toFeatures {.participant, .speaker}) =
+        bundle {.participant, .speaker} (c.participants w) :=
+    ⟨some (ofParticipants (c.participants w)), Set.mem_range_self _,
+      toFeatures_ofParticipants hF _⟩
+  rw [hdom, strengthen_preimage_Ici (φ := some p) ⟨y, (mem_participantSets_iff _).1 hy⟩
+    fun w _ ↦ halt w]
+  ext x
+  simp [mem_participantSets_iff]
 
 end Person
 
@@ -326,10 +390,16 @@ namespace Gender
 variable {E : Type*} [Gendered E] (x : E)
 
 /-- Over a gendered entity domain, [feminine] is defined of the referents not gendered masculine
-and [neuter] of those not gendered feminine. -/
+and [neuter] of those gendered neither way. -/
 def Feature.dom : Feature → Set E
   | .feminine => Gendered.masculineᶜ
-  | .neuter => Gendered.feminineᶜ
+  | .neuter => Gendered.masculineᶜ ∩ Gendered.feminineᶜ
+
+/-- [neuter], which depends on [feminine], is defined of fewer referents. -/
+theorem Feature.dom_anti : Antitone (Feature.dom : Feature → Set E)
+  | .feminine, .feminine, _ | .neuter, .neuter, _ => subset_rfl
+  | .feminine, .neuter, _ => Set.inter_subset_left
+  | .neuter, .feminine, h => absurd h (by decide)
 
 /-- Over a gendered entity domain, the feminine is defined of the referents not gendered
 masculine and the neuter of those gendered neither way; the masculine, an absent value and the
@@ -376,28 +446,33 @@ what *father* and *mother* require. -/
 theorem strengthen_toUD {g : ReferentGender} (h : (g.referents (E := E)).Nonempty) :
     Presupposition.strengthen alts dom (some g.toUD) = g.referents (E := E) := by
   obtain ⟨y, hy⟩ := h
-  ext x
-  rw [Presupposition.mem_strengthen_iff]
+  have hnot {z : E} (hz : z ∈ Gendered.feminine) : z ∉ Gendered.masculine :=
+    Gendered.disjoint.notMem_of_mem_right hz
   cases g
-  · refine ⟨fun ⟨_, h₂⟩ ↦ by_contra fun hx ↦ ?_, fun hx ↦ ⟨by simp [ReferentGender.toUD], ?_⟩⟩
-    · refine h₂ (some .Fem) (by simp [alts]) ((mem_dom_feminine x).2 hx) ⟨?_, fun hsub ↦ ?_⟩
-      · simp [ReferentGender.toUD]
-      · exact (mem_dom_feminine y).1 (hsub (by simp [ReferentGender.toUD])) hy
-    · rintro ψ (rfl | rfl | rfl) hψ hss
-      · exact hss.ne rfl
-      · exact (mem_dom_feminine x).1 hψ hx
-      · exact ((mem_dom_neuter x).1 hψ).1 hx
-  · have hnot {z : E} (hz : z ∈ Gendered.feminine) : z ∉ Gendered.masculine :=
-      Gendered.disjoint.notMem_of_mem_right hz
-    refine ⟨fun ⟨h₁, h₂⟩ ↦ by_contra fun hx ↦ ?_,
-      fun hx ↦ ⟨(mem_dom_feminine x).2 (hnot hx), ?_⟩⟩
-    · refine h₂ (some .Neut) (by simp [alts])
-        ((mem_dom_neuter x).2 ⟨(mem_dom_feminine x).1 h₁, hx⟩)
-        ⟨dom_neuter_subset_dom_feminine, fun hsub ↦ ?_⟩
-      exact ((mem_dom_neuter y).1 (hsub ((mem_dom_feminine y).2 (hnot hy)))).2 hy
-    · rintro ψ (rfl | rfl | rfl) hψ hss
-      · exact hss.2 (by simp)
-      · exact hss.ne rfl
-      · exact ((mem_dom_neuter x).1 hψ).2 hx
+  · rw [ReferentGender.toUD, Presupposition.strengthen_eq_sdiff (ψ := some .Fem) (by simp [alts])
+      ⟨by simp, fun hsub ↦ (mem_dom_feminine y).1 (hsub (by simp)) hy⟩]
+    · ext x; simp
+    · rintro χ (rfl | rfl | rfl) hss
+      exacts [absurd rfl hss.ne, subset_rfl, dom_neuter_subset_dom_feminine]
+  · rw [ReferentGender.toUD, Presupposition.strengthen_eq_sdiff (ψ := some .Neut) (by simp [alts])
+      ⟨dom_neuter_subset_dom_feminine, fun hsub ↦
+        ((mem_dom_neuter y).1 (hsub ((mem_dom_feminine y).2 (hnot hy)))).2 hy⟩]
+    · ext x
+      simp only [Set.mem_sdiff, mem_dom_feminine, mem_dom_neuter, not_and, not_not,
+        ReferentGender.referents_female]
+      exact ⟨fun ⟨h₁, h₂⟩ ↦ h₂ h₁, fun hx ↦ ⟨hnot hx, fun _ ↦ hx⟩⟩
+    · rintro χ (rfl | rfl | rfl) hss
+      exacts [absurd (by simp) hss.not_subset, absurd rfl hss.ne, subset_rfl]
+
+/-- The neuter has no stronger competitor and stays defined of the referents gendered neither
+way. -/
+theorem strengthen_neuter :
+    Presupposition.strengthen alts dom (some .Neut) =
+      (Gendered.masculine ∪ Gendered.feminine : Set E)ᶜ := by
+  rw [Presupposition.strengthen_eq_self]
+  · ext x; simp
+  · rintro ψ (rfl | rfl | rfl) hss
+    exacts [hss.not_subset (by simp), hss.not_subset dom_neuter_subset_dom_feminine,
+      hss.ne rfl]
 
 end Gender
