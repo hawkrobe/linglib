@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Phonology.OptimalityTheory.ElementaryRankingCondition
-public import Linglib.Phonology.OptimalityTheory.Grammar
+public import Linglib.Phonology.OptimalityTheory.Grammar.Relation
 public import Linglib.Phonology.OptimalityTheory.Typology
 public import Linglib.Core.GroupTheory.Perm.MinOn
 public import Linglib.Core.Probability.UniformOn
@@ -24,10 +24,10 @@ defined on any `Grammar.Enumeration`, where a candidate's probability is the
 that satisfy the candidate's ERCs.
 
 A ranking satisfies an ERC strictly when its earliest non-neutral constraint is winner-preferring.
-Let `D` be a set of non-neutral constraints such that every top segment of a ranking of a grammar
-that contains a non-neutral constraint contains a member of `D`, and suppose the permutations of
-the constraints that preserve `D` and the grammar act transitively on `D`. Then each member of `D`
-comes first equally often, and the ERC holds at the rate
+Let `D` be a set of non-neutral constraints that every feasible set of a grammar meets whenever
+it contains a non-neutral constraint. When the permutations of the constraints that preserve `D`
+and the grammar act transitively on `D`, each member of `D` comes first equally often, and the
+ERC holds at the rate
 [$|W ∩ D| / |D|$](##OptimalityTheory.Grammar.Enumeration.uniformOn_extent_real_lex_pos). For the
 grammar of a relation the condition on `D` holds when the relation ranks `D` above the other
 non-neutral constraints. A competition
@@ -195,27 +195,25 @@ theorem Ranking.Enumeration.IsLinearExtension.picksAt (hσ : σ.IsLinearExtensio
 
 /-! ### The rate of an ERC
 
-A ranking satisfies an ERC strictly when its earliest non-neutral constraint is winner-preferring
-(`ERC.lex_pos_iff_exists_isMinOn`). Suppose every top segment of a ranking of a grammar that
-contains a non-neutral constraint contains one from a set `D` of non-neutral constraints, as when
-a relation ranks `D` above the remaining ones, and the permutations preserving `D` and the grammar
-act transitively on `D`, as when `D` is freely ranked. Then every ranking of the grammar decides
-the ERC at its earliest member of `D`, and the rankings put each member of `D` earliest equally
-often (`Equiv.card_filter_isMinOn_symm_mul_card`), so the ERC holds in the fraction
-`|W ∩ D| / |D|` of them. -/
+A ranking satisfies an ERC strictly when its earliest non-neutral constraint is
+winner-preferring. Let `D` be a set of non-neutral constraints that every feasible set of a
+grammar meets whenever it contains a non-neutral constraint, as when a relation ranks `D` above
+the remaining ones. Let the permutations preserving `D` and the grammar act transitively on `D`,
+as when `D` is freely ranked. Then every ranking of the grammar decides the ERC at its earliest
+member of `D`, and the rankings put each member of `D` earliest equally often, so the ERC holds
+in the fraction `|W ∩ D| / |D|` of them. -/
 
 section Rate
 
 variable {α : ERC ι} {D : Finset ι}
 
-/-- The rankings of a grammar that strictly satisfy an ERC, counted against all of them, when
-every top segment of a ranking of the grammar that contains a non-neutral constraint contains one
-from a set `D` of non-neutral constraints, and the permutations of the constraints that preserve
-`D` and the grammar act transitively on `D`: their number times `|D|` is the number of rankings
-times `|W ∩ D|`. -/
+/-- Let `D` be a set of non-neutral constraints of an ERC that every feasible set of a grammar
+meets whenever it contains a non-neutral constraint, and let the permutations preserving `D` and
+the grammar act transitively on `D`. Then the number of rankings of the grammar that strictly
+satisfy the ERC, times `|D|`, is the number of its rankings times `|W ∩ D|`. -/
 theorem Grammar.Enumeration.card_filter_lex_pos_mul_card (G : Grammar.Enumeration ι n)
     (hD : D ⊆ α.support)
-    (h_lead : ∀ σ ∈ G.extent, ∀ k, (∃ a ∈ σ.take k, a ∈ α.support) → ∃ d ∈ σ.take k, d ∈ D)
+    (h_lead : ∀ S, G.IsFeasible S → (∃ a ∈ S, a ∈ α.support) → ∃ d ∈ S, d ∈ D)
     (h_aut : ∀ d ∈ D, ∀ d' ∈ D, ∃ g : Equiv.Perm ι, g d = d' ∧ (∀ z, g z ∈ D ↔ z ∈ D) ∧
       ∀ σ : Ranking.Enumeration ι n, σ.trans g ∈ G.extent ↔ σ ∈ G.extent) :
     #(G.extent.toFinite.toFinset.filter
@@ -227,7 +225,7 @@ theorem Grammar.Enumeration.card_filter_lex_pos_mul_card (G : Grammar.Enumeratio
     rw [Set.Finite.mem_toFinset] at hσ
     rw [ERC.lex_pos_iff_exists_isMinOn]
     have hseg (a : ι) (ha : a ∈ α.support) : ∃ d ∈ D, σ.symm d ≤ σ.symm a := by
-      obtain ⟨d, hd, hdD⟩ := h_lead σ hσ (σ.symm a).succ ⟨a, by simp, ha⟩
+      obtain ⟨d, hd, hdD⟩ := h_lead _ (G.isFeasible_take hσ (σ.symm a).succ) ⟨a, by simp, ha⟩
       exact ⟨d, hdD, Fin.le_def.2 (Nat.lt_succ_iff.1 (by simpa using hd))⟩
     refine ⟨fun ⟨x, hx, hmin⟩ ↦ ?_, fun ⟨x, hx, hmin⟩ ↦ ?_⟩
     · obtain ⟨d, hd, hdx⟩ := hseg x (ERC.W_subset_support hx)
@@ -245,7 +243,7 @@ theorem Grammar.Enumeration.card_filter_lex_pos_mul_card (G : Grammar.Enumeratio
 satisfies the ERC at the rate `|W ∩ D| / |D|`. -/
 theorem Grammar.Enumeration.uniformOn_extent_real_lex_pos (G : Grammar.Enumeration ι n)
     (h : G.extent.Nonempty) (hD : D ⊆ α.support)
-    (h_lead : ∀ σ ∈ G.extent, ∀ k, (∃ a ∈ σ.take k, a ∈ α.support) → ∃ d ∈ σ.take k, d ∈ D)
+    (h_lead : ∀ S, G.IsFeasible S → (∃ a ∈ S, a ∈ α.support) → ∃ d ∈ S, d ∈ D)
     (h_aut : ∀ d ∈ D, ∀ d' ∈ D, ∃ g : Equiv.Perm ι, g d = d' ∧ (∀ z, g z ∈ D ↔ z ∈ D) ∧
       ∀ σ : Ranking.Enumeration ι n, σ.trans g ∈ G.extent ↔ σ ∈ G.extent) :
     (uniformOn G.extent).real {σ | toLex 0 < toLex (α ∘ σ)} = (#(α.W ∩ D) : ℝ) / #D := by
@@ -265,17 +263,18 @@ theorem Grammar.Enumeration.uniformOn_extent_real_lex_pos (G : Grammar.Enumerati
         fun σ : Ranking.Enumeration ι n ↦ toLex 0 < toLex (α ∘ σ)) = 0 :=
       card_eq_zero.2 <| filter_eq_empty_iff.2 fun σ hσ hlex ↦ by
         obtain ⟨x, hx, -⟩ := ERC.lex_pos_iff_exists_isMinOn.1 hlex
-        obtain ⟨d, -, hd⟩ := h_lead σ ((Set.Finite.mem_toFinset _).1 hσ) (σ.symm x).succ
+        obtain ⟨d, -, hd⟩ := h_lead _
+          (G.isFeasible_take ((Set.Finite.mem_toFinset _).1 hσ) (σ.symm x).succ)
           ⟨x, by simp, ERC.W_subset_support hx⟩
         exact notMem_empty d hd
     rw [h0, inter_empty, card_empty, Nat.cast_zero, zero_div, div_zero]
   · rw [div_eq_div_iff (by exact_mod_cast hpos.ne') (by exact_mod_cast hne.card_pos.ne')]
     exact_mod_cast hcard.trans (Nat.mul_comm _ _)
 
-/-- The linear extensions of a relation that strictly satisfy an ERC, counted against all of
-them, when the relation ranks a set `D` of non-neutral constraints above the other non-neutral
-ones and its automorphisms preserving `D` act transitively on `D`: their number times `|D|` is the
-number of linear extensions times `|W ∩ D|`. -/
+/-- Let a relation rank a set `D` of non-neutral constraints of an ERC above the other
+non-neutral ones, and let its automorphisms preserving `D` act transitively on `D`. Then the
+number of its linear extensions that strictly satisfy the ERC, times `|D|`, is the number of its
+linear extensions times `|W ∩ D|`. -/
 theorem ERC.card_filter_lex_pos_mul_card [DecidableRel r] (hD : D ⊆ α.support)
     (h_lead : ∀ a ∈ α.support, a ∉ D → ∃ d ∈ D, r d a)
     (h_aut : ∀ d ∈ D, ∀ d' ∈ D, ∃ g : Equiv.Perm ι,
@@ -289,14 +288,13 @@ theorem ERC.card_filter_lex_pos_mul_card [DecidableRel r] (hD : D ⊆ α.support
     rw [Set.Finite.mem_toFinset, Grammar.Enumeration.mem_extent_ofRel,
       Ranking.Enumeration.mem_linearExtensions]
   rw [← hext]
-  refine Grammar.Enumeration.card_filter_lex_pos_mul_card _ hD (fun σ hσ k ⟨a, hak, ha⟩ ↦ ?_)
+  refine Grammar.Enumeration.card_filter_lex_pos_mul_card _ hD (fun S hS ⟨a, haS, ha⟩ ↦ ?_)
     fun d hd d' hd' ↦ ?_
   · by_cases haD : a ∈ D
-    · exact ⟨a, hak, haD⟩
+    · exact ⟨a, haS, haD⟩
     · obtain ⟨d, hd, hda⟩ := h_lead a ha haD
-      refine ⟨d, ?_, hd⟩
-      rw [Ranking.Enumeration.mem_take] at hak ⊢
-      exact lt_of_le_of_lt (Fin.le_def.1 (Grammar.Enumeration.mem_extent_ofRel.1 hσ d a hda)) hak
+      obtain ⟨σ, hσ, -⟩ := id hS
+      exact ⟨d, (Grammar.Enumeration.isFeasible_ofRel ⟨σ, hσ⟩).1 hS d a hda haS, hd⟩
   · obtain ⟨g, hgd, hgD, hg⟩ := h_aut d hd d' hd'
     exact ⟨g, hgd, hgD, fun σ ↦ by
       rw [Grammar.Enumeration.mem_extent_ofRel, Grammar.Enumeration.mem_extent_ofRel,
