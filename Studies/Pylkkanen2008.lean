@@ -120,7 +120,7 @@ abbrev grammar : ManySorted.Language (Ty Base) :=
   Voice.grammar.sum (relationModification .e .v)
 
 /-- The rules a node admits, by the types of its daughters: every rule that applies. -/
-abbrev rules {N : Type} : Interpreter grammar N := typeDriven grammar
+abbrev rules : Interpreter grammar ℕ := typeDriven grammar
 
 -- (17): no rule combines a low applicative, at any stage of saturation, with an unergative verb
 theorem lowAppl_not_composes_unergative :
@@ -133,7 +133,7 @@ theorem lowAppl_not_composes_unergative :
 
 -- (18): the low ApplP takes a transitive verb by Functional Application
 theorem lowApplP_composes_transitive :
-    rules.binary () (.evt ⇒ .vt) .evt = [⟨.vt, .inl (.inl (.inl .fa))⟩] :=
+    rules.binary (.evt ⇒ .vt) .evt = [⟨.vt, .inl (.inl (.inl .fa))⟩] :=
   rfl
 
 /-! ### Depictives: a relation modifies a relation -/
@@ -149,7 +149,7 @@ def applBarTy : Appl.Head → Ty Base
 
 -- (33), (34): a depictive phrase modifies a transitive verb or Voice′, and no other rule applies
 theorem depictive_composes :
-    rules.binary () .evt depTy = [⟨.evt, .inr .rm⟩] :=
+    rules.binary .evt depTy = [⟨.evt, .inr .rm⟩] :=
   rfl
 
 -- (33): the modified relation holds of an individual and an event of which both the relation
@@ -161,7 +161,7 @@ theorem depictive_apply {D : Base → Type} (f g : (Ty.evt).Dom D) (x : D .e) (e
 -- (35): a predicate of events, as passive Voice′ is, takes a depictive phrase by Event
 -- Identification alone, the individual of the depictive left open
 theorem passive_depictive :
-    rules.binary () .vt depTy = [⟨.evt, .inl (.inr .right)⟩] :=
+    rules.binary .vt depTy = [⟨.evt, .inl (.inr .right)⟩] :=
   rfl
 
 /-- §2.1.3.2: a depictive phrase combines with Appl′ exactly when the head is high. -/
@@ -322,10 +322,8 @@ def Word.val : {a : Ty Base} → Word a → a.Dom (Domains.Dom { entity := Entit
 /-- The meanings of a syntactic object in a model, by the book's rules. -/
 def meanings (t : PlanarSyntacticObject Minimalist.TokenLeaf) :
     List (Denotation { entity := Entity, eventuality := V }) :=
-  match t.toTree.skeleton (fun _ ↦ false) with
-  | some s => rules.values (D := Ty.Dom (Domains.Dom { entity := Entity, eventuality := V }))
-      inferInstance (Word.val M) words s
-  | none => []
+  t.toTree.values rules (D := Ty.Dom (Domains.Dom { entity := Entity, eventuality := V }))
+    inferInstance (Word.val M) words
 
 /-- (3): the Chaga benefactive means the event of eating the food of which he is the agent and
 his wife the beneficiary, by Functional Application of *eat* to *food*, Event Identification of
@@ -487,7 +485,7 @@ theorem table21_static_iff_unergative :
 /-- A construction's applied argument takes a depictive, the third diagnostic, when a rule
 combines Appl′ with a depictive phrase. -/
 def Construction.DepictiveOfApplied (c : Construction) : Prop :=
-  0 < (rules.binary () (applBarTy c.head) depTy).length
+  0 < (rules.binary (applBarTy c.head) depTy).length
 
 instance : DecidablePred Construction.DepictiveOfApplied := fun _ ↦ Nat.decLt ..
 
@@ -524,8 +522,8 @@ abbrev causeTy : Ty Base := .vt ⇒ .vt
 
 -- (18), (16a), §3.2: Cause applies to an unaccusative, and Voice is identified with it
 theorem unaccusative_causative :
-    rules.binary () causeTy .vt = [⟨.vt, .inl (.inl (.inl .fa))⟩] ∧
-      rules.binary () .evt .vt = [⟨.evt, .inl (.inr .left)⟩] :=
+    rules.binary causeTy .vt = [⟨.vt, .inl (.inl (.inl .fa))⟩] ∧
+      rules.binary .evt .vt = [⟨.evt, .inl (.inr .left)⟩] :=
   ⟨rfl, rfl⟩
 
 -- (42), §3.3: no rule combines Cause with what Voice has been identified with, so that Voice

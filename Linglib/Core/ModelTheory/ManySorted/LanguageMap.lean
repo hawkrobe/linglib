@@ -51,6 +51,10 @@ namespace LHom
 
 variable (φ : L →ᴸ L')
 
+/-- Pulls a structure back along a language map. -/
+@[instance_reducible] def reduct (M' : L'.Structure D) : L.Structure D where
+  funMap f x := M'.funMap (φ.onFunction f) x
+
 /-- The identity language homomorphism. -/
 @[simps] protected def id (L : Language.{u, v} S) : L →ᴸ L := ⟨fun _ _ ↦ id⟩
 
@@ -80,6 +84,24 @@ theorem comp_assoc {L3 : Language.{u, v} S} (F : L'' →ᴸ L3) (G : L' →ᴸ L
     F ∘ᴸ G ∘ᴸ H = F ∘ᴸ (G ∘ᴸ H) :=
   rfl
 
+section SumElim
+
+variable (ψ : L'' →ᴸ L')
+
+/-- A language map defined on two factors of a sum. -/
+protected def sumElim : L.sum L'' →ᴸ L' where
+  onFunction _ _
+    | .inl f => φ.onFunction f
+    | .inr f => ψ.onFunction f
+
+@[simp] theorem sumElim_onFunction_inl {σ : Signature S} {t : S} (f : L.Functions σ t) :
+    (φ.sumElim ψ).onFunction (.inl f) = φ.onFunction f := rfl
+
+@[simp] theorem sumElim_onFunction_inr {σ : Signature S} {t : S} (f : L''.Functions σ t) :
+    (φ.sumElim ψ).onFunction (.inr f) = ψ.onFunction f := rfl
+
+end SumElim
+
 section SumMap
 
 variable {L₁ L₂ : Language.{u, v} S} (ψ : L₁ →ᴸ L₂)
@@ -100,6 +122,33 @@ def sumMap : L.sum L₁ →ᴸ L'.sum L₂ where
 
 end SumMap
 
+/-- The map of a language into the language with its binary symbols replaced, from a map of the
+binary symbols: every other symbol is itself. -/
+def withBinary {B : S → S → S → Type v} (f : ∀ {a b c : S}, L.Binary a b c → B a b c) :
+    L →ᴸ L.withBinary B where
+  onFunction σ _ g :=
+    match σ, g with
+    | .prod (.of _) (.of _), g => f g
+    | .nil, g => g
+    | .of _, g => g
+    | .prod .nil _, g => g
+    | .prod (.prod _ _) _, g => g
+    | .prod (.of _) .nil, g => g
+    | .prod (.of _) (.prod _ _), g => g
+
+/-- The map from `L.withBinary B` to `L.withBinary B'` given by a map of the binary symbols. -/
+def mapBinary {B B' : S → S → S → Type v} (f : ∀ {a b c : S}, B a b c → B' a b c) :
+    L.withBinary B →ᴸ L.withBinary B' where
+  onFunction σ _ g :=
+    match σ, g with
+    | .prod (.of _) (.of _), g => f g
+    | .nil, g => g
+    | .of _, g => g
+    | .prod .nil _, g => g
+    | .prod (.prod _ _) _, g => g
+    | .prod (.of _) .nil, g => g
+    | .prod (.of _) (.prod _ _), g => g
+
 /-! ### Expansions -/
 
 /-- A language homomorphism is an expansion on a pair of structures if it commutes with the
@@ -112,6 +161,13 @@ variable {φ}
 
 theorem id_isExpansionOn (M : L.Structure D) : (LHom.id L).IsExpansionOn M M :=
   ⟨fun _ _ _ _ ↦ rfl⟩
+
+theorem sumElim_isExpansionOn {ψ : L'' →ᴸ L'} {M : L.Structure D} {M' : L'.Structure D}
+    {M'' : L''.Structure D} (hφ : φ.IsExpansionOn M M') (hψ : ψ.IsExpansionOn M'' M') :
+    (φ.sumElim ψ).IsExpansionOn (M.sum M'') M' :=
+  ⟨fun _ _ f x ↦ match f with
+    | .inl f => hφ.map_onFunction f x
+    | .inr f => hψ.map_onFunction f x⟩
 
 theorem sumMap_isExpansionOn {L₁ L₂ : Language.{u, v} S} {ψ : L₁ →ᴸ L₂} {M : L.Structure D}
     {M' : L'.Structure D} {M₁ : L₁.Structure D} {M₂ : L₂.Structure D}
@@ -129,6 +185,38 @@ theorem sumInl_isExpansionOn (M : L.Structure D) (M' : L'.Structure D) :
 theorem pi_isExpansionOn {M : L.Structure D} {M' : L'.Structure D} (h : φ.IsExpansionOn M M')
     (A : Type x) : φ.IsExpansionOn (M.pi A) (M'.pi A) :=
   ⟨fun _ _ f _ ↦ funext fun _ ↦ h.map_onFunction f _⟩
+
+theorem withBinary_isExpansionOn {B : S → S → S → Type v} {M : L.Structure D}
+    {f : ∀ {a b c : S}, L.Binary a b c → B a b c}
+    {binary : ∀ {a b c : S}, B a b c → D a → D b → D c}
+    (h : ∀ {a b c : S} (g : L.Binary a b c) (x : D a) (y : D b),
+      binary (f g) x y = M.funMap g (x, y)) :
+    (LHom.withBinary (L := L) f).IsExpansionOn M (M.withBinary binary) where
+  map_onFunction σ _ g x :=
+    match σ, g with
+    | .prod (.of _) (.of _), g => h g x.1 x.2
+    | .nil, _ => rfl
+    | .of _, _ => rfl
+    | .prod .nil _, _ => rfl
+    | .prod (.prod _ _) _, _ => rfl
+    | .prod (.of _) .nil, _ => rfl
+    | .prod (.of _) (.prod _ _), _ => rfl
+
+theorem mapBinary_isExpansionOn {B B' : S → S → S → Type v} {M : L.Structure D}
+    {f : ∀ {a b c : S}, B a b c → B' a b c}
+    {binary : ∀ {a b c : S}, B a b c → D a → D b → D c}
+    {binary' : ∀ {a b c : S}, B' a b c → D a → D b → D c}
+    (h : ∀ {a b c : S} (g : B a b c), binary' (f g) = binary g) :
+    (LHom.mapBinary (L := L) f).IsExpansionOn (M.withBinary binary) (M.withBinary binary') where
+  map_onFunction σ _ g x :=
+    match σ, g with
+    | .prod (.of _) (.of _), g => congrFun (congrFun (h g) x.1) x.2
+    | .nil, _ => rfl
+    | .of _, _ => rfl
+    | .prod .nil _, _ => rfl
+    | .prod (.prod _ _) _, _ => rfl
+    | .prod (.of _) .nil, _ => rfl
+    | .prod (.of _) (.prod _ _), _ => rfl
 
 end LHom
 

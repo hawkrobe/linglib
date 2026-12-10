@@ -90,7 +90,18 @@ theorem realize_substFunc {L' : Language.{u, v} S} {M : L.Structure D} {M' : L'.
   | prod a b iha ihb => simp only [substFunc, realize, iha, ihb]
   | nil => rfl
 
+/-- Terms for the arguments of a shape, as one term of that shape. -/
+def ofArgs : (σ : Signature S) → σ.Interpret (fun s ↦ L.Term α (.of s)) → L.Term α σ
+  | .nil, _ => nil
+  | .of _, t => t
+  | .prod σ τ, x => prod (ofArgs σ x.1) (ofArgs τ x.2)
+
 end Language.Term
+
+/-- The term algebra: a symbol denotes its application to terms. -/
+@[reducible] def Language.Term.structure (L : Language.{u, v} S) (α : S → Type w) :
+    L.Structure fun s ↦ L.Term α (.of s) where
+  funMap f x := .func f (.ofArgs _ x)
 
 namespace Language.LHom
 

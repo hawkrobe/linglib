@@ -2,7 +2,7 @@ module
 
 public import Linglib.Semantics.Composition.Effect
 public import Linglib.Semantics.Composition.Basic
-public import Linglib.Semantics.Composition.Mode
+public import Linglib.Semantics.Composition.Mode.Basic
 public import Linglib.Semantics.Modification.Basic
 
 /-!
@@ -75,10 +75,20 @@ inductive Application : Ty B → Ty B → Ty B → Type
   /-- Backward application. -/
   | ba {a b : Ty B} : Application a (a ⇒ b) b
 
+instance (f g : Eff B) (l r u : Ty B) : IsEmpty (Application (.comp f l) (.comp g r) u) :=
+  ⟨nofun⟩
+
 /-- Predicate modification, the conjunction of two predicates of one type. -/
 inductive PredicateModification : Ty B → Ty B → Ty B → Type
   /-- Predicate modification. -/
   | pm {a : Ty B} : PredicateModification (a ⇒ .t) (a ⇒ .t) (a ⇒ .t)
+
+instance (f : Eff B) (l r u : Ty B) : IsEmpty (PredicateModification (.comp f l) r u) :=
+  ⟨nofun⟩
+
+instance {L L' : Language (Ty B)} {σ : Signature (Ty B)} {u : Ty B} [IsEmpty (L.Functions σ u)]
+    [IsEmpty (L'.Functions σ u)] : IsEmpty (Language.Sum L L' σ u) :=
+  ⟨fun | .inl f => isEmptyElim f | .inr f => isEmptyElim f⟩
 
 /-- The meaning of application. -/
 @[simp] def Application.eval (D : B → Type) :
@@ -298,7 +308,7 @@ the individual. -/
 theorem RelationModification.eval_eq_eval_ap (D : B → Type) {x s : Ty B}
     (f g : (x ⇒ s ⇒ .t).Dom D) :
     RelationModification.eval D (.rm (x := x) (s := s)) f g =
-      Mode.eval (G := predicateModification) D (.ap (f := .R x) trivial (.basic .pm)) f g :=
+      Mode.eval (G := predicateModification) D (.ap (f := .R x) (.basic .pm)) f g :=
   rfl
 
 /-- Two relations of individuals to events modify one another. -/
