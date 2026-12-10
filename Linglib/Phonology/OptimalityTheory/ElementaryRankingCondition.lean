@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Phonology.OptimalityTheory.Typology
+public import Linglib.Phonology.OptimalityTheory.Ranking.Basic
 public import Mathlib.GroupTheory.Perm.Basic
 public import Mathlib.Basic.Sign.Basic
 public import Mathlib.Data.Fintype.Perm
@@ -13,8 +13,7 @@ public import Mathlib.Order.Prod.Lex.Basic
 This file defines Prince's elementary ranking conditions (ERCs). An ERC records, for a desired
 winner against a competitor, which constraints prefer the winner, which prefer the loser, and
 which are indifferent. A ranking satisfies an ERC when some constraint preferring the winner
-dominates every constraint preferring the loser, so that a candidate is optimal under a ranking
-exactly when the ranking satisfies its ERC against every competitor.
+dominates every constraint preferring the loser.
 
 ## Main definitions
 
@@ -25,8 +24,7 @@ exactly when the ranking satisfies its ERC against every competitor.
   constraints of an ERC.
 * `ERC.IsTrivial`, `ERC.IsContradictory`, `ERC.IsSimple`: an ERC with no `L`, one with an `L`
   and no `W`, and one with exactly one `W` and one `L`.
-* `ercOfProfiles`, `simpleERC`: the ERC of a winner and a loser given by their
-  violation vectors, of two candidates of a tableau, and of a single domination `i ≫ j`.
+* `simpleERC`: the ERC of a single domination `i ≫ j`.
 
 ## Main statements
 
@@ -42,16 +40,11 @@ exactly when the ranking satisfies its ERC against every competitor.
   constraint are the fraction `|W| / |W ∪ L|` of all rankings.
 * `ERC.not_satisfiedBy_neg`: an ERC with a non-neutral constraint and its negative hold under
   no common ranking.
-* `satisfiedBy_ercOfProfiles_iff_le`: a ranking satisfies the ERC of a winner and a loser iff
-  the winner's violations, read in the order of the ranking, are lexicographically at most the
-  loser's.
-* `Ranking.Enumeration.mem_optimal_iff_satisfiedBy`: a candidate is optimal under a ranking iff
-  the ranking satisfies its ERC against every competitor.
 
 ## Implementation notes
 
-* `ERCVal` is mathlib's `SignType`, with `W = 1`, `L = -1`, and `e = 0`, so that
-  `ercOfProfiles` is a coordinatewise `SignType.sign`, Prince's negative of an ERC is `-α`, and
+* `ERCVal` is mathlib's `SignType`, with `W = 1`, `L = -1`, and `e = 0`, so that the ERC of two
+  violation vectors is a coordinatewise `SignType.sign`, Prince's negative of an ERC is `-α`, and
   satisfaction and the classes of ERCs are decidable through the instances of `SignType`.
 * `ERC.IsTrivial` requires that an ERC have no `L`, Prince's class `W*`, whereas Prince calls
   an ERC trivial when it lacks a `W` or an `L`.
@@ -77,7 +70,6 @@ their fusion (`ERC.SatisfiedBy.fuse`). Its other main results, in terms of
   (2009)][riggle-2009a]
 * [N. Merchant, J. Riggle, *OT grammars, beyond partial orders: ERC sets and antimatroids*
   (2016)][merchant-riggle-2016]
-* [N. Merchant and A. Prince, *The Mother of All Tableaux* (2022)][merchant-prince-2022]
 -/
 
 @[expose] public section
@@ -132,10 +124,10 @@ end ERC
 
 /-! ### ERC satisfaction -/
 
-@[simp] private theorem ERCVal.lt_zero_iff (x : ERCVal) : x < 0 ↔ x = .L := by
+@[simp] theorem ERCVal.lt_zero_iff (x : ERCVal) : x < 0 ↔ x = .L := by
   revert x; decide
 
-@[simp] private theorem ERCVal.zero_lt_iff (x : ERCVal) : 0 < x ↔ x = .W := by
+@[simp] theorem ERCVal.zero_lt_iff (x : ERCVal) : 0 < x ↔ x = .W := by
   revert x; decide
 
 private theorem ERCVal.eq_L_of_le {x : ERCVal} (h : x ≤ .L) : x = .L := by
@@ -568,143 +560,5 @@ theorem simpleERC_isSimple_or_isTrivial (i j : ι) :
   exacts [.inr (simpleERC_self_isTrivial i), .inl (simpleERC_isSimple hij)]
 
 end Simple
-
-/-! ### The ERCs of violation profiles and tableaux -/
-
-/-- The ERC of a winner and a loser given by their violation vectors: the coordinatewise sign of
-the loser's violations less the winner's, as in Riggle's Definition 3. -/
-def ercOfProfiles (winner loser : ι → ℕ) : ERC ι :=
-  fun k => SignType.sign ((loser k : ℤ) - (winner k : ℤ))
-
-theorem ercOfProfiles_eq_W_iff (w l : ι → ℕ) (k : ι) :
-    ercOfProfiles w l k = .W ↔ w k < l k := by
-  simp only [ercOfProfiles, SignType.pos_eq_one, sign_eq_one_iff]; omega
-
-theorem ercOfProfiles_eq_L_iff (w l : ι → ℕ) (k : ι) :
-    ercOfProfiles w l k = .L ↔ l k < w k := by
-  simp only [ercOfProfiles, SignType.neg_eq_neg_one, sign_eq_neg_one_iff]; omega
-
-theorem ercOfProfiles_eq_e_iff (w l : ι → ℕ) (k : ι) :
-    ercOfProfiles w l k = .e ↔ w k = l k := by
-  simp only [ercOfProfiles, SignType.zero_eq_zero, sign_eq_zero_iff]; omega
-
-@[simp] theorem mem_W_ercOfProfiles [Fintype ι] {w l : ι → ℕ} {k : ι} :
-    k ∈ (ercOfProfiles w l).W ↔ w k < l k :=
-  ERC.mem_W.trans (ercOfProfiles_eq_W_iff w l k)
-
-@[simp] theorem mem_L_ercOfProfiles [Fintype ι] {w l : ι → ℕ} {k : ι} :
-    k ∈ (ercOfProfiles w l).L ↔ l k < w k :=
-  ERC.mem_L.trans (ercOfProfiles_eq_L_iff w l k)
-
-@[simp] theorem mem_support_ercOfProfiles [Fintype ι] {w l : ι → ℕ} {k : ι} :
-    k ∈ (ercOfProfiles w l).support ↔ w k ≠ l k :=
-  ERC.mem_support.trans (ercOfProfiles_eq_e_iff w l k).not
-
-/-- Swapping winner and loser negates the ERC, which is Prince's *negative* of an ERC, his
-(20). -/
-theorem ercOfProfiles_swap (w l : ι → ℕ) :
-    ercOfProfiles l w = -ercOfProfiles w l := by
-  funext k
-  rw [Pi.neg_apply, ercOfProfiles, ercOfProfiles, ← neg_sub, Left.sign_neg]
-
-theorem lex_nonneg_ercOfProfiles_iff (w l : ViolationProfile n) :
-    toLex (fun _ => (0 : ERCVal)) ≤ toLex (ercOfProfiles (ofLex w) (ofLex l)) ↔ w ≤ l :=
-  Pi.toLex_le_toLex_iff_forall.trans <|
-    (forall_congr' fun p => imp_congr
-      ((ERCVal.lt_zero_iff _).trans (ercOfProfiles_eq_L_iff w l p))
-      (exists_congr fun q => and_congr_right fun _ =>
-        (ERCVal.zero_lt_iff _).trans (ercOfProfiles_eq_W_iff w l q))).trans
-    (Pi.toLex_le_toLex_iff_forall (x := ofLex w) (y := ofLex l)).symm
-
-/-- A ranking satisfies the ERC of a winner and a loser iff the winner's violations, read in the
-order of the ranking, are lexicographically at most the loser's. -/
-theorem satisfiedBy_ercOfProfiles_iff_le (r : Ranking.Enumeration ι n) (w l : ι → ℕ) :
-    (ercOfProfiles w l).SatisfiedBy r ↔ toLex (w ∘ r) ≤ toLex (l ∘ r) :=
-  lex_nonneg_ercOfProfiles_iff (toLex (w ∘ r)) (toLex (l ∘ r))
-
-/-- The sign vector of the ERC of a winner and a loser is lexicographically positive in the order
-of a ranking iff the winner's violations, read in that order, are strictly below the loser's. -/
-theorem lex_pos_ercOfProfiles_iff_lt (r : Ranking.Enumeration ι n) (w l : ι → ℕ) :
-    toLex 0 < toLex (ercOfProfiles w l ∘ r) ↔ toLex (w ∘ r) < toLex (l ∘ r) := by
-  rw [lt_iff_le_and_ne, lt_iff_le_and_ne]
-  refine and_congr (satisfiedBy_ercOfProfiles_iff_le r w l) (not_congr ?_)
-  simp only [toLex_inj, funext_iff]
-  exact forall_congr' fun p ↦ eq_comm.trans (ercOfProfiles_eq_e_iff w l (r p))
-
-/-- A candidate is optimal under a ranking iff the ranking satisfies its ERC against every
-competitor. -/
-theorem Ranking.Enumeration.mem_optimal_iff_satisfiedBy {C : Type*} (σ : Ranking.Enumeration ι n)
-    (T : Tableau C ι) (s : Finset C) (w : C) :
-    w ∈ σ.optimal T s ↔ w ∈ s ∧ ∀ l ∈ s, (ercOfProfiles (T w) (T l)).SatisfiedBy σ :=
-  Ranking.Enumeration.mem_optimal_iff.trans <| and_congr_right fun _ ↦ forall₂_congr fun l _ ↦
-    (satisfiedBy_ercOfProfiles_iff_le σ (T w) (T l)).symm
-
-/-- A ranking argument: when `c` is optimal under a ranking, every constraint preferring a
-competitor `d` is dominated by some constraint preferring `c`. -/
-theorem Ranking.Enumeration.exists_dominates_of_mem_optimal {C : Type*} {T : Tableau C ι}
-    {σ : Ranking.Enumeration ι n} {s : Finset C} {c d : C} {j : ι}
-    (h : c ∈ σ.optimal T s) (hd : d ∈ s)
-    (hj : T d j < T c j) : ∃ i, T c i < T d i ∧ σ.Dominates i j :=
-  ((ERC.satisfiedBy_iff_dominance σ _).1
-    (((σ.mem_optimal_iff_satisfiedBy T s c).1 h).2 d hd) j
-    ((ercOfProfiles_eq_L_iff _ _ j).2 hj)).imp fun _ hw ↦
-      ⟨(ercOfProfiles_eq_W_iff _ _ _).1 hw.1, hw.2⟩
-
-/-- When `i` is the only constraint preferring an optimal candidate `c` to a competitor `d`, `i`
-dominates every constraint preferring `d`. -/
-theorem Ranking.Enumeration.dominates_of_mem_optimal {C : Type*} {T : Tableau C ι}
-    {σ : Ranking.Enumeration ι n} {s : Finset C} {c d : C} {i j : ι}
-    (h : c ∈ σ.optimal T s) (hd : d ∈ s)
-    (hi : ∀ k, T c k < T d k → k = i) (hj : T d j < T c j) : σ.Dominates i j := by
-  obtain ⟨w, hw, hdom⟩ := Ranking.Enumeration.exists_dominates_of_mem_optimal h hd hj
-  exact hi w hw ▸ hdom
-
-/-- The winner–loser ERCs of the candidate `o` at the input `i`, one against each rival. -/
-def ConstraintSystem.ercs {I O : Type*} (S : ConstraintSystem I O ι) (i : I) (o : O) :
-    Set (ERC ι) :=
-  {α | ∃ o' ∈ S.gen i, o' ≠ o ∧ ercOfProfiles (S.marks i o) (S.marks i o') = α}
-
-/-- A ranking picks a candidate whose violations differ from every rival's iff it satisfies the
-candidate's ERC against each rival ([prince-2002]). -/
-theorem ConstraintSystem.picksAt_iff_forall_ercs_satisfiedBy {I O : Type*}
-    {S : ConstraintSystem I O ι} {σ : Ranking.Enumeration ι n} {i : I} {o : O} (ho : o ∈ S.gen i)
-    (hvp : ∀ o' ∈ S.gen i, o' ≠ o → (S.marks i o) ≠ (S.marks i o')) :
-    S.PicksAt σ i o ↔ ∀ α ∈ S.ercs i o, α.SatisfiedBy σ := by
-  refine ⟨fun h α hα ↦ ?_, fun h ↦ ConstraintSystem.picksAt_iff.2 ⟨ho, fun o' ho' hne ↦ ?_⟩⟩
-  · obtain ⟨o', ho', hne, rfl⟩ := hα
-    exact (satisfiedBy_ercOfProfiles_iff_le σ _ _).2
-      ((ConstraintSystem.picksAt_iff.1 h).2 o' ho' hne).le
-  · refine lt_of_le_of_ne ((satisfiedBy_ercOfProfiles_iff_le σ _ _).1
-      (h _ ⟨o', ho', hne, rfl⟩)) fun heq ↦ hvp o' ho' hne (funext fun c ↦ ?_)
-    simpa using congrFun (toLex_inj.1 heq) (σ.symm c)
-
-/-- The *ERC grammar* of the language of a ranking: the ERC of each winner of each input against
-every candidate of that input ([merchant-prince-2022]). -/
-def ConstraintSystem.ercGrammar {I O : Type*} (S : ConstraintSystem I O ι)
-    (r : Ranking.Enumeration ι n) :
-    Set (ERC ι) :=
-  {α | ∃ i, ∃ w ∈ S.language r i, ∃ o ∈ S.gen i,
-    ercOfProfiles (S.marks i w) (S.marks i o) = α}
-
-/-- The rankings that satisfy the ERC grammar of a language are exactly those with that
-language, so the ERC grammar characterizes the ranking grammar ([merchant-prince-2022]). -/
-theorem ConstraintSystem.forall_ercGrammar_satisfiedBy_iff {I O : Type*}
-    {S : ConstraintSystem I O ι} {r r' : Ranking.Enumeration ι n} :
-    (∀ α ∈ S.ercGrammar r, α.SatisfiedBy r') ↔ S.language r' = S.language r := by
-  refine ⟨fun h ↦ funext fun i ↦ ?_, fun h α hα ↦ ?_⟩
-  · rcases (S.gen i).eq_empty_or_nonempty with he | hne
-    · have h0 (ρ : Ranking.Enumeration ι n) : S.language ρ i = ∅ :=
-        Finset.eq_empty_of_forall_notMem fun o ho ↦
-          Finset.notMem_empty o (he ▸ ConstraintSystem.language_subset ho)
-      rw [h0, h0]
-    · obtain ⟨w, hw⟩ := ConstraintSystem.language_nonempty (r := r) hne
-      have hw' : w ∈ S.language r' i :=
-        (r'.mem_optimal_iff_satisfiedBy (S.marks i) (S.gen i) w).2
-          ⟨ConstraintSystem.language_subset hw, fun o ho ↦ h _ ⟨i, w, hw, o, ho, rfl⟩⟩
-      ext o
-      rw [ConstraintSystem.mem_language_iff_of_mem hw', ConstraintSystem.mem_language_iff_of_mem hw]
-  · obtain ⟨i, w, hw, o, ho, rfl⟩ := hα
-    exact ((r'.mem_optimal_iff_satisfiedBy (S.marks i) (S.gen i) w).1
-      (by rw [h]; exact hw : w ∈ S.language r' i)).2 o ho
 
 end OptimalityTheory

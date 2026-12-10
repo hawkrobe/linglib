@@ -5,8 +5,6 @@ public import Linglib.Phonology.OptimalityTheory.Constraint.ForbiddenFactors
 public import Linglib.Data.Examples.Anttila1997
 public import Linglib.Languages.Finnish.Phonology
 public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.Zify
 public import Linglib.Data.Examples.Readers
 
 /-!
@@ -19,7 +17,8 @@ the antepenult. One partially ordered grammar covers all of it. Its constraints 
 harmonic alignments of stress, weight, and sonority together with bans on adjacent syllables of
 equal stress or weight; Finnish stratifies them by promoting No Clash and the two stress–weight
 mismatches above the rest. Every total ranking consistent with the grammar picks a winner, and
-a variant's probability is the share of rankings under which it wins. The stress
+a variant's probability is the uniform measure, on the grammar's rankings, of those under which
+it wins. The stress
 constraints decide short stems and stems with a heavy antepenult outright; where they tie,
 secondary stress being optional, the two internally unranked intermediate sets resolve the
 competition at rates that the corpus frequencies track.
@@ -32,6 +31,7 @@ Item and page numbers follow the ROA-63 manuscript.
   constraints of (50), with `Constraint.violations` counting on a syllable string.
 * `Sonority.ofVowel`: the nuclear sonority of a vowel, by its height.
 * `finnishGrammar`: the strata of (50) refined by the universal rankings (28).
+* `grammar`: the grammar of that relation, whose rankings are its linear extensions.
 * `Shape.cands`: the candidate sets of the categorical tableaux; `word`: the trisyllabic
   candidates of (52) by motif; `wins`: the rankings under which a variant wins its motif.
 * `predicted`: the result column of (52), as the paper's fraction of rankings.
@@ -275,34 +275,36 @@ def Shape.cands : Shape → Finset (List Syllable)
 def tableauCon : ConstraintSet (Shape × List Syllable) (Fin 20) :=
   fun c x ↦ (constraint c).violations x.2
 
-/-- The total rankings consistent with the Finnish grammar. -/
-def rankings : Finset (Ranking (Fin 20)) := Ranking.Enumeration.linearExtensions finnishGrammar
+/-- The Finnish grammar, whose rankings are the total rankings consistent with the strata and
+the universal rankings. -/
+def grammar : Grammar (Fin 20) := Grammar.Enumeration.ofRel finnishGrammar
 
-/-- A tableau candidate that every consistent ranking picks. -/
+/-- A tableau candidate that every ranking of the grammar picks. -/
 def Shape.Categorical (s : Shape) (cand : List Syllable) : Prop :=
-  ∀ σ ∈ rankings, ConstraintSystem.PicksAt ⟨Shape.cands, fun i o k ↦ tableauCon k (i, o)⟩ σ s cand
+  ∀ σ ∈ grammar.extent,
+    ConstraintSystem.PicksAt ⟨Shape.cands, fun i o k ↦ tableauCon k (i, o)⟩ σ s cand
 
 -- (32), (33)
 theorem maa_strong : Shape.Categorical .maa [H', H] := fun _ hσ =>
-  picksAt_stratified_of_dominates (Ranking.Enumeration.mem_linearExtensions.mp hσ)
+  picksAt_stratified_of_dominates (Grammar.Enumeration.mem_extent_ofRel.1 hσ)
       (Finset.mem_insert_self _ _)
     (by decide +kernel)
 
 -- (34), (35)
 theorem kala_weak : Shape.Categorical .kala [X', L, H] := fun _ hσ =>
-  picksAt_stratified_of_dominates (Ranking.Enumeration.mem_linearExtensions.mp hσ)
+  picksAt_stratified_of_dominates (Grammar.Enumeration.mem_extent_ofRel.1 hσ)
       (Finset.mem_insert_self _ _)
     (by decide +kernel)
 
 -- (38), (40)
 theorem margariini_weak : Shape.Categorical .margariini [X', X, H', L, H] := fun _ hσ =>
-  picksAt_stratified_of_dominates (Ranking.Enumeration.mem_linearExtensions.mp hσ)
+  picksAt_stratified_of_dominates (Grammar.Enumeration.mem_extent_ofRel.1 hσ)
       (Finset.mem_insert_self _ _)
     (by decide +kernel)
 
 -- (41), (44)
 theorem italiaano_weak : Shape.Categorical .italiaano [X', X, L, H', L, H] := fun _ hσ =>
-  picksAt_stratified_of_dominates (Ranking.Enumeration.mem_linearExtensions.mp hσ)
+  picksAt_stratified_of_dominates (Grammar.Enumeration.mem_extent_ofRel.1 hσ)
       (Finset.mem_insert_self _ _)
     (by decide +kernel)
 
@@ -349,27 +351,8 @@ def con : ConstraintSet (Motif × Variant) (Fin 20) :=
   fun c x ↦ (constraint c).violations (word x.1 x.2)
 
 /-- The rankings under which variant `v` wins motif `m`. -/
-def wins (m : Motif) (v : Variant) : Finset (Ranking (Fin 20)) :=
-  rankings.filter fun σ ↦
-    ConstraintSystem.PicksAt ⟨fun _ ↦ Finset.univ, fun i o k ↦ con k (i, o)⟩ σ m v
-
-theorem card_wins_mul (m : Motif) (v : Variant) (k : Fin 5)
-    (h_triv : ∀ a b, stratumOf a = k → stratumOf b = k → universalOn a b → a = b)
-    (h_tie : ∀ c, stratumOf c < k → con c (m, v) = con c (m, v.other))
-    (h_dec : ((active con m v v.other).filter (stratumOf · = k)).Nonempty) :
-    (wins m v).card * ((active con m v v.other).filter (stratumOf · = k)).card =
-      rankings.card *
-        (favoring con m v v.other ∩ (active con m v v.other).filter (stratumOf · = k)).card :=
-  card_filter_picksAt_stratified_binary (Variant.univ_eq_pair v) v.ne_other h_triv h_tie h_dec
-
-theorem card_wins_of_counts (m : Motif) (v : Variant) (k : Fin 5) (n t : ℕ)
-    (h_triv : ∀ a b, stratumOf a = k → stratumOf b = k → universalOn a b → a = b)
-    (h_tie : ∀ c, stratumOf c < k → con c (m, v) = con c (m, v.other))
-    (h_dec : ((active con m v v.other).filter (stratumOf · = k)).Nonempty)
-    (hn : (favoring con m v v.other ∩ (active con m v v.other).filter (stratumOf · = k)).card = n)
-    (ht : ((active con m v v.other).filter (stratumOf · = k)).card = t) :
-    (wins m v).card * t = rankings.card * n := by
-  rw [← hn, ← ht]; exact card_wins_mul m v k h_triv h_tie h_dec
+def wins (m : Motif) (v : Variant) : Set (Ranking (Fin 20)) :=
+  {σ | ConstraintSystem.PicksAt ⟨fun _ ↦ Finset.univ, fun i o k ↦ con k (i, o)⟩ σ m v}
 
 /-- The result column of (52) gives the strong variant's share of the rankings as the paper's
 fraction. -/
@@ -385,65 +368,71 @@ def predicted (m : Motif) : Variant → ℕ × ℕ
   | .strong => predictedStrong m
   | .weak => ((predictedStrong m).2 - (predictedStrong m).1, (predictedStrong m).2)
 
-theorem card_wins_strong_of {m : Motif} {n t : ℕ} (hp : predictedStrong m = (n, t))
-    (h : (wins m .strong).card * t = rankings.card * n) :
-    (wins m .strong).card * (predictedStrong m).2 = rankings.card * (predictedStrong m).1 := by
-  have hn : n = (predictedStrong m).1 := by rw [hp]
-  have ht : t = (predictedStrong m).2 := by rw [hp]
-  subst hn ht
-  exact h
+open MeasureTheory ProbabilityTheory
 
--- (52)
-theorem card_wins_strong : ∀ m : Motif,
-    (wins m .strong).card * (predictedStrong m).2 = rankings.card * (predictedStrong m).1
-  | (.light, .i) => card_wins_strong_of rfl
-    (card_wins_of_counts (.light, .i) .strong 2 1 3 (stratum_triv (by decide))
-      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
-  | (.light, .o) => card_wins_strong_of rfl
-    (card_wins_of_counts (.light, .o) .strong 2 1 1 (stratum_triv (by decide))
-      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
-  | (.light, .a) => card_wins_strong_of rfl
-    (card_wins_of_counts (.light, .a) .strong 2 1 1 (stratum_triv (by decide))
-      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
-  | (.heavy, .i) => card_wins_strong_of rfl (by
-    have h := card_wins_of_counts (.heavy, .i) .strong 2 0 2 (stratum_triv (by decide))
-      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    omega)
-  | (.heavy, .o) => card_wins_strong_of rfl
-    (card_wins_of_counts (.heavy, .o) .strong 3 1 5 (stratum_triv (by decide))
-      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
-  | (.heavy, .a) => card_wins_strong_of rfl (by
-    have h := card_wins_of_counts (.heavy, .a) .strong 3 2 4 (stratum_triv (by decide))
-      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    omega)
+theorem uniformOn_wins_of_counts (m : Motif) (v : Variant) (k : Fin 5) (a t : ℕ)
+    (h_triv : ∀ a b, stratumOf a = k → stratumOf b = k → universalOn a b → a = b)
+    (h_tie : ∀ c, stratumOf c < k → con c (m, v) = con c (m, v.other))
+    (h_dec : ((active con m v v.other).filter (stratumOf · = k)).Nonempty)
+    (ha : (favoring con m v v.other ∩ (active con m v v.other).filter (stratumOf · = k)).card = a)
+    (ht : ((active con m v v.other).filter (stratumOf · = k)).card = t) :
+    (uniformOn grammar.extent).real (wins m v) = (a : ℝ) / t := by
+  rw [show grammar.extent = _ from Grammar.Enumeration.extent_ofRel finnishGrammar, ← ha, ← ht]
+  exact uniformOn_real_picksAt_stratified_binary (Variant.univ_eq_pair v) v.ne_other h_triv h_tie
+    h_dec
 
-theorem card_wins_add (m : Motif) : (wins m .strong).card + (wins m .weak).card = rankings.card :=
-  card_filter_picksAt_binary_add (r := finnishGrammar) (i := m) (Variant.univ_eq_pair .strong)
-    (Variant.ne_other .strong) (by obtain ⟨w, s⟩ := m; cases w <;> cases s <;> decide +kernel)
-
-theorem predictedStrong_le : ∀ m : Motif, (predictedStrong m).1 ≤ (predictedStrong m).2 := by
-  decide
-
-theorem card_wins_weak {m : Motif}
-    (h : (wins m .strong).card * (predictedStrong m).2 = rankings.card * (predictedStrong m).1) :
-    (wins m .weak).card * (predicted m .weak).2 = rankings.card * (predicted m .weak).1 := by
-  have h₂ := card_wins_add m
-  have hle := predictedStrong_le m
-  generalize (wins m .strong).card = ws at h h₂
-  generalize (wins m .weak).card = ww at h₂ ⊢
-  generalize rankings.card = r at h h₂ ⊢
-  dsimp only [predicted]
-  generalize (predictedStrong m).1 = n at h hle ⊢
-  generalize (predictedStrong m).2 = t at h hle ⊢
-  subst h₂
-  zify [hle] at h ⊢
-  linear_combination (-1 : ℤ) * h
-
--- (52)
-theorem card_wins (m : Motif) :
-    ∀ v, (wins m v).card * (predicted m v).2 = rankings.card * (predicted m v).1
-  | .strong => card_wins_strong m
-  | .weak => card_wins_weak (card_wins_strong m)
+/-- (52): the uniform measure on the rankings of the Finnish grammar gives each variant of each
+motif the paper's fraction. -/
+theorem uniformOn_wins : ∀ (m : Motif) (v : Variant),
+    (uniformOn grammar.extent).real (wins m v) = ((predicted m v).1 : ℝ) / (predicted m v).2
+  | (.light, .i), .strong =>
+    (uniformOn_wins_of_counts (.light, .i) .strong 2 1 3 (stratum_triv (by decide))
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans
+      (by norm_num [predicted, predictedStrong])
+  | (.light, .i), .weak =>
+    (uniformOn_wins_of_counts (.light, .i) .weak 2 2 3 (stratum_triv (by decide))
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans
+      (by norm_num [predicted, predictedStrong])
+  | (.light, .o), .strong =>
+    (uniformOn_wins_of_counts (.light, .o) .strong 2 1 1 (stratum_triv (by decide))
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans
+      (by norm_num [predicted, predictedStrong])
+  | (.light, .o), .weak =>
+    (uniformOn_wins_of_counts (.light, .o) .weak 2 0 1 (stratum_triv (by decide))
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans
+      (by norm_num [predicted, predictedStrong])
+  | (.light, .a), .strong =>
+    (uniformOn_wins_of_counts (.light, .a) .strong 2 1 1 (stratum_triv (by decide))
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans
+      (by norm_num [predicted, predictedStrong])
+  | (.light, .a), .weak =>
+    (uniformOn_wins_of_counts (.light, .a) .weak 2 0 1 (stratum_triv (by decide))
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans
+      (by norm_num [predicted, predictedStrong])
+  | (.heavy, .i), .strong =>
+    (uniformOn_wins_of_counts (.heavy, .i) .strong 2 0 2 (stratum_triv (by decide))
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans
+      (by norm_num [predicted, predictedStrong])
+  | (.heavy, .i), .weak =>
+    (uniformOn_wins_of_counts (.heavy, .i) .weak 2 2 2 (stratum_triv (by decide))
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans
+      (by norm_num [predicted, predictedStrong])
+  | (.heavy, .o), .strong =>
+    (uniformOn_wins_of_counts (.heavy, .o) .strong 3 1 5 (stratum_triv (by decide))
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans
+      (by norm_num [predicted, predictedStrong])
+  | (.heavy, .o), .weak =>
+    (uniformOn_wins_of_counts (.heavy, .o) .weak 3 4 5 (stratum_triv (by decide))
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans
+      (by norm_num [predicted, predictedStrong])
+  | (.heavy, .a), .strong =>
+    (uniformOn_wins_of_counts (.heavy, .a) .strong 3 2 4 (stratum_triv (by decide))
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans
+      (by norm_num [predicted, predictedStrong])
+  | (.heavy, .a), .weak =>
+    (uniformOn_wins_of_counts (.heavy, .a) .weak 3 2 4 (stratum_triv (by decide))
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans
+      (by norm_num [predicted, predictedStrong])
 
 /-! ### The paper's data -/
 

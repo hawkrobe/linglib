@@ -135,7 +135,6 @@ import Linglib.Phonology.Hiatus
 import Linglib.Phonology.OptimalityTheory.PartiallyOrderedConstraints
 import Linglib.Phonology.OCP
 import Linglib.Phonology.OptimalityTheory.ElementaryRankingCondition
-import Linglib.Phonology.OptimalityTheory.Grammar
 import Linglib.Phonology.Prosody.Foot
 import Linglib.Phonology.Prosody.Phrase
 import Linglib.Phonology.Prosody.Syllable

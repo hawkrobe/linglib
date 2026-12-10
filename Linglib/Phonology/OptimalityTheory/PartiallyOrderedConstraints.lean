@@ -1,10 +1,7 @@
 module
 
-public import Linglib.Phonology.OptimalityTheory.ElementaryRankingCondition
-public import Linglib.Phonology.OptimalityTheory.Grammar
-public import Linglib.Phonology.OptimalityTheory.Typology
-public import Linglib.Core.GroupTheory.Perm.MinOn
-public import Linglib.Core.Probability.UniformOn
+public import Linglib.Phonology.OptimalityTheory.Grammar.Measure
+public import Linglib.Phonology.OptimalityTheory.ComparativeTableau
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.Order.Group.PiLex
 public import Mathlib.MeasureTheory.Measure.Real
@@ -23,12 +20,10 @@ defined on any `Grammar.Enumeration`, where a candidate's probability is the
 [share of the grammar's rankings](##OptimalityTheory.Grammar.Enumeration.uniformOn_extent_picksAt)
 that satisfy the candidate's ERCs.
 
-A ranking satisfies an ERC strictly when its earliest non-neutral constraint is winner-preferring.
-When the grammar ranks a set `D` of the non-neutral constraints above the others and its
-automorphisms act transitively on `D`, each member of `D` comes first equally often, and the ERC
-holds at the rate [$|W ∩ D| / |D|$](##OptimalityTheory.ERC.uniformOn_real_lex_pos). A competition
-between two candidates is [strict satisfaction of their ERC](##picksAt_binary_iff_lex_pos), so
-this is the rate at which a candidate wins. Free ranking of all the constraints and Tesar and
+A competition between two candidates is
+[strict satisfaction of their ERC](##picksAt_binary_iff_lex_pos), so the
+[rate of an ERC](##OptimalityTheory.Grammar.Enumeration.uniformOn_extent_real_lex_pos) under a
+grammar is the rate at which a candidate wins. Free ranking of all the constraints and Tesar and
 Smolensky's stratified hierarchies are the two cases used in practice.
 
 ## Implementation notes
@@ -63,21 +58,6 @@ is the probability measure `uniformOn ↑(Ranking.Enumeration.linearExtensions r
 the
 probability that it selects `o` for the input `i` is that measure at `{σ | S.PicksAt σ i o}`: the
 fraction of the linear extensions that pick `o`. -/
-
-omit [Fintype ι] [DecidableEq ι] in
-/-- Rankings carry the discrete σ-algebra, so a distribution over rankings is a `Measure`. -/
-instance : MeasurableSpace (Ranking.Enumeration ι n) := ⊤
-
-omit [Fintype ι] [DecidableEq ι] in
-instance : DiscreteMeasurableSpace (Ranking.Enumeration ι n) := ⟨fun _ ↦ trivial⟩
-
-instance (r : ι → ι → Prop) [IsPartialOrder ι r] [DecidableRel r] [h : Nonempty
-    (Ranking.Enumeration ι n)] :
-    IsProbabilityMeasure
-      (uniformOn ((Ranking.Enumeration.linearExtensions r : Finset
-          (Ranking.Enumeration ι n)) : Set (Ranking.Enumeration ι n))) :=
-  isProbabilityMeasure_uniformOn (Set.toFinite _)
-    (Ranking.Enumeration.linearExtensions_nonempty r h.some.card_eq)
 
 variable {Input Output : Type*}
 variable {S : ConstraintSystem Input Output ι} {con : ConstraintSet (Input × Output) ι}
@@ -140,30 +120,17 @@ section Grammar.Enumeration
 open scoped ENNReal
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem Grammar.Enumeration.isProbabilityMeasure_uniformOn (G : Grammar.Enumeration ι n)
-    (h : G.extent.Nonempty) :
-    IsProbabilityMeasure (uniformOn G.extent) :=
-  ProbabilityTheory.isProbabilityMeasure_uniformOn G.extent.toFinite h
-
-omit [Fintype ι] [DecidableEq ι] in
-/-- The uniform measure on the rankings of a grammar gives another grammar the share of the
-rankings that the two have in common. -/
-theorem Grammar.Enumeration.uniformOn_extent (G H : Grammar.Enumeration ι n) :
-    uniformOn G.extent H.extent = ((G ⊓ H).extent.ncard : ℝ≥0∞) / G.extent.ncard := by
-  rw [uniformOn_apply_of_finite G.extent.toFinite, Concept.extent_inf]
-
-omit [Fintype ι] [DecidableEq ι] in
 /-- The probability of a candidate under a grammar is the share of the grammar's rankings that
 satisfy the candidate's ERCs: Anttila's $n/t$ as a ratio of r-volumes. -/
 theorem Grammar.Enumeration.uniformOn_extent_picksAt (G : Grammar.Enumeration ι n)
     (ho : o ∈ S.gen i)
     (hvp : ∀ o' ∈ S.gen i, o' ≠ o → (S.marks i o) ≠ (S.marks i o')) :
     uniformOn G.extent {σ | S.PicksAt σ i o} =
-      ((G ⊓ .ofERCs (S.ercs i o)).extent.ncard : ℝ≥0∞) / G.extent.ncard := by
+      ((G ⊓ .ofWinner (S.marks i) (S.gen i) o).extent.ncard : ℝ≥0∞) / G.extent.ncard := by
   rw [← Grammar.Enumeration.uniformOn_extent]
   congr 1
   ext σ
-  exact ConstraintSystem.picksAt_iff_forall_ercs_satisfiedBy ho hvp
+  exact ConstraintSystem.picksAt_iff_mem_extent_ofWinner ho hvp
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- A grammar predicts a candidate, giving it nonzero probability, iff the candidate wins under
@@ -188,99 +155,6 @@ theorem Ranking.Enumeration.IsLinearExtension.picksAt (hσ : σ.IsLinearExtensio
   Ranking.Enumeration.optimal_eq_singleton_iff.2 ⟨ho, fun o' ho' hne ↦
     (h o' ho' hne).imp fun w ⟨hw, hl⟩ ↦ ⟨hw, fun l hlt ↦ lt_of_le_of_ne (hσ w l (hl l hlt))
       fun heq ↦ lt_asymm hw (σ.symm.injective heq ▸ hlt)⟩⟩
-
-/-! ### The rate of an ERC
-
-A ranking satisfies an ERC strictly when its earliest non-neutral constraint is winner-preferring
-(`ERC.lex_pos_iff_exists_isMinOn`). Suppose a grammar ranks a set `D` of the non-neutral
-constraints above the remaining ones, and its automorphisms that preserve `D` act transitively on
-`D`, as when `D` is freely ranked. Then every linear extension decides the ERC at its earliest
-member of `D`, and the linear extensions put each member of `D` earliest equally often
-(`Equiv.card_filter_isMinOn_symm_mul_card`), so the ERC holds in the fraction
-`|W ∩ D| / |D|` of them. -/
-
-section Rate
-
-variable {α : ERC ι} {D : Finset ι}
-
-/-- The linear extensions of a grammar that strictly satisfy an ERC, counted against all of them,
-when the grammar ranks a set `D` of non-neutral constraints above the other non-neutral ones and
-its automorphisms preserving `D` act transitively on `D`: their number times `|D|` is the number
-of linear extensions times `|W ∩ D|`. -/
-theorem ERC.card_filter_lex_pos_mul_card [DecidableRel r] (hD : D ⊆ α.support)
-    (h_lead : ∀ a ∈ α.support, a ∉ D → ∃ d ∈ D, r d a)
-    (h_aut : ∀ d ∈ D, ∀ d' ∈ D, ∃ g : Equiv.Perm ι,
-      g d = d' ∧ (∀ z, g z ∈ D ↔ z ∈ D) ∧ g ⁻¹'o r = r) :
-    #((Ranking.Enumeration.linearExtensions r).filter
-        fun σ : Ranking.Enumeration ι n ↦ toLex 0 < toLex (α ∘ σ)) * #D =
-      #(Ranking.Enumeration.linearExtensions (n := n) r) * #(α.W ∩ D) := by
-  classical
-  have key (σ : Ranking.Enumeration ι n) (hσ : σ ∈ Ranking.Enumeration.linearExtensions r) :
-      toLex 0 < toLex (α ∘ σ) ↔ ∃ x ∈ α.W ∩ D, IsMinOn σ.symm D x := by
-    rw [Ranking.Enumeration.mem_linearExtensions] at hσ
-    rw [ERC.lex_pos_iff_exists_isMinOn]
-    refine ⟨fun ⟨x, hx, hmin⟩ ↦ ?_, fun ⟨x, hx, hmin⟩ ↦ ?_⟩
-    · have hxD : x ∈ D := by
-        by_contra hxD
-        obtain ⟨d, hd, hdx⟩ := h_lead x (ERC.W_subset_support hx) hxD
-        exact hxD (σ.symm.injective ((hσ d x hdx).antisymm (isMinOn_iff.1 hmin d (hD hd))) ▸ hd)
-      exact ⟨x, mem_inter.2 ⟨hx, hxD⟩, hmin.of_subset (coe_subset.2 hD)⟩
-    · refine ⟨x, (mem_inter.1 hx).1, isMinOn_iff.2 fun a ha ↦ ?_⟩
-      by_cases haD : a ∈ D
-      · exact isMinOn_iff.1 hmin a haD
-      · obtain ⟨d, hd, hda⟩ := h_lead a ha haD
-        exact (isMinOn_iff.1 hmin d hd).trans (hσ d a hda)
-  have hS : ∀ d ∈ D, ∀ d' ∈ D, ∃ g : Equiv.Perm ι, g d = d' ∧ (∀ z, g z ∈ D ↔ z ∈ D) ∧
-      ∀ σ : Ranking.Enumeration ι n, σ.trans g ∈ Ranking.Enumeration.linearExtensions r ↔
-        σ ∈ Ranking.Enumeration.linearExtensions r :=
-      fun d hd d' hd' ↦ by
-    obtain ⟨g, hgd, hgD, hg⟩ := h_aut d hd d' hd'
-    exact ⟨g, hgd, hgD, fun σ ↦ by
-      rw [Ranking.Enumeration.mem_linearExtensions, Ranking.Enumeration.mem_linearExtensions,
-        Ranking.Enumeration.isLinearExtension_trans_iff, hg]⟩
-  rw [filter_congr key]
-  convert Equiv.card_filter_isMinOn_symm_mul_card _ D _ hS
-
-/-- When a grammar ranks a set `D` of non-neutral constraints above the other non-neutral ones
-and its automorphisms preserving `D` act transitively on `D`, the uniform measure on its linear
-extensions strictly satisfies the ERC at the rate `|W ∩ D| / |D|`. -/
-theorem ERC.uniformOn_real_lex_pos [IsPartialOrder ι r] [DecidableRel r]
-    (hD : D ⊆ α.support) (h_lead : ∀ a ∈ α.support, a ∉ D → ∃ d ∈ D, r d a)
-    (h_aut : ∀ d ∈ D, ∀ d' ∈ D, ∃ g : Equiv.Perm ι,
-      g d = d' ∧ (∀ z, g z ∈ D ↔ z ∈ D) ∧ g ⁻¹'o r = r)
-    (hn : Fintype.card ι = n := by simp) :
-    (uniformOn ((Ranking.Enumeration.linearExtensions r : Finset (Ranking.Enumeration ι n)) : Set
-        (Ranking.Enumeration ι n))).real
-        {σ : Ranking.Enumeration ι n | toLex 0 < toLex (α ∘ σ)} = (#(α.W ∩ D) : ℝ) / #D := by
-  rw [uniformOn_finset_real_setOf]
-  rcases D.eq_empty_or_nonempty with rfl | hne
-  · -- every constraint is neutral, so no ranking satisfies the ERC strictly
-    have : (Ranking.Enumeration.linearExtensions (n := n) r).filter
-        (fun σ : Ranking.Enumeration ι n ↦ toLex 0 < toLex (α ∘ σ)) = ∅ :=
-      filter_eq_empty_iff.2 fun σ _ hσ ↦ by
-        obtain ⟨x, hx, -⟩ := ERC.lex_pos_iff_exists_isMinOn.1 hσ
-        obtain ⟨d, hd, -⟩ := h_lead x (ERC.W_subset_support hx) (notMem_empty x)
-        exact notMem_empty d hd
-    rw [this, card_empty, inter_empty, card_empty, Nat.cast_zero, zero_div, div_zero]
-  · have hpos := (Ranking.Enumeration.linearExtensions_nonempty r hn).card_pos
-    rw [div_eq_div_iff (by exact_mod_cast hpos.ne') (by exact_mod_cast hne.card_pos.ne')]
-    exact_mod_cast (ERC.card_filter_lex_pos_mul_card hD h_lead h_aut).trans (Nat.mul_comm _ _)
-
-/-- A uniformly random ranking satisfies an ERC with a non-neutral constraint at the rate
-`|W| / |W ∪ L|`. -/
-theorem ERC.uniformOn_real_satisfiedBy (α : ERC ι) (h : ∃ k, α k ≠ .e)
-    (hn : Fintype.card ι = n := by simp) :
-    (uniformOn (Set.univ : Set (Ranking.Enumeration ι n))).real {σ | α.SatisfiedBy σ} =
-      (#α.W : ℝ) / #α.support := by
-  obtain ⟨k, hk⟩ := h
-  rw [← Finset.coe_univ, uniformOn_finset_real_setOf, Finset.card_univ,
-    Ranking.Enumeration.card_eq_factorial hn, div_eq_div_iff (by positivity)
-      (by exact_mod_cast (Finset.card_pos.2 ⟨k, ERC.mem_support.2 hk⟩).ne')]
-  exact_mod_cast
-      (Ranking.Enumeration.card_eq_factorial hn ▸ α.card_filter_satisfiedBy_mul_card).trans
-    (Nat.mul_comm _ _)
-
-end Rate
 
 /-! ### Binary competitions
 
