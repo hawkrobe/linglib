@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Order.Laminar
+public import Linglib.Core.Order.ForestOrder
 public import Linglib.Core.Data.Finset.Piecewise
 public import Linglib.Phonology.Segmental.Defs
 public import Mathlib.Data.Fintype.Defs
@@ -14,7 +14,7 @@ feature class of a node, `featureClass node a`, is the set of features hanging a
 the preimage of the subtree `Set.Ici a` under `node` (`coe_featureClass`). Feature classes shrink
 along dominance (`antitone_featureClass`) and, in a tree, are disjoint across incomparable nodes
 (`disjoint_featureClass`), so that no two overlap unless one contains the other
-(`isLaminar_range_featureClass`), the condition Padgett carries over to classes taken as bare
+(`featureClass_subset_or_disjoint`), the condition Padgett carries over to classes taken as bare
 sets of features.
 
 A partial specification of the features, such as a segment, bears a node when it specifies a
@@ -171,8 +171,9 @@ theorem disjoint_featureClass (h : IncompRel (· ≤ ·) a b) :
 
 variable (node) in
 /-- The feature classes of a tree do not overlap: any two are nested or disjoint. -/
-theorem isLaminar_range_featureClass : IsLaminar (Set.range (featureClass node)) := by
-  rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
+theorem featureClass_subset_or_disjoint (a b : N) :
+    featureClass node a ⊆ featureClass node b ∨ featureClass node b ⊆ featureClass node a ∨
+      Disjoint (featureClass node a) (featureClass node b) := by
   by_cases hab : a ≤ b
   · exact .inr (.inl (antitone_featureClass hab))
   by_cases hba : b ≤ a
@@ -211,12 +212,3 @@ def spread : Segment := ⟨FeatureGeometry.spread node a src.val tgt.val⟩
     ⇑(spread node a src tgt) = FeatureGeometry.spread node a ⇑src ⇑tgt := rfl
 
 end Phonology.Segment
-
-/-! ### Spreading -/
-
-/-- Spreading a class `s` of a family whose classes do not overlap carries a class `t` whole or
-leaves it whole, unless `t` contains `s`. -/
-theorem IsLaminar.subset_or_eqOn_piecewise {F β : Type*} [DecidableEq F] {S : Set (Finset F)}
-    (hS : IsLaminar S) {s t : Finset F} (hs : s ∈ S) (ht : t ∈ S) (src tgt : F → β) :
-    s ⊆ t ∨ Set.EqOn (s.piecewise src tgt) src ↑t ∨ Set.EqOn (s.piecewise src tgt) tgt ↑t :=
-  (hS hs ht).imp_right <| .imp Finset.eqOn_piecewise_of_subset Finset.eqOn_piecewise_of_disjoint

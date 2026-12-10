@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Phonology.Segmental.Defs
-public import Linglib.Core.Order.Laminar
 public import Mathlib.Data.Finset.Card
 
 /-!
@@ -23,7 +22,9 @@ segments are homorganic when they agree on the major articulator features.
 
 ## Main results
 
-* `FeatureClass.isLaminar`: any two of the classes are nested or disjoint.
+* `FeatureClass.disjoint_features`: distinct labels have disjoint classes.
+* `FeatureClass.features_subset_place_or_disjoint`: each class is contained in the place class or
+  disjoint from it.
 
 ## Implementation notes
 
@@ -84,17 +85,17 @@ theorem mem_place :
       f.featureClass? = some .dorsal := by
   simp [place]
 
-/-- The classes do not overlap: the five listed classes are pairwise disjoint and the place class
-contains three of them. -/
-theorem isLaminar : IsLaminar (insert place (Set.range features)) := by
-  have h : ∀ c d : FeatureClass, c.features ⊆ d.features ∨ d.features ⊆ c.features ∨
-      Disjoint c.features d.features := by decide
-  have hp : ∀ c : FeatureClass, c.features ⊆ place ∨ Disjoint c.features place := by decide
-  rintro _ (rfl | ⟨c, rfl⟩) _ (rfl | ⟨d, rfl⟩)
-  · exact .inl le_rfl
-  · exact (hp d).elim (fun h ↦ .inr (.inl h)) fun h ↦ .inr (.inr h.symm)
-  · exact (hp c).elim .inl fun h ↦ .inr (.inr h)
-  · exact h c d
+/-- The five listed classes are pairwise disjoint. -/
+theorem disjoint_features {d : FeatureClass} (h : c ≠ d) : Disjoint c.features d.features :=
+  Finset.disjoint_left.2 fun _ hc hd ↦
+    h (Option.some.inj ((mem_features.1 hc).symm.trans (mem_features.1 hd)))
+
+/-- The place class contains each articulator class and is disjoint from the manner and laryngeal
+classes, so no two classes overlap unless one contains the other. -/
+theorem features_subset_place_or_disjoint (c : FeatureClass) :
+    c.features ⊆ place ∨ Disjoint c.features place := by
+  revert c
+  decide
 
 end FeatureClass
 
