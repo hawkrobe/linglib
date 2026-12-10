@@ -6,11 +6,11 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Analysis.SpecialFunctions.Softmax
-public import Linglib.Core.MeasureTheory.Constructions.Pi
 public import Linglib.Core.Probability.Distributions.Gaussian
 public import Linglib.Core.Probability.Distributions.Gumbel
 public import Linglib.Core.Probability.Distributions.Logistic
 public import Mathlib.MeasureTheory.Group.Convolution
+public import Mathlib.MeasureTheory.Integral.Marginal
 
 /-!
 # Random utility models
@@ -27,7 +27,7 @@ For independent utilities the theory is independent of the noise family. Splitti
 off the product measure writes the choice probability as [the integral against `ν i` of the product
 of the other coordinates' distribution
 functions](##ProbabilityTheory.choiceProb_pi_eq_lintegral_cdf). For atomless noise ties are null, so
-[the choice probabilities of the alternatives sum to one](##ProbabilityTheory.sum_choiceProb).
+[the choice probabilities of the alternatives sum to one](##ProbabilityTheory.sum_choiceProb_pi).
 [Independent Gumbel noise gives the softmax rule](##ProbabilityTheory.choiceProb_pi_gumbelMeasure).
 This direction is due to Marschak and, in constructive form, to Holman and Marley as reported by
 Luce and Suppes; McFadden proves it as his Lemma 1, and his Lemma 2 is the converse for choice sets
@@ -78,8 +78,7 @@ theorem choiceProb_map {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {U : �
   rw [choiceProb, Measure.map_apply hU (measurableSet_setOf_forall_ne_lt i)]
   rfl
 
-/-- When ties have probability zero the choice probabilities of the alternatives sum to one, as for
-independent atomless noise (`Measure.pi_setOf_apply_eq_apply`). -/
+/-- When ties have probability zero the choice probabilities of the alternatives sum to one. -/
 theorem sum_choiceProb [Nonempty ι] (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ]
     (hμ : ∀ j k, j ≠ k → μ {x | x j = x k} = 0) : ∑ i, choiceProb μ i = 1 := by
   have hdisj : Pairwise (Function.onFun Disjoint fun i ↦ {x : ι → ℝ | ∀ j, j ≠ i → x j < x i}) :=
@@ -101,17 +100,33 @@ variable [DecidableEq ι]
 probability that every other utility falls below it. -/
 theorem choiceProb_pi_eq_lintegral (ν : ι → Measure ℝ) [∀ j, SigmaFinite (ν j)] (i : ι) :
     choiceProb (Measure.pi ν) i = ∫⁻ x, ∏ j ∈ univ.erase i, ν j (Iio x) ∂ν i := by
-  have hS : {x : ι → ℝ | ∀ j, j ≠ i → x j < x i} = MeasurableEquiv.piSplitAt (fun _ ↦ ℝ) i ⁻¹'
-      {p | ∀ j, p.2 j < p.1} := by ext; simp
-  have hT : MeasurableSet {p : ℝ × ({j // j ≠ i} → ℝ) | ∀ j, p.2 j < p.1} := by
-    simp only [ofPred_forall]
-    exact .iInter fun j ↦ measurableSet_lt (by fun_prop) measurable_fst
-  rw [choiceProb, hS, (measurePreserving_piSplitAt ν i).measure_preimage_equiv,
-    Measure.prod_apply hT]
-  refine lintegral_congr fun x ↦ ?_
-  rw [show Prod.mk x ⁻¹' {p : ℝ × ({j // j ≠ i} → ℝ) | ∀ j, p.2 j < p.1} =
-    Set.pi univ fun _ ↦ Iio x by ext; simp, Measure.pi_pi]
-  exact (prod_subtype (univ.erase i) (by simp) fun j ↦ ν j (Iio x)).symm
+  classical
+  have hm := measurableSet_setOf_forall_ne_lt i
+  rw [choiceProb, ← lintegral_indicator_one hm, lintegral_eq_lmarginal_univ fun _ ↦ 0]
+  refine (lmarginal_erase _ (measurable_one.indicator hm) (Finset.mem_univ i) _).trans
+    (lintegral_congr fun a ↦ ?_)
+  rw [← prod_coe_sort, ← Measure.pi_pi,
+    ← lintegral_indicator_one (.univ_pi fun _ ↦ measurableSet_Iio)]
+  refine lintegral_congr fun y ↦ ?_
+  have h : Function.updateFinset (Function.update (fun _ ↦ 0) i a) (univ.erase i) y ∈
+      {x : ι → ℝ | ∀ j, j ≠ i → x j < x i} ↔ y ∈ Set.univ.pi fun _ ↦ Iio a := by
+    simp +contextual [Function.updateFinset]
+  simp only [indicator_apply, Pi.one_apply]
+  exact if_congr h rfl rfl
+
+/-- Independent utilities with atomless laws tie with probability zero, so the choice
+probabilities of the alternatives sum to one. -/
+theorem sum_choiceProb_pi [Nonempty ι] (ν : ι → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)]
+    [∀ j, NullSingletonClass (ν j)] : ∑ i, choiceProb (Measure.pi ν) i = 1 := by
+  refine sum_choiceProb _ fun j k hjk ↦ ?_
+  have hm : MeasurableSet {x : ι → ℝ | x j = x k} :=
+    measurableSet_eq_fun (measurable_pi_apply j) (measurable_pi_apply k)
+  rw [← lintegral_indicator_one hm, ← lintegral_zero (μ := Measure.pi ν)]
+  refine lintegral_eq_of_lmarginal_eq {j} (measurable_one.indicator hm) measurable_zero ?_
+  ext x
+  have h : ∀ᵐ a ∂ν j, a ≠ x k := by simp [ae_iff]
+  simp only [lmarginal_singleton]
+  exact lintegral_congr_ae (h.mono fun a ha ↦ by simp [hjk.symm, ha])
 
 theorem choiceProb_pi_eq_lintegral_cdf (ν : ι → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)]
     [∀ j, NullSingletonClass (ν j)] (i : ι) :
