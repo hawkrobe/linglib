@@ -889,7 +889,7 @@ private theorem subset_of_subset_atom (hJ : Set.DependsOn (· ∈ φ) J)
     (hinv : ∀ σ : Equiv.Perm ι, σ ⁻¹' J = J → ∀ I, σ ⁻¹' I ∈ φ ↔ I ∈ φ) {i : ι}
     (hi : φ ⊆ {I | i ∈ I}) {B : Set ι} (hB : B ∈ φ) : i ∈ J ∧ J ⊆ B := by
   classical
-  have hX : J ∩ B ∈ φ := (hJ B).mpr hB
+  have hX : J ∩ B ∈ φ := (hJ.apply_inter B).mpr hB
   have hiX : i ∈ J ∩ B := hi hX
   refine ⟨hiX.1, fun a ha ↦ by_contra fun haB ↦ ?_⟩
   have := hi ((hinv (Equiv.swap i a) (swap_preimage_eq hiX.1 ha) _).2 hX)
@@ -919,7 +919,7 @@ private theorem Ici_mem_of_isProjectivelySymmetric {A : Set (Set (Set ι))}
     fun i hi ↦ (subset_of_subset_atom hJ hinv (hmin ⟨hat i, hi⟩) hIσ).1
   have hσJ : σ = Ici J := subset_antisymm
     (fun B hB ↦ mem_Ici.2 (subset_of_subset_atom hJ hinv (hmin ⟨hat k, hk⟩) hB).2)
-    fun B hB ↦ (hJ B).mp (by rwa [inter_eq_left.2 (mem_Ici.1 hB)])
+    fun B hB ↦ (hJ.apply_inter B).mp (by rwa [inter_eq_left.2 (mem_Ici.1 hB)])
   exact ⟨hσJ ▸ hσ, fun ψ hψ hJψ ↦ hσJ ▸ hmin ⟨hψ, hJψ⟩⟩
 
 -- dually, at `I ≠ univ` the weakest false member is the disjunction `(Iic I)ᶜ`
@@ -995,7 +995,7 @@ theorem exists_quantityInvariant_not_isUpperSet :
         rintro _ ⟨⟨_, rfl | rfl, rfl⟩, hw⟩ <;> simp_all⟩
     · exact ⟨_, ⟨⟨_, .inl rfl, rfl⟩, h⟩, by rintro _ ⟨⟨_, rfl | rfl, rfl⟩, hw⟩ <;> simp_all⟩
   refine ⟨_, fun _ ↦ Or.inl rfl,
-    fun φ _ ↦ ⟨hsym φ, univ, fun B ↦ by rw [univ_inter], fun σ _ ↦ hsym φ σ⟩, hA,
+    fun φ _ ↦ ⟨hsym φ, univ, Set.dependsOn_univ _, fun σ _ ↦ hsym φ σ⟩, hA,
     ⟨hA.1.weaklyStable _, hA.2.weaklyStable _⟩, _, .inr rfl, fun ⟨_, h⟩ ↦ ?_,
     fun h ↦ h (empty_subset univ) (notMem_empty ()) (mem_univ ())⟩
   simpa using congrArg (univ ∈ ·) h

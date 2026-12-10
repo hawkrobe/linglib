@@ -81,7 +81,7 @@ def Conservative (d : Det α) : Prop := ∀ A B, d A B ↔ d A (A ∩ B)
 Barwise and Cooper: its value at `B` is its value at `A ∩ B`. -/
 theorem Conservative.dependsOn {d : Det α} (h : d.Conservative) (A : Set α) :
     Set.DependsOn (d A) A :=
-  fun B ↦ propext (h A B).symm
+  Set.dependsOn_iff.2 fun B ↦ propext (h A B).symm
 
 /-- A determiner denotation is scope monotone when every section `d A` is `Monotone`, so that
 `d A B` and `B ⊆ B'` give `d A B'`. -/
@@ -281,13 +281,13 @@ theorem monotone_compl_iff {Q : Quantifier α} : Monotone Qᶜ ↔ Antitone Q :=
   ⟨fun h _ _ hBC hC ↦ by_contra fun hB ↦ h hBC hB hC, fun h _ _ hBC hB hC ↦ hB (h hBC hC)⟩
 
 theorem _root_.Set.DependsOn.innerNeg {Q : Quantifier α} {A : Set α} (h : Set.DependsOn Q A) :
-    Set.DependsOn Q.innerNeg A := fun B ↦ by
+    Set.DependsOn Q.innerNeg A := Set.dependsOn_iff.2 fun B ↦ by
   rw [innerNeg_apply, innerNeg_apply]
   exact h.congr (by ext x; simp only [Set.mem_inter_iff, Set.mem_compl_iff]; tauto)
 
 theorem _root_.Set.DependsOn.dual {Q : Quantifier α} {A : Set α} (h : Set.DependsOn Q A) :
     Set.DependsOn Q.dual A :=
-  fun B ↦ congrArg Not (h.innerNeg B)
+  Set.dependsOn_iff.2 fun B ↦ congrArg Not (Set.dependsOn_iff.1 h.innerNeg B)
 
 theorem Det.innerNeg_apply' (d : Det α) (A : Set α) : d.innerNeg A = (d A).innerNeg := rfl
 
@@ -307,6 +307,6 @@ theorem individual_injective : Function.Injective (individual (α := α)) :=
   fun a b h ↦ (show b = a from (congrFun h {a}).mp rfl).symm
 
 theorem dependsOn_individual {A : Set α} {a : α} (ha : a ∈ A) : Set.DependsOn (individual a) A :=
-  fun _ ↦ propext ⟨And.right, fun h ↦ ⟨ha, h⟩⟩
+  Set.dependsOn_iff.2 fun _ ↦ propext ⟨And.right, fun h ↦ ⟨ha, h⟩⟩
 
 end Quantifier

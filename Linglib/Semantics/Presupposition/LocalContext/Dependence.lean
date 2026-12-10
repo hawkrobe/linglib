@@ -66,7 +66,8 @@ the truth value depends only on the part of the gap's denotation inside the rest
 theorem transparent_iff_dependsOn :
     Transparent C env x ↔ ∀ f ∈ env, ∀ w ∈ C, Set.DependsOn (fun d ↦ w ∈ f d) x :=
   forall₂_congr fun _ _ ↦
-    ⟨fun h w hw d ↦ propext (h d w hw), fun h d w hw ↦ Iff.of_eq (h w hw d)⟩
+    ⟨fun h w hw ↦ Set.dependsOn_iff.2 fun d ↦ propext (h d w hw),
+      fun h d w hw ↦ Iff.of_eq (Set.dependsOn_iff.1 (h w hw) d)⟩
 
 /-- The **dependence relation** of an environment relates a world `w` to an index `i` when, under
 some continuation, the truth value at `w` depends on whether `i` is in the gap's denotation. -/
@@ -104,7 +105,7 @@ theorem isLocalContext_of_dependsOn
     IsLocalContext C env ((dependence env).image C) := by
   refine ⟨transparent_iff_dependsOn.2 fun f hf w hw ↦ ?_, fun y hy i ⟨w, hw, f, hf, hi⟩ ↦ ?_⟩
   · obtain ⟨s, hs, hd⟩ := h f hf w hw
-    exact (Set.isLeast_dependsOn hs hd).1.mono fun i hi ↦ ⟨w, hw, f, hf, hi⟩
+    exact (hd.isLeast hs).1.mono fun i hi ↦ ⟨w, hw, f, hf, hi⟩
   · exact by_contra fun hiy ↦ hi ((transparent_iff_dependsOn.1 hy f hf w hw).mono
       (Set.subset_compl_singleton_iff.2 hiy))
 

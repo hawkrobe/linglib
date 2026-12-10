@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Dynamic.Update
+public import Linglib.Semantics.Dynamic.ContextChange
 public import Mathlib.Data.Set.Piecewise
 public import Mathlib.Dynamics.FixedPoints.Basic
 public import Mathlib.Order.BoundedOrder.Lattice

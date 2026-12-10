@@ -475,7 +475,7 @@ theorem deployQuantifier_eq_supervaluationOn_inter {Q : Quantifier U} (hQ : Set.
     (A : U → Trivalent) : deployQuantifier Q A =
       supervaluationOn (Set.Icc (R ∩ posExt A) (R ∩ (negExt A)ᶜ)) Q := by
   rw [deployQuantifier_eq_supervaluationOn,
-    supervaluationOn_congr fun X _ ↦ (Iff.of_eq (hQ X)).symm,
+    supervaluationOn_congr fun X _ ↦ (Iff.of_eq (hQ.apply_inter X)).symm,
     ← image_inter_interval, supervaluationOn_image]
   rfl
 
@@ -495,7 +495,7 @@ theorem deployQuantifier_of_dependsOn {Q : Quantifier U} (hQ : Set.DependsOn Q R
     have := h u hu
     cases hA : A u <;> simp_all
   rw [deployQuantifier_eq_supervaluationOn_inter hQ, e, Set.Icc_self, supervaluationOn_singleton]
-  exact ofProp_congr (Iff.of_eq (hQ _))
+  exact ofProp_congr (Iff.of_eq (hQ.apply_inter _))
 
 end DependsOn
 

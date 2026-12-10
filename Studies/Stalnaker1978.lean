@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Stalnaker1978
-public import Linglib.Semantics.Dynamic.Update
+public import Linglib.Semantics.Dynamic.ContextChange
 public import Linglib.Semantics.Reference.Character.Operator
 public import Linglib.Logic.Trivalent.Proposition
 public import Linglib.Data.Examples.Readers

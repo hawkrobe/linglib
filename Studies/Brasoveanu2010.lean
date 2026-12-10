@@ -22,7 +22,8 @@ of structured inclusion, and the quantificational subordination discourses (5) a
 derived compositionally from the lexical entries (80)–(83) and (90)–(93). Under the narrow-scope
 indefinite (86) the singular *she* of (5) forces the truth conditions of the wide-scope one (85),
 and of the four scopings of (6) only (86) with (96), the combination (97), lets the woman vary
-with the convention.
+with the convention. A `no`-quantification leaves its nuclear scope dref without a value, so it
+has an output under the distributivity operators (75) and none under (74).
 
 ## Implementation notes
 
@@ -52,7 +53,7 @@ with the convention.
 
 namespace Brasoveanu2010
 
-open DynamicSemantics DynamicSemantics.Update PCDRT SetRel Quantifier RegisterStructure
+open DynamicSemantics Update PCDRT SetRel Quantifier RegisterStructure
 
 /-- The drefs of the examples. -/
 inductive Dref where
@@ -204,13 +205,13 @@ def structCol : Set (Row Ind) :=
 -- (65)
 theorem value_subset_valueCol : value Dref.u₃ valueCol ⊆ value Dref.u₁ valueCol := by
   intro x
-  simp only [valueCol, mem_value, embed_part, Set.mem_insert_iff, Set.mem_singleton_iff,
+  simp only [valueCol, mem_value, Set.mem_insert_iff, Set.mem_singleton_iff,
     exists_eq_or_imp, exists_eq_left, val_apply, row_u₁, row_u₃, Part.some_inj]
   rintro (rfl | rfl | rfl | rfl) <;> simp
 
 theorem value_subset_structCol : value Dref.u₃ structCol ⊆ value Dref.u₁ structCol := by
   intro x
-  simp only [structCol, mem_value, embed_part, Set.mem_insert_iff, Set.mem_singleton_iff,
+  simp only [structCol, mem_value, Set.mem_insert_iff, Set.mem_singleton_iff,
     exists_eq_or_imp, exists_eq_left, val_apply, row_u₁, row_u₃, Part.some_inj, Part.bot_ne_some,
     false_or]
   rintro (rfl | rfl | rfl) <;> simp
@@ -248,6 +249,58 @@ theorem determiner_every_iff {d d' : Dref} (hd : d ≠ d') {P P' : Pred E} {I J 
     (hI : ∃ K, I ~[intro d ○ distrib d (P d)] K) :
     I ~[determiner Det.every d d' P P'] J ↔ I ~[every d d' P P'] J :=
   mem_determiner_iff (fun _ ⟨_, hx⟩ h ↦ h hx) hd hI
+
+/-- `no^{u, u'⊑u}`: the generalized determiner (77) at `NO`. -/
+def no (d d' : Dref) (P : Pred E) : Quant E := determiner Det.no d d' P
+
+-- p. 468: after a `no`-quantification the nuclear scope dref stores only ★
+theorem value_eq_empty_of_mem_no {d d' : Dref} {P P' : Pred E} {I J : Set (Row E)}
+    (hP' : Preserves ![d', d] (P' d')) (h : I ~[no d d' P P'] J) : value d' J = ∅ :=
+  value_eq_empty_of_mem_determiner (fun _ _ ↦ Det.no_iff_disjoint.1) hP' h
+
+-- p. 468: with (74) in place of (75) a `no`-quantification has no output
+theorem not_mem_no_distrib {d d' : Dref} {P P' : Pred E} {I J : Set (Row E)}
+    (hP' : Preserves ![d', d] (P' d')) :
+    ¬I ~[max d (distrib d (P d)) ○ maxSub d' d (distrib d' (P' d')) ○ test (det Det.no d d')] J :=
+  not_mem_max_comp_maxSub_distrib (fun _ _ ↦ Det.no_iff_disjoint.1) hP'
+
+-- with (75), *no `P` is `Q`* is true where some individual is `P` and none is both
+theorem mem_dom_no_noun {d d' : Dref} (hd : d ≠ d') {P Q : E → Prop} {I : Set (Row E)}
+    (hI : I.Nonempty) (hP : ∃ x, P x) (hno : ∀ x, P x → ¬Q x) :
+    I ∈ (no d d' (noun P) (noun Q)).dom := by
+  set K : Set (Row E) := Set.image2 (fun i x ↦ extend i d (.some x)) I {x | P x} with hK
+  have hIK : I ~[intro d] K := by
+    obtain ⟨x₀, hx₀⟩ := hP
+    exact ⟨fun i hi ↦ ⟨_, ⟨i, hi, x₀, hx₀, rfl⟩, .some x₀, rfl⟩,
+      fun _ ⟨i, hi, x, _, hj⟩ ↦ ⟨i, hi, .some x, hj.symm⟩⟩
+  have hnd : nonDummy d K = K :=
+    Set.ext fun k ↦ ⟨And.left, fun hk ↦ ⟨hk, by
+      obtain ⟨i, -, x, -, rfl⟩ := hk
+      simp⟩⟩
+  have hmax : I ~[max d (test (atom (fun x ↦ P (x 0)) ![d]))] K :=
+    (mem_max_test_atom_self_iff hI (by simpa using hP)).2 ⟨hIK, by simpa [hK] using hnd⟩
+  have hres : I ~[max d (distribOrId d (noun P d))] K := by
+    refine (mem_max_distribOrId_iff ⟨K, ?_⟩).2 ?_ <;> rw [noun, distrib_test_atom_self]
+    exacts [max_subset _ _ hmax, hmax]
+  have hscope (L : Set (Row E))
+      (hL : K ~[intro d' ○ (test (structSubAll d' d) ○ distribOrId d' (noun Q d'))] L) :
+      value d' L = ∅ := by
+    obtain ⟨M, hKM, hM⟩ := hL
+    obtain ⟨hss, hML⟩ := mem_test_comp.1 hM
+    rcases mem_distribOrId_iff.1 hML with h | ⟨h, rfl⟩
+    · rw [noun, distrib_test] at h
+      obtain ⟨rfl, ⟨x, hx⟩, hc⟩ := h
+      have hQ := (mem_atom_vec1.1 (hc x hx)).2
+      rw [value_cell hx] at hQ
+      have hx' : x ∈ value d K := value_intro_of_ne hd hKM ▸ value_subset_of_structSub hss.1 hx
+      obtain ⟨_, ⟨i, -, y, hy, rfl⟩, hxy⟩ := hx'
+      rw [val_extend_self, Part.some_inj] at hxy
+      exact absurd (hQ x rfl) (hno x (hxy ▸ hy))
+    · exact h
+  have hsub := mem_maxSub_distribOrId_of_forall_value_eq_empty hscope
+  exact ⟨_, mem_comp_test.2 ⟨⟨K, hres, hsub⟩, by
+    rw [mem_det, hscope _ (max_subset _ _ hsub)]
+    simp [Det.no]⟩⟩
 
 /-- (80): `court-at¹` gives its first object scope over its second. -/
 def courtAt₁ (R : E → E → E → Prop) (Q' Q'' : Quant E) : Pred E :=
@@ -332,7 +385,7 @@ private theorem convention_mem_value {J₂ J₃ : Set (Row E)} (hJ₂ : J₂.Non
   simp only [mem_value, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨_, ⟨j, -, x, hx, rfl⟩, hc⟩
-    rw [val_extend_self, embed_part, Part.some_inj] at hc
+    rw [val_extend_self, Part.some_inj] at hc
     simpa [hc] using hx
   · exact fun hc ↦ ⟨_, ⟨i, hi, c, by simpa using hc, rfl⟩, val_extend_self ..⟩
 
@@ -376,10 +429,7 @@ theorem courtAt₁_output (hJ : {iStar} ~[courtSentence M courtAt₁] J) :
     exact ⟨hc₃, hcourt, Set.eq_singleton_iff_unique_mem.2 ⟨hw', fun _ hx ↦ hsub' hx⟩⟩
   refine ⟨w, hwoman', fun c hc ↦ (hconv c hc).2.1, Set.ext fun c ↦ ⟨fun ⟨k, hk, hk₃⟩ ↦ ?_,
     fun hc ↦ (hconv c hc).1⟩, hv₄, fun c hc ↦ (hconv c hc).2.2⟩
-  have : c ∈ value Dref.u₂ K := by
-    rcases hss.1 k hk with h | h
-    · exact ⟨k, hk, h.symm.trans hk₃⟩
-    · simp [h] at hk₃
+  have := value_subset_of_structSub hss.1 ⟨k, hk, hk₃⟩
   rwa [hv₂] at this
 
 -- (86)
@@ -405,10 +455,7 @@ theorem courtAt₂_output (hJ : {iStar} ~[courtSentence M courtAt₂] J) :
           (by decide))).value_eq ⟨J₃, hmax, hsub⟩]
     exact hN
   obtain ⟨-, -, hv₃, hcells⟩ := mem_distrib.1 hdist
-  have hv₂₃ : value Dref.u₃ K₀ ⊆ value Dref.u₂ K₀ := fun c ⟨k, hk, hk₃⟩ ↦ by
-    rcases hss.1 k hk with h | h
-    · exact ⟨k, hk, h.symm.trans hk₃⟩
-    · simp [h] at hk₃
+  have hv₂₃ : value Dref.u₃ K₀ ⊆ value Dref.u₂ K₀ := value_subset_of_structSub hss.1
   have hv₂J : value Dref.u₂ J = value Dref.u₂ K₀ :=
     (((((preserves_intro (by decide)).comp (preserves_test _ _)).comp
       (preserves_test _ _)).comp (preserves_test _ _)).distrib).value_eq hdist
@@ -506,10 +553,6 @@ theorem exists_courtAt₂_output (hc : ∃ c, M.convention c) {f : E → E}
   set J : Set (Row E) := {j | ∃ c, M.convention c ∧
     (j = row (.some M.harvey) (.some c) (.some c) ⊥ ⊥ ∨
       j = row (.some M.harvey) (.some c) (.some c) (.some (f c)) ⊥)}
-  have hcopy : copy Dref.u₃ Dref.u₂ J₃ =
-      (fun c : E ↦ row (.some M.harvey) (.some c) (.some c) ⊥ ⊥) '' {c | M.convention c} := by
-    ext j
-    simp [copy, J₃]
   have hv₂ : value Dref.u₂ J₃ = {c | M.convention c} := by
     ext x
     simp [J₃]
@@ -524,18 +567,18 @@ theorem exists_courtAt₂_output (hc : ∃ c, M.convention c) {f : E → E}
     · rintro (rfl | rfl)
       · exact ⟨⟨c, hc, .inl rfl⟩, rfl⟩
       · exact ⟨⟨c, hc, .inr rfl⟩, rfl⟩
-  have hcellK (c : E) (hc : M.convention c) :
-      cell Dref.u₃ (.some c)
-          ((fun c : E ↦ row (.some M.harvey) (.some c) (.some c) ⊥ ⊥) '' {c | M.convention c}) =
+  have hCc (c : E) (hc : M.convention c) :
+      (extend · Dref.u₃ (.some c)) '' cell Dref.u₂ (.some c) J₃ =
         ({row (.some M.harvey) (.some c) (.some c) ⊥ ⊥} : Set (Row E)) := by
     ext j
-    simp only [mem_cell, Set.mem_image, Set.mem_ofPred_eq, Set.mem_singleton_iff, val_apply]
+    simp only [J₃, mem_cell, Set.mem_image, Set.mem_ofPred_eq, Set.mem_singleton_iff, val_apply]
     constructor
-    · rintro ⟨⟨c', -, rfl⟩, h⟩
-      rw [row_u₃, Part.some_inj] at h
-      rw [h]
+    · rintro ⟨_, ⟨⟨c', -, rfl⟩, h⟩, rfl⟩
+      rw [row_u₂, Part.some_inj] at h
+      subst h
+      simp
     · rintro rfl
-      exact ⟨⟨c, hc, rfl⟩, rfl⟩
+      exact ⟨_, ⟨⟨c, hc, rfl⟩, rfl⟩, by simp⟩
   have hD (c : E) (hc : M.convention c) :
       ({row (.some M.harvey) (.some c) (.some c) ⊥ ⊥} : Set (Row E)) ~[((intro Dref.u₄ ○
         test (sing Dref.u₄)) ○
@@ -581,56 +624,33 @@ theorem exists_courtAt₂_output (hc : ∃ c, M.convention c) {f : E → E}
         exact ⟨c, hc, rfl⟩
       · rintro ⟨c, hc, rfl⟩
         exact ⟨⟨c, hc, rfl⟩, by simp⟩
-    · rw [maxSub, mem_max]
-      refine ⟨⟨_, mem_intro_copy J₃,
-        mem_test_comp.2 ⟨copy_mem_structSubAll (by decide) J₃, ?_⟩⟩, ?_⟩
-      · rw [hcopy, mem_distrib]
-        refine ⟨?_, ⟨c₀, _, ⟨c₀, hc₀, rfl⟩, rfl⟩, ?_, ?_⟩
-        · ext j
-          simp only [J, mem_cell, Set.mem_image, Set.mem_ofPred_eq, val_apply]
-          constructor
-          · rintro ⟨⟨c, -, rfl⟩, h⟩
-            simp at h
-          · rintro ⟨⟨c, -, rfl | rfl⟩, h⟩ <;> simp at h
-        · ext x
-          simp only [J, mem_value, Set.mem_image, Set.mem_ofPred_eq, val_apply]
-          constructor
-          · rintro ⟨_, ⟨c, hc, rfl⟩, hx⟩
-            exact ⟨_, ⟨c, hc, .inl rfl⟩, hx⟩
-          · rintro ⟨_, ⟨c, hc, rfl | rfl⟩, hx⟩ <;> exact ⟨_, ⟨c, hc, rfl⟩, hx⟩
-        · rintro c ⟨_, ⟨c', hc', rfl⟩, h⟩
-          simp only [val_apply, row_u₃, embed_part, Part.some_inj] at h
-          subst h
-          rw [hcellK c' hc', hcellJ c' hc']
-          exact hD c' hc'
-      · rintro K ⟨K₀, hi₃, hK⟩ hJK k ⟨hk, hk₃⟩
-        obtain ⟨hss, hdist'⟩ := mem_test_comp.1 hK
-        obtain ⟨-, -, hv, hcells⟩ := mem_distrib.1 hdist'
-        obtain ⟨c, hc⟩ := Part.dom_iff_mem.1 hk₃
-        replace hc := Part.eq_some_iff.2 hc
-        have hcK₀ : c ∈ value Dref.u₃ K₀ := hv ▸ ⟨k, hk, hc⟩
-        have hDc := hcells c hcK₀
-        simp only [mem_comp_test] at hDc
-        obtain ⟨⟨⟨hi₄, w', hw'⟩, -⟩, -⟩ := hDc
-        obtain ⟨k₀, ⟨hk₀, hk₀₃⟩, e, rfl⟩ := hi₄.2 k ⟨hk, hc⟩
-        obtain ⟨_, ⟨x, hx, rfl⟩, e', rfl⟩ := hi₃.2 k₀ hk₀
-        have hss₀ := hss.1 _ hk₀
-        simp only [extend_eq_update, update_row_u₃, update_row_u₄, val_apply, row_u₃,
-          row_u₂] at hk₀ hk₀₃ hk hss₀ ⊢
-        subst hk₀₃
-        obtain rfl : x = c := by
-          rcases hss₀ with h | h
-          · exact (Part.some_inj.1 h).symm
-          · simp at h
-        refine ⟨⟨x, hx, ?_⟩, by simp⟩
-        rcases e.eq_none_or_eq_some with rfl | ⟨b, rfl⟩
-        · exact .inl rfl
-        · refine .inr ?_
-          have hb : b ∈ value Dref.u₄ (cell Dref.u₃ (.some x) K) := ⟨_, ⟨hk, rfl⟩, rfl⟩
-          have hfx : f x ∈ value Dref.u₄ (cell Dref.u₃ (.some x) K) :=
-            ⟨_, ⟨(hJK ⟨⟨x, hx, .inr rfl⟩, by simp⟩).1, rfl⟩, rfl⟩
-          rw [hw'] at hb hfx
-          rw [Set.mem_singleton_iff.1 hb, Set.mem_singleton_iff.1 hfx]
+    · have hJ : (extend · Dref.u₃ ⊥) ''
+            {k ∈ J₃ | ∀ x ∈ {c | M.convention c}, val Dref.u₂ k ≠ .some x} ∪
+          ⋃ c ∈ {c | M.convention c},
+            ({row (.some M.harvey) (.some c) (.some c) ⊥ ⊥,
+              row (.some M.harvey) (.some c) (.some c) (.some (f c)) ⊥} : Set (Row E)) = J := by
+        have hT : {k ∈ J₃ | ∀ x ∈ {c | M.convention c}, val Dref.u₂ k ≠ .some x} = ∅ :=
+          Set.eq_empty_of_forall_notMem fun _ ⟨⟨c, hc, hk⟩, h⟩ ↦ h c hc (hk ▸ rfl)
+        rw [hT, Set.image_empty, Set.empty_union]
+        exact Set.ext fun j ↦ Set.mem_iUnion₂.trans
+          ⟨fun ⟨c, hc, h⟩ ↦ ⟨c, hc, h⟩, fun ⟨c, hc, h⟩ ↦ ⟨c, hc, h⟩⟩
+      rw [← hJ]
+      refine mem_maxSub_distrib_of_forall_cell (by decide)
+        ((((preserves_intro (by decide)).comp (preserves_test _ _)).comp
+          (preserves_test _ _)).comp (preserves_test _ _)) hc hv₂.ge
+        (fun c hc ↦ by rw [hCc c hc]; exact hD c hc) (fun c hc O' hO' hsub o ho ↦ ?_)
+        fun x hx hxB ↦ absurd (hv₂ ▸ hx) hxB
+      rw [hCc c hc] at hO'
+      simp only [mem_comp_test] at hO'
+      obtain ⟨⟨⟨hi₄, w', hw'⟩, -⟩, -⟩ := hO'
+      obtain ⟨_, rfl, e, rfl⟩ := hi₄.2 o ho
+      rcases e.eq_none_or_eq_some with rfl | ⟨b, rfl⟩
+      · exact .inl (by simp [← Part.bot_eq_none])
+      · have hb : b ∈ value Dref.u₄ O' := ⟨_, ho, by simp⟩
+        have hfc : f c ∈ value Dref.u₄ O' := ⟨_, hsub (.inr rfl), rfl⟩
+        rw [hw'] at hb hfc
+        rw [Set.mem_singleton_iff.1 hb, ← Set.mem_singleton_iff.1 hfc]
+        exact .inr (by simp)
     · simp only [mem_det, Det.every]
       rintro x ⟨j, ⟨c, hc, rfl | rfl⟩, hx⟩ <;> exact ⟨_, ⟨c, hc, .inl rfl⟩, hx⟩
   · ext x
@@ -669,7 +689,6 @@ private theorem always_come {C : Condition (Set (Row E))}
   rw [distrib_test] at hmax
   obtain ⟨K, -, hK⟩ := max_subset _ _ hmax
   obtain ⟨hss, rfl, hC5⟩ := mem_test_comp.1 hK
-  have hP := (preserves_test ![Dref.u₃, Dref.u₄] _).maxSub (by decide) hmax
   have hv₃ := ((preserves_test ![Dref.u₃] _).maxSub (by decide)).value_eq hmax
   intro c hc
   have hc₅ : c ∈ value Dref.u₅ K := @hev c (hv₃.symm ▸ hc)
@@ -679,7 +698,8 @@ private theorem always_come {C : Condition (Set (Row E))}
     rcases hss.1 k hk with h | h
     · exact h.symm.trans hk₅
     · simp [h] at hk₅
-  obtain ⟨j, hj, hjk⟩ := hP.2 k hk
+  obtain ⟨j, hj, hjk⟩ :=
+    ((preserves_test ![Dref.u₃, Dref.u₄] _).maxSub (by decide)).exists_of_mem hmax hk
   refine ⟨p.1, ⟨j, ⟨hj, (hjk 0).trans hk₃⟩, (hjk 1).trans hp₁⟩, ?_⟩
   simpa [hpc] using hcome ⟨p.1, p.2⟩ ⟨k, ⟨hk, hk₅⟩, hp₁, hp₂⟩
 

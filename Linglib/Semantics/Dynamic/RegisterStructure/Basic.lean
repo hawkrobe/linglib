@@ -29,7 +29,6 @@ quantifier over the tuples.
 * `RegisterStructure R S E`: registers `R` with values in `E` on the states `S`.
 * `Update.randomAssign r`: random assignment, the graph of `extend · r`.
 * `Update.box s C`: the box over the finite set of registers `s` with condition `C`.
-* `Update.Fixes r D`: no output of `D` changes the value of `r`.
 
 ## Main results
 
@@ -159,32 +158,15 @@ theorem mem_core_randomAssign : i ∈ (randomAssign r).core t ↔ ∀ e : E, ext
 
 /-! ### Frame conditions and maximization -/
 
-/-- An update `D` fixes the register `r` if no output of `D` changes its value. -/
-def Fixes (r : R) (D : Update S) : Prop :=
-  ∀ i j, i ~[D] j → val r j = val r i
-
-theorem Fixes.comp {D₁ D₂ : Update S} (h₁ : Fixes r D₁) (h₂ : Fixes r D₂) : Fixes r (D₁ ○ D₂) :=
-  fun _ _ ⟨k, hk, hj⟩ ↦ (h₂ k _ hj).trans (h₁ _ k hk)
-
-theorem fixes_id (r : R) : Fixes r (SetRel.id : Update S) :=
-  fun _ _ h ↦ SetRel.mem_id.mp h ▸ rfl
-
-theorem fixes_test (r : R) (C : Condition S) : Fixes r (test C) :=
-  fun _ _ h ↦ h.1 ▸ rfl
-
-theorem fixes_randomAssign_of_ne (h : r' ≠ r) : Fixes r' (randomAssign (S := S) r) :=
-  fun _ _ ⟨e, he⟩ ↦ he ▸ val_extend_of_ne _ r r' e h
+theorem fixes_randomAssign_of_ne (h : r' ≠ r) : Fixes (val r') (randomAssign (S := S) r) :=
+  fun _ _ ⟨e, he⟩ ↦ he ▸ (val_extend_of_ne _ r r' e h).symm
 
 /-- Maximization over a register keeps the outputs of `D` at which no other output gives `r` a
 strictly greater value. -/
 abbrev maxAt [Preorder E] (r : R) (D : Update S) : Update S :=
   maxBy (val r) D
 
-theorem Fixes.maxBy {α : Type*} [Preorder α] {f : S → α} {D : Update S} (h : Fixes r D) :
-    Fixes r (maxBy f D) :=
-  fun _ _ hD ↦ h _ _ hD.1
-
-theorem maxAt_eq_of_fixes [Preorder E] {D : Update S} (h : Fixes r D) : maxAt r D = D :=
+theorem maxAt_eq_of_fixes [Preorder E] {D : Update S} (h : Fixes (val r) D) : maxAt r D = D :=
   maxBy_eq_self h
 
 /-! ### Boxes -/
@@ -208,9 +190,9 @@ theorem mem_box_singleton_comp {D : Update S} :
   rw [box_singleton, comp_assoc, mem_randomAssign_comp]
   simp only [mem_test_comp]
 
-theorem fixes_box {s : Finset R} (h : r ∉ s) (C : Condition S) : Fixes r (box s C) :=
-  (Finset.noncommProd_induction _ _ _ (Fixes r) (fun _ _ ↦ Fixes.comp) (fixes_id r)
-    fun _ hr' ↦ fixes_randomAssign_of_ne fun hr ↦ h (hr ▸ hr')).comp (fixes_test r C)
+theorem fixes_box {s : Finset R} (h : r ∉ s) (C : Condition S) : Fixes (val r) (box s C) :=
+  (Finset.noncommProd_induction _ _ _ (Fixes (val r)) (fun _ _ ↦ Fixes.comp) (fixes_id _)
+    fun _ hr' ↦ fixes_randomAssign_of_ne fun hr ↦ h (hr ▸ hr')).comp (fixes_test _ C)
 
 variable [DecidableEq R]
 
@@ -298,7 +280,7 @@ theorem exists_box_map_iff {n : ℕ} (u : Fin n ↪ R) (φ : (Fin n → E) → P
       refine funext (Fin.cases ?_ fun _ ↦ rfl)
       have hu0 : u 0 ∉ Finset.univ.map u' := by
         simp [u', Fin.succ_ne_zero]
-      rw [Fin.cons_zero, fixes_box hu0 _ _ _ hj, val_extend_self]
+      rw [Fin.cons_zero, ← fixes_box hu0 _ hj, val_extend_self]
     rw [map_univ_succ, Fin.exists_fin_succ_pi]
     simp only [mem_box_insert]
     constructor
