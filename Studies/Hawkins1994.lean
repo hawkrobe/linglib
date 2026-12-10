@@ -313,7 +313,16 @@ def toIC : PhraseStructure.Tree Cat W → Option IC
 /-- The immediate constituents of a mother, as its recognition domain reads them. -/
 def ics (t : PhraseStructure.Tree Cat W) : Option (List IC) := t.children.mapM toIC
 
-/-! ### The left-to-right ratio -/
+/-! ### Two constituents -/
+
+theorem icToWord_pair (x y : IC) : icToWord [x, y] = 2 / (x.post + y.pre + 2) := by
+  have h := card_recognitionDomain_add (l := [x, y]) (by simp)
+  simp only [List.head_cons, List.getLast_cons_cons, List.getLast_singleton, List.map_cons,
+    List.map_nil, List.sum_cons, List.sum_nil, IC.words] at h
+  rw [icToWord, show (recognitionDomain [x, y]).card = x.post + y.pre + 2 by omega]
+  push_cast
+  rfl
+
 
 theorem leftToRight_pair (x y : IC) :
     leftToRight [x, y] = (1 / (x.post + 1) + 2 / (x.post + 1 + (y.pre + 1))) / 2 := by
@@ -330,6 +339,15 @@ theorem leftToRight_pair (x y : IC) :
       List.getLast_singleton, List.head_cons, IC.words]
     omega
   norm_num [leftToRight, Finset.sum_range_succ, h₁, h₂]
+
+-- read right to left, the words after the first constructing word trade places with those
+-- before the last
+theorem leftToRight_pair_sub_mirror (x y : IC) :
+    leftToRight [x, y] - leftToRight (mirror [x, y]) =
+      (1 / (x.post + 1) - 1 / (y.pre + 1)) / 2 := by
+  rw [show mirror [x, y] = [y.mirror, x.mirror] from rfl, leftToRight_pair, leftToRight_pair,
+    IC.post_mirror, IC.pre_mirror]
+  ring
 
 -- (3.16′): three orders of two single words and a four-word clause score 83.3%, 63.3% and 38.3%
 theorem leftToRight_3_16 :
@@ -371,6 +389,13 @@ theorem leftToRight_initial_final (m : ℕ) :
 theorem leftToRight_final_initial (m : ℕ) :
     leftToRight (binary .headFinal .headInitial m) = (1 / (m + 1) + 2 / (m + 2)) / 2 := by
   rw [binary, phrase, leftToRight_pair]; push_cast; ring
+
+theorem icToWord_binary_consistent (d : HeadDirection) (m : ℕ) : icToWord (binary d d m) = 1 := by
+  cases d <;> norm_num [binary, phrase, icToWord_pair]
+
+theorem icToWord_binary_swap (d : HeadDirection) (m : ℕ) :
+    icToWord (binary d d.swap m) = 2 / (m + 2) := by
+  cases d <;> norm_num [binary, phrase, icToWord_pair]
 
 /-- (3.22), pp. 96–97 and 254: when the lower head has a complement, the two consistent orders of
 a head over a phrase score 100%, the head kept leftmost `[C IC]` scores less, and the phrase kept
