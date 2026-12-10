@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Order.Laminar
+public import Linglib.Core.Order.ForestOrder
 public import Linglib.Core.Data.Finset.Piecewise
 public import Linglib.Phonology.Segmental.Defs
 public import Mathlib.Data.Fintype.Defs
@@ -14,7 +14,7 @@ feature class of a node, `featureClass node a`, is the set of features hanging a
 the preimage of the subtree `Set.Ici a` under `node` (`coe_featureClass`). Feature classes shrink
 along dominance (`antitone_featureClass`) and, in a tree, are disjoint across incomparable nodes
 (`disjoint_featureClass`), so that no two overlap unless one contains the other
-(`isLaminar_range_featureClass`), the condition Padgett carries over to classes taken as bare
+(`featureClass_subset_or_disjoint`), the condition Padgett carries over to classes taken as bare
 sets of features.
 
 A partial specification of the features, such as a segment, bears a node when it specifies a
@@ -27,11 +27,6 @@ values of `src` on the class of `a` and those of `tgt` elsewhere. It carries who
 that `a` dominates (`spread_eqOn_of_le`) and, in a tree, leaves whole every node incomparable to
 `a` (`spread_eqOn_of_incompRel`), so the result bears the former as the source does and the
 latter as the target does (`bears_spread_of_le`, `bears_spread_of_incompRel`).
-
-For classes taken as bare sets, a family is laminar exactly when spreading one of its classes
-carries every other class whole or leaves it whole, unless the other contains it
-(`isLaminar_iff_forall_eqOn_piecewise`). A class that is split by the spreading of another
-therefore properly contains it.
 
 ## Implementation notes
 
@@ -176,8 +171,14 @@ theorem disjoint_featureClass (h : IncompRel (· ≤ ·) a b) :
 
 variable (node) in
 /-- The feature classes of a tree do not overlap: any two are nested or disjoint. -/
-theorem isLaminar_range_featureClass : IsLaminar (Set.range (featureClass node)) :=
-  antitone_featureClass.isLaminar_range fun _ _ ↦ disjoint_featureClass
+theorem featureClass_subset_or_disjoint (a b : N) :
+    featureClass node a ⊆ featureClass node b ∨ featureClass node b ⊆ featureClass node a ∨
+      Disjoint (featureClass node a) (featureClass node b) := by
+  by_cases hab : a ≤ b
+  · exact .inr (.inl (antitone_featureClass hab))
+  by_cases hba : b ≤ a
+  · exact .inl (antitone_featureClass hba)
+  · exact .inr (.inr (disjoint_featureClass ⟨hab, hba⟩))
 
 section Spread
 
@@ -211,37 +212,3 @@ def spread : Segment := ⟨FeatureGeometry.spread node a src.val tgt.val⟩
     ⇑(spread node a src tgt) = FeatureGeometry.spread node a ⇑src ⇑tgt := rfl
 
 end Phonology.Segment
-
-/-! ### Spreading -/
-
-section Laminar
-
-variable {F β : Type*} [DecidableEq F] {S : Set (Finset F)} {s t : Finset F}
-
-/-- A family of classes is laminar exactly when spreading one of its classes carries every other
-class whole or leaves it whole, unless the other contains it. -/
-theorem isLaminar_iff_forall_eqOn_piecewise [Nontrivial β] :
-    IsLaminar S ↔ ∀ s ∈ S, ∀ t ∈ S, ∀ src tgt : F → β,
-      s ⊆ t ∨ Set.EqOn (s.piecewise src tgt) src ↑t ∨ Set.EqOn (s.piecewise src tgt) tgt ↑t := by
-  refine ⟨fun h s hs t ht _ _ ↦ (h hs ht).imp_right <|
-    .imp Finset.eqOn_piecewise_of_subset Finset.eqOn_piecewise_of_disjoint, fun h s hs t ht ↦ ?_⟩
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne β
-  rcases h s hs t ht (fun _ ↦ x) (fun _ ↦ y) with h | h | h
-  · exact .inl h
-  · refine .inr (.inl fun f hf ↦ ?_)
-    by_contra hfs
-    exact hxy (by simpa [hfs] using (h (Finset.mem_coe.2 hf)).symm)
-  · refine .inr (.inr (Finset.disjoint_left.2 fun f hfs hft ↦ ?_))
-    exact hxy (by simpa [hfs] using h (Finset.mem_coe.2 hft))
-
-/-- In a laminar family, a class that spreading `s` neither carries whole nor leaves whole
-properly contains `s`. -/
-theorem IsLaminar.ssubset_of_not_eqOn_piecewise (hS : IsLaminar S) (hs : s ∈ S) (ht : t ∈ S)
-    {src tgt : F → β} (h₁ : ¬ Set.EqOn (s.piecewise src tgt) src ↑t)
-    (h₂ : ¬ Set.EqOn (s.piecewise src tgt) tgt ↑t) : s ⊂ t := by
-  rcases hS hs ht with h | h | h
-  · exact h.lt_of_ne fun e ↦ h₁ (Finset.eqOn_piecewise_of_subset e.ge)
-  · exact (h₁ (Finset.eqOn_piecewise_of_subset h)).elim
-  · exact (h₂ (Finset.eqOn_piecewise_of_disjoint h)).elim
-
-end Laminar

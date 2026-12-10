@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Phonology.Segmental.Defs
-public import Linglib.Core.Order.Laminar
 public import Mathlib.Data.Finset.Card
 
 /-!
@@ -11,7 +10,7 @@ Hayes's grouping of the distinctive features into manner, laryngeal and place fe
 place features split among the three major articulators [labial], [coronal] and [dorsal]. The
 classes are finite sets of features, [the features](##Phonology.FeatureClass.features) listed
 under each of five labels, and [the place class](##Phonology.FeatureClass.place) is the union of
-the three articulator classes. [No two of them overlap](##Phonology.FeatureClass.isLaminar) unless
+the three articulator classes. No two of them overlap unless
 one contains the other. A [complex segment](##Phonology.Segment.IsComplex) is one with more than
 one major articulator, and two segments are [homorganic](##Phonology.Segment.Homorganic) when they
 agree on the major articulator features.
@@ -75,10 +74,17 @@ theorem mem_place :
       f.featureClass? = some .dorsal := by
   simp [place]
 
-/-- The classes do not overlap: the five listed classes are pairwise disjoint and the place class
-contains three of them. -/
-theorem isLaminar : IsLaminar (insert place (Set.range features)) :=
-  isLaminar_insert.2 ⟨isLaminar_range.2 (by decide), Set.forall_mem_range.2 (by decide)⟩
+/-- The five listed classes are pairwise disjoint. -/
+theorem disjoint_features {d : FeatureClass} (h : c ≠ d) : Disjoint c.features d.features :=
+  Finset.disjoint_left.2 fun _ hc hd ↦
+    h (Option.some.inj ((mem_features.1 hc).symm.trans (mem_features.1 hd)))
+
+/-- The place class contains each articulator class and is disjoint from the manner and laryngeal
+classes, so no two classes overlap unless one contains the other. -/
+theorem features_subset_place_or_disjoint (c : FeatureClass) :
+    c.features ⊆ place ∨ Disjoint c.features place := by
+  revert c
+  decide
 
 end FeatureClass
 
