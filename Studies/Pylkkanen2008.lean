@@ -59,9 +59,12 @@ unergative test and (102) rest on it (`Construction.ApplicativizesUnergative`).
 
 The third applicative diagnostic, the availability of the applied argument for depictive
 modification, is also a typing fact in the book: a depictive phrase is of type ⟨e,⟨s,t⟩⟩ and
-combines by Predicate Modification with constituents of that type, which a high Appl' is and a
-low Appl' is not. Predicate modification here conjoins predicates `⟨a,t⟩`, which `⟨e,⟨s,t⟩⟩` is
-not, so that diagnostic is recorded in the data rows only.
+combines with constituents of that type, which the verb, Voice′ and a high Appl′ are and a low
+Appl′ is not. The book calls the rule Predicate Modification; here it is the modification of two
+relations, `Interpreter.relationModification`, which the grammar adds to the rules of Voice. A
+depictive phrase and a predicate of events, as passive Voice′ is, combine by Event
+Identification alone, which leaves the individual of the depictive open. A saturated low ApplP
+takes a depictive phrase as its argument, in the place of the verb.
 
 The Voice-bundling status of the Bemba, Luganda, and Venda causatives is unknown (Table 3.1,
 note a), so only the English, Japanese, and Finnish heads are given as `CauseHead` values.
@@ -110,9 +113,11 @@ def lowAppl (theme : Entity → E → Prop) (poss : Entity → Entity → Prop) 
 /-- `lowApplTy` is the type of the low applicative head (15), `⟨e,⟨e,⟨⟨e,⟨s,t⟩⟩,⟨s,t⟩⟩⟩⟩`. -/
 abbrev lowApplTy : Ty Base := .e ⇒ .e ⇒ .evt ⇒ .vt
 
-/-- The book's rules of composition: Functional Application, Predicate Modification, and Event
-Identification of a relation of individuals to events with a predicate of events. -/
-abbrev grammar : ManySorted.Language (Ty Base) := Voice.grammar
+/-- The book's rules of composition: Functional Application, Predicate Modification, Event
+Identification of a relation of individuals to events with a predicate of events, and the
+modification of one such relation by another. -/
+abbrev grammar : ManySorted.Language (Ty Base) :=
+  Voice.grammar.sum (relationModification .e .v)
 
 /-- The rules a node admits, by the types of its daughters: every rule that applies. -/
 abbrev rules {N : Type} : Interpreter grammar N := typeDriven grammar
@@ -124,12 +129,49 @@ theorem lowAppl_not_composes_unergative :
   intro τ hτ u
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hτ
   rcases hτ with rfl | rfl | rfl <;>
-    exact ⟨⟨by rintro ((m | m) | m) <;> cases m⟩, ⟨by rintro ((m | m) | m) <;> cases m⟩⟩
+    exact ⟨⟨by rintro (((m | m) | m) | m) <;> cases m⟩, ⟨by rintro (((m | m) | m) | m) <;> cases m⟩⟩
 
 -- (18): the low ApplP takes a transitive verb by Functional Application
 theorem lowApplP_composes_transitive :
-    rules.binary () (.evt ⇒ .vt) .evt = [⟨.vt, .inl (.inl .fa)⟩] :=
+    rules.binary () (.evt ⇒ .vt) .evt = [⟨.vt, .inl (.inl (.inl .fa))⟩] :=
   rfl
+
+/-! ### Depictives: a relation modifies a relation -/
+
+/-- `depTy` is the type of a depictive phrase (31), `⟨e,⟨s,t⟩⟩`. -/
+abbrev depTy : Ty Base := .evt
+
+/-- The type of Appl′, the applicative head with its first argument: `⟨e,⟨s,t⟩⟩` for the high
+head (13) with its verb phrase, and `⟨e,⟨⟨e,⟨s,t⟩⟩,⟨s,t⟩⟩⟩` for a low head (15) with its theme. -/
+def applBarTy : Appl.Head → Ty Base
+  | .high => .evt
+  | .low _ => .e ⇒ .evt ⇒ .vt
+
+-- (33), (34): a depictive phrase modifies a transitive verb or Voice′, and no other rule applies
+theorem depictive_composes :
+    rules.binary () .evt depTy = [⟨.evt, .inr .rm⟩] :=
+  rfl
+
+-- (33): the modified relation holds of an individual and an event of which both the relation
+-- and the depictive hold, so the depictive is predicated of the open argument of its sister
+theorem depictive_apply {D : Base → Type} (f g : (Ty.evt).Dom D) (x : D .e) (e : D .v) :
+    RelationModification.eval D (.rm (x := .e) (s := .v)) f g x e ↔ f x e ∧ g x e :=
+  Iff.rfl
+
+-- (35): a predicate of events, as passive Voice′ is, takes a depictive phrase by Event
+-- Identification alone, the individual of the depictive left open
+theorem passive_depictive :
+    rules.binary () .vt depTy = [⟨.evt, .inl (.inr .right)⟩] :=
+  rfl
+
+/-- §2.1.3.2: a depictive phrase combines with Appl′ exactly when the head is high. -/
+theorem applBar_depictive_iff (a : Appl.Head) :
+    (∃ u, Nonempty (grammar.Binary (applBarTy a) depTy u) ∨
+      Nonempty (grammar.Binary depTy (applBarTy a) u)) ↔ a = .high := by
+  rcases a with _ | _
+  · exact iff_of_true ⟨.evt, .inl ⟨.inr .rm⟩⟩ rfl
+  · refine iff_of_false ?_ nofun
+    rintro ⟨u, ⟨(((m | m) | m) | m)⟩ | ⟨(((m | m) | m) | m)⟩⟩ <;> cases m
 
 -- (103b): over a constituent whose open argument is the agent, the low ApplP holds of no event
 -- exactly when, if `x` passes to `y`, `x` is the theme of no event of which it is the agent
@@ -305,9 +347,7 @@ theorem meanings_unergative : meanings M unergative = [⟨.vt, fun e ↦
     M.role .agent M.he e ∧ M.benefactive M.wife e ∧ M.running e⟩] :=
   rfl
 
-/-- (103b): the low recipient applicative over the unergative *run*, its ApplP merged above
-Voice′, composes to the events of running of which Mary is the agent and the theme, Mary passing
-to the speaker's possession; the book boxes the agent and theme conjuncts as a contradiction. -/
+-- (103b)
 theorem meanings_ranMary : meanings M (ranMary applTo) = [⟨.vt, fun e ↦
     (M.role .agent M.mary e ∧ M.running e) ∧ M.theme M.mary e ∧
       M.toPossession M.mary M.speaker⟩] :=
@@ -444,6 +484,23 @@ theorem table21_static_iff_unergative :
     ∀ t ∈ table21, t.2.2.judgment = .acceptable ↔ t.2.1.judgment = .acceptable := by
   decide
 
+/-- A construction's applied argument takes a depictive, the third diagnostic, when a rule
+combines Appl′ with a depictive phrase. -/
+def Construction.DepictiveOfApplied (c : Construction) : Prop :=
+  0 < (rules.binary () (applBarTy c.head) depTy).length
+
+instance : DecidablePred Construction.DepictiveOfApplied := fun _ ↦ Nat.decLt ..
+
+/-- The depictives of an applied argument, (26b), (40a) and (43a), with the construction of
+each. -/
+def depictiveRows : List (Construction × Datum) :=
+  [(.englishDOC, ex26b), (.japaneseDOC, ex40a), (.lugandaBenefactive, ex43a)]
+
+-- §2.1.3.2
+theorem depictiveRows_predicted :
+    ∀ t ∈ depictiveRows, t.2.judgment = .acceptable ↔ t.1.DepictiveOfApplied := by
+  decide
+
 -- Table 2.5
 theorem adversity_passives :
     Construction.japaneseGaplessAdversity.ApplicativizesUnergative ∧
@@ -467,15 +524,15 @@ abbrev causeTy : Ty Base := .vt ⇒ .vt
 
 -- (18), (16a), §3.2: Cause applies to an unaccusative, and Voice is identified with it
 theorem unaccusative_causative :
-    rules.binary () causeTy .vt = [⟨.vt, .inl (.inl .fa)⟩] ∧
-      rules.binary () .evt .vt = [⟨.evt, .inr .left⟩] :=
+    rules.binary () causeTy .vt = [⟨.vt, .inl (.inl (.inl .fa))⟩] ∧
+      rules.binary () .evt .vt = [⟨.evt, .inl (.inr .left)⟩] :=
   ⟨rfl, rfl⟩
 
 -- (42), §3.3: no rule combines Cause with what Voice has been identified with, so that Voice
 -- is above Cause
 theorem cause_voice_order (u : Ty Base) :
     IsEmpty (grammar.Binary causeTy .evt u) ∧ IsEmpty (grammar.Binary .evt causeTy u) :=
-  ⟨⟨by rintro ((m | m) | m) <;> cases m⟩, ⟨by rintro ((m | m) | m) <;> cases m⟩⟩
+  ⟨⟨by rintro (((m | m) | m) | m) <;> cases m⟩, ⟨by rintro (((m | m) | m) | m) <;> cases m⟩⟩
 
 /-! ### Selection: Cause takes a root, a verb, or a phase -/
 
