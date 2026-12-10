@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Dynamic.RegisterStructure.Basic
-public import Linglib.Logic.Assignment
+public import Linglib.Core.Data.Part
 public import Linglib.Semantics.Quantifier.Defs
 public import Mathlib.Order.SupClosed
 public import Mathlib.Data.Fin.VecNotation
@@ -10,65 +10,42 @@ public import Mathlib.Data.Fin.VecNotation
 # Plural CDRT
 
 Compositional DRT over plural information states ([van-den-berg-1996], [brasoveanu-2007],
-[brasoveanu-2010]). An information state is a set of CDRT states, a matrix whose rows are
-assignments and whose columns are drefs: a dref stores the set of its values in the rows, and the
-rows store the dependencies between the values of different drefs. A register holds a content of
-some type `V` into which the individuals `E` embed (`ValueEmbedding`): in [brasoveanu-2010] a dref
-takes the dummy value ★ in the rows where it has none, so `V` is `Part E` and ★ is `⊥`, while in
-[minor-2022] every content is an individual and the embedding is the identity. The cells, ★ and
-the quantificational operators built on them are stated for `Part E`.
+[brasoveanu-2010]). An information state `I` is a set of CDRT states, a matrix whose rows are
+assignments and whose columns are drefs. A register holds an individual or the dummy ★, which is
+`⊥` in `Part E`. The values of a dref `u` are the individuals it holds in some row of `I`,
+and the dependency between `u` and `v` is the set of pairs of their values in one row,
+so a column stores a set and the rows store how the sets are related.
 
-Every CDRT update lifts to plural states cumulatively: the lift is the relation lifting
-`Set.LiftRel` of the update, which is the cumulation `**` of [beck-sauerland-2000], each input row
-having a successor among the output rows and each output row a predecessor among the input rows.
-This is how dref introduction `[u]` lifts to plural states, and the lift is a functor. Atomic
-conditions hold distributively of the rows where their drefs have values. Structured inclusion
-selects a subset of a dref's values by discarding rows, so the subset keeps exactly the
-superset's dependencies. A dref's values are the defined part of the image of its register, and
-on plural partial assignments they are `PluralAssign.value`, its cells the operator `restrict`.
-Singular number says the values are a singleton, [spector-2026]'s `atomic(x)`.
+Every CDRT update lifts to plural states cumulatively: each input row has a successor among the
+output rows and each output row a predecessor among the input rows. Dref introduction `[u]` is
+the lift of random assignment. An atomic condition holds distributively of the rows where its
+drefs have values, and requires that there be one. Structured inclusion `u' ⋐ u` says that in every
+row `u'` has `u`'s value or ★, so the subset keeps only dependencies of the superset.
 
-Quantification is decomposed into maximization, which stores in a dref every individual that
-satisfies an update, distributivity, which updates the cell of each value of a dref separately,
-and a static determiner relating the values of two drefs.
-
-## Main definitions
-
-* `PCDRT.ValueEmbedding`: the individuals among a register's contents.
-* `PCDRT.value`, `PCDRT.cell`, `PCDRT.nonDummy`, `PCDRT.dep`, `PCDRT.tuples`: a dref's values,
-  the rows where it holds a given value or ★, the rows where it has one, and the values that two
-  or more drefs take together in a row.
-* `PCDRT.intro`: dref introduction `[u]`.
-* `PCDRT.atom`, `PCDRT.sing`, `PCDRT.det`: distributive predication, singular number, and a static
-  determiner over the values of two drefs.
-* `PCDRT.structSub`, `PCDRT.structSubAll`: structured inclusion.
-* `PCDRT.max`, `PCDRT.maxSub`, `PCDRT.dist`, `PCDRT.distrib`, `PCDRT.distribOrId`: maximization
-  and distributivity.
-* `PCDRT.determiner`: the generalized determiner.
-* `PCDRT.copy`: a dref copying another's value in every row.
-* `PCDRT.Preserves`: an update leaves the values of some drefs in place row for row.
+Quantification is decomposed into three parts. Maximization `max^u(D)` introduces `u`, updates
+with `D`, and keeps the outputs whose rows valuing `u` are maximal. Distributivity updates the cell
+`{i ∈ I | val u i = x}` of each value `x` separately; the operator `_u(D)` requires `u` to have a
+value, and `⟨u⟩(D)` is the identity where it has none. The generalized determiner maximizes the
+restrictor into `u` and the nuclear scope into a structured subset `u'` of `u`, each under `⟨·⟩`,
+and tests a static determiner on the two sets of values.
 
 ## Main results
 
-* `PCDRT.dom_dep`, `PCDRT.cod_dep`: where every row valuing one dref values the other, the
-  dependency's domain and codomain are the two drefs' values.
-* `PCDRT.dep_subset_of_structSub`, `PCDRT.dep_eq_of_structSubAll`: a structured subset keeps
-  only, and with the full condition all, of the superset's dependencies.
-* `PCDRT.distrib_test`, `PCDRT.distrib_test_atom_self`: distributivity over a test tests every
-  cell, and over a dref's own atomic condition it is redundant.
-* `PCDRT.nonDummy_subset_of_mem_max`, `PCDRT.mem_max_test_atom_self_iff`: maximization of a
-  union-closed condition stores every individual that satisfies it, with every input row.
-* `PCDRT.mem_maxSub_test_copy`: a structured subset that copies its superset row for row is
-  maximal when it passes the test.
-* `PCDRT.mem_determiner_iff`: on a non-empty restrictor and a static determiner false of an empty
-  nuclear scope, the generalized determiner needs only the distributivity operator `distrib`.
+* `PCDRT.distrib_test_atom_self`: distributivity over a dref's own atomic condition is redundant.
+* `PCDRT.mem_max_test_atom_self_iff`: maximization of a dref's own atomic condition pairs every
+  input row with every individual that satisfies it.
+* `PCDRT.mem_determiner_iff`: on a non-empty restrictor, and for a static determiner false of an
+  empty nuclear scope, `⟨·⟩` can be replaced by `_·` in the generalized determiner.
+* `PCDRT.value_eq_empty_of_mem_determiner`: after a determiner that relates only disjoint sets,
+  the nuclear scope dref has no value.
+* `PCDRT.not_mem_max_comp_maxSub_distrib`: with `_·` in place of `⟨·⟩`, such a determiner has no
+  output.
 
 ## Implementation notes
 
-[brasoveanu-2010]'s states are total assignments into the individuals and ★, a dummy value, while
-[van-den-berg-1996]'s are partial. Here both are sets of partial assignments, the carrier of
-`PluralAssign`, with ★ the undefined value; the contrast survives in the operators, since `intro`
-may leave a register at ★ and `PPCDRT.introPartial` may not.
+[brasoveanu-2010]'s states are total assignments into the individuals and ★, while
+[van-den-berg-1996]'s are partial. Here a state is a register structure with contents in `Part E`
+and ★ is the undefined value.
 
 ## References
 
@@ -78,11 +55,6 @@ may leave a register at ★ and `PPCDRT.introPartial` may not.
 * [A. Brasoveanu, *Decomposing modal quantification* (2010)][brasoveanu-2010]
 * [S. Beck and U. Sauerland, *Cumulation is needed: A reply to Winter (2000)*
   (2000)][beck-sauerland-2000]
-* [D. T. T. Haug and M. Dalrymple, *Reciprocity: Anaphora, scope, and quantification*
-  (2020)][haug-dalrymple-2020]
-* [B. Spector, *Trivalence and transparency: A non-dynamic approach to anaphora*
-  (2026)][spector-2026]
-* [S. Minor, *Dependent plurals and three levels of multiplicity* (2022)][minor-2022]
 -/
 
 @[expose] public section
@@ -91,74 +63,37 @@ namespace PCDRT
 
 open DynamicSemantics DynamicSemantics.Update SetRel RegisterStructure
 
-/-- The individuals that registers with contents `V` hold: an embedding of `E` into `V`. Contents
-outside its image, such as the dummy ★ of [brasoveanu-2010] in `Part E`, are no individual;
-where every content is an individual, as in [minor-2022], it is the identity. -/
-class ValueEmbedding (E : outParam Type*) (V : Type*) where
-  /-- The register content of an individual. -/
-  embed : E → V
-  embed_injective : Function.Injective embed
+section
 
-open ValueEmbedding (embed embed_injective)
-
-instance (E : Type*) : ValueEmbedding E (Part E) := ⟨Part.some, Part.some_injective⟩
-
-instance (priority := low) (V : Type*) : ValueEmbedding V V := ⟨id, Function.injective_id⟩
-
-@[simp] theorem embed_inj {E V : Type*} [ValueEmbedding E V] {x y : E} :
-    (embed x : V) = embed y ↔ x = y :=
-  embed_injective.eq_iff
-
-@[simp] theorem embed_part {E : Type*} (x : E) : (embed x : Part E) = Part.some x := rfl
-
-@[simp] theorem embed_self {V : Type*} (x : V) : (embed x : V) = x := rfl
-
-section Core
-
-variable {R S V E ι : Type*} [RegisterStructure R S V] [ValueEmbedding E V] {u u' v : R}
-  {w : ι → R} {I J K : Set S} {D D' : Update (Set S)} {C : Condition (Set S)} {x : E}
+variable {R S E ι : Type*} [RegisterStructure R S (Part E)] {u u' v : R} {w : ι → R}
+  {I J K : Set S} {D D' : Update (Set S)} {C : Condition (Set S)} {x : E}
 
 /-! ### Values and dependencies -/
 
-/-- The values of `u` in `I`, `uI` ([brasoveanu-2010] (16), (38)); a content that is no individual,
-such as ★, is no value. -/
-def value (u : R) (I : Set S) : Set E := {x | ∃ i ∈ I, val u i = embed x}
+/-- The values of `u` in `I`, `uI` ([brasoveanu-2010] (16), (38)); ★ is no value. -/
+def value (u : R) (I : Set S) : Set E := {x | ∃ i ∈ I, val u i = .some x}
 
 /-- The dependency between `u` and `v` that `I` stores is the set of pairs of their values in a
 row. -/
 def dep (u v : R) (I : Set S) : SetRel E E :=
-  {p | ∃ i ∈ I, val u i = embed p.1 ∧ val v i = embed p.2}
+  {p | ∃ i ∈ I, val u i = .some p.1 ∧ val v i = .some p.2}
 
 /-- The tuples of values that the drefs `w` take together in a row of `I`; a row where some `wₖ`
 is no individual contributes none, so these are read off the substate `I_{u₁≠★,…,uₙ≠★}` ((33)). -/
 def tuples (w : ι → R) (I : Set S) : Set (ι → E) :=
-  {y | ∃ i ∈ I, ∀ k, val (w k) i = embed (y k)}
+  {y | ∃ i ∈ I, ∀ k, val (w k) i = .some (y k)}
 
-@[simp] theorem mem_value : x ∈ value u I ↔ ∃ i ∈ I, val u i = embed x := Iff.rfl
+@[simp] theorem mem_value : x ∈ value u I ↔ ∃ i ∈ I, val u i = .some x := Iff.rfl
 
 @[simp] theorem mem_tuples {y : ι → E} :
-    y ∈ tuples w I ↔ ∃ i ∈ I, ∀ k, val (w k) i = embed (y k) :=
+    y ∈ tuples w I ↔ ∃ i ∈ I, ∀ k, val (w k) i = .some (y k) :=
   Iff.rfl
 
-theorem value_eq_preimage_image (u : R) (I : Set S) :
-    value u I = embed ⁻¹' (val u '' I) :=
-  rfl
-
-/-- Where every register content is an individual, the values of `u` are the image of its
-register. -/
-theorem value_eq_image {R S V : Type*} [RegisterStructure R S V] (u : R) (I : Set S) :
-    value u I = val u '' I := by
-  ext; simp [eq_comm]
-
-theorem dep_eq_image {R S V : Type*} [RegisterStructure R S V] (u v : R) (I : Set S) :
-    dep u v I = (fun i ↦ (val u i, val v i)) '' I := by
-  ext; simp [dep, Prod.ext_iff, eq_comm]
-
-theorem value_singleton_of_eq {i : S} (h : val u i = embed x) : value u {i} = {x} := by
+theorem value_singleton_of_eq {i : S} (h : val u i = .some x) : value u {i} = {x} := by
   ext y
   simp [h, eq_comm]
 
-theorem dep_singleton_of_eq {i : S} {x y : E} (hu : val u i = embed x) (hv : val v i = embed y) :
+theorem dep_singleton_of_eq {i : S} {x y : E} (hu : val u i = .some x) (hv : val v i = .some y) :
     dep u v {i} = {(x, y)} := by
   ext ⟨a, b⟩
   simp [dep, hu, hv, eq_comm]
@@ -180,7 +115,7 @@ theorem dep_mono (h : I ⊆ J) : dep u v I ⊆ dep u v J :=
   ext
   simp [or_and_right, exists_or]
 
-theorem tuples_singleton_of_eq {i : S} {y : ι → E} (h : ∀ k, val (w k) i = embed (y k)) :
+theorem tuples_singleton_of_eq {i : S} {y : ι → E} (h : ∀ k, val (w k) i = .some (y k)) :
     tuples w {i} = {y} := by
   ext z; simp [h, funext_iff, eq_comm]
 
@@ -197,7 +132,7 @@ theorem tuples_vec2 (u v : R) (I : Set S) :
 assignment. -/
 def intro (u : R) : Update (Set S) := cumul (randomAssign u)
 
-theorem singleton_mem_intro (i : S) (u : R) (e : V) :
+theorem singleton_mem_intro (i : S) (u : R) (e : Part E) :
     {i} ~[intro u] {extend i u e} :=
   ⟨fun _ hi ↦ ⟨_, rfl, e, by rw [hi]⟩, fun _ hj ↦ ⟨i, rfl, e, by rw [hj]⟩⟩
 
@@ -215,7 +150,7 @@ theorem supClosed_atom (P : (ι → E) → Prop) (w : ι → R) : SupClosed (ato
     by simpa using fun y h ↦ h.elim (hP y) (hQ y)⟩
 
 theorem singleton_mem_atom_iff {P : (ι → E) → Prop} {i : S} {y : ι → E}
-    (h : ∀ k, val (w k) i = embed (y k)) : {i} ∈ atom P w ↔ P y := by
+    (h : ∀ k, val (w k) i = .some (y k)) : {i} ∈ atom P w ↔ P y := by
   simp [tuples_singleton_of_eq h]
 
 theorem mem_atom_vec1 {P : (Fin 1 → E) → Prop} :
@@ -270,17 +205,7 @@ theorem preserves_intro (h : ∀ k, w k ≠ u) : Preserves w (intro u : Update (
 theorem value_intro_of_ne (h : v ≠ u) (hIJ : I ~[intro u] J) : value v J = value v I :=
   (preserves_intro (w := ![v]) (Fin.forall_fin_one.2 h)).value_eq hIJ
 
-end Core
-
-section Part
-
-/-! ### Cells and the dummy ★
-
-From here on a register holds an individual or the dummy ★ of [brasoveanu-2010], `⊥` in
-`Part E`. -/
-
-variable {R S E ι : Type*} [RegisterStructure R S (Part E)] {u u' v : R} {w : ι → R}
-  {I J K : Set S} {D D' : Update (Set S)} {C : Condition (Set S)} {x : E}
+/-! ### Cells and the dummy ★ -/
 
 /-- The rows of `I` where `u` holds `e`, `I_{u=e}` ((71)); at `e = ★` the rows where `u` has no
 value. -/
@@ -350,18 +275,6 @@ theorem cod_dep (h : ∀ i ∈ I, (val v i).Dom → (val u i).Dom) :
   obtain ⟨x, hx⟩ := Part.dom_iff_mem.1 (h i hi (hy ▸ Part.some_dom _))
   exact ⟨x, i, hi, Part.eq_some_iff.2 hx, hy⟩
 
-theorem cell_eq_restrict {Var D : Type*} [DecidableEq Var] (G : PluralAssign Var D) (x : Var)
-    (a : D) : cell x (.some a) G = G.restrict x a :=
-  Set.ext fun _ ↦ and_congr_right fun _ ↦ Part.eq_some_iff
-
-theorem value_eq_pluralAssign_value {Var D : Type*} [DecidableEq Var] (G : PluralAssign Var D)
-    (x : Var) : value x G = G.value x :=
-  Set.ext fun _ ↦ exists_congr fun _ ↦ and_congr_right fun _ ↦ Part.eq_some_iff
-
-theorem mem_sing_iff {Var D : Type*} [DecidableEq Var] {G : PluralAssign Var D} {x : Var} :
-    G ∈ sing x ↔ ∃ d, G.value x = {d} :=
-  exists_congr fun _ ↦ by rw [value_eq_pluralAssign_value]
-
 /-! ### Structured inclusion -/
 
 /-- Structured inclusion `u' ⋐ u` ((66)) holds when in every row `u'` has `u`'s value or ★. -/
@@ -380,6 +293,12 @@ theorem dep_subset_of_structSub (h : I ∈ structSub u' u) : dep u' v I ⊆ dep 
   refine ⟨i, hi, ?_, hy⟩
   rcases h i hi with h' | h'
   · exact h' ▸ hx
+  · simp [h'] at hx
+
+theorem value_subset_of_structSub (h : I ∈ structSub u' u) : value u' I ⊆ value u I := by
+  rintro x ⟨i, hi, hx⟩
+  rcases h i hi with h' | h'
+  · exact ⟨i, hi, h' ▸ hx⟩
   · simp [h'] at hx
 
 /-- A fully structured subset keeps all of the superset's dependencies at its own values
@@ -636,6 +555,45 @@ theorem Preserves.distribOrId (hD : Preserves w D) : Preserves w (distribOrId u 
   · exact hD.distrib h
   · exact Set.liftRel_refl_of_refl_on fun _ _ _ ↦ rfl
 
+theorem Preserves.mem_structSub (h : Preserves ![u', u] D) (hIJ : I ~[D] J)
+    (hI : I ∈ structSub u' u) : J ∈ structSub u' u := by
+  intro j hj
+  obtain ⟨i, hi, hij⟩ := (h hIJ).2 j hj
+  have h₀ : val u' i = val u' j := hij 0
+  have h₁ : val u i = val u j := hij 1
+  rw [← h₀, ← h₁]
+  exact hI i hi
+
+/-- The values that maximization of a structured subset stores are among the superset's, when the
+update leaves both drefs in place. -/
+theorem value_subset_of_mem_maxSub (hD : Preserves ![u', u] D) (h : I ~[maxSub u' u D] J) :
+    value u' J ⊆ value u J := by
+  obtain ⟨K, -, hKJ⟩ := max_subset _ _ h
+  obtain ⟨hK, hKJ⟩ := mem_test_comp.1 hKJ
+  exact value_subset_of_structSub (hD.mem_structSub hKJ hK.1)
+
+/-- After a generalized determiner whose static determiner relates only disjoint sets, as `NO`
+does, the nuclear scope dref has no value (p. 468). -/
+theorem value_eq_empty_of_mem_determiner {q : Quantifier.Det E} {P P' : R → Update (Set S)}
+    (hq : ∀ A B, q A B → Disjoint A B) (hP' : Preserves ![u', u] (P' u'))
+    (h : I ~[determiner q u u' P P'] J) : value u' J = ∅ := by
+  obtain ⟨⟨K, -, hKJ⟩, hdet⟩ := mem_comp_test.1 h
+  exact Set.eq_empty_of_forall_notMem fun x hx ↦ Set.disjoint_left.1 (hq _ _ hdet)
+    (value_subset_of_mem_maxSub hP'.distribOrId hKJ hx) hx
+
+/-- With the distributivity operators `_·` in place of `⟨·⟩`, a generalized determiner whose static
+determiner relates only disjoint sets has no output (p. 468): `_u'` requires the nuclear scope
+dref to have a value, and its values are among the restrictor's. -/
+theorem not_mem_max_comp_maxSub_distrib {q : Quantifier.Det E} {P P' : R → Update (Set S)}
+    (hq : ∀ A B, q A B → Disjoint A B) (hP' : Preserves ![u', u] (P' u')) :
+    ¬I ~[max u (distrib u (P u)) ○ maxSub u' u (distrib u' (P' u')) ○ test (det q u u')] J := by
+  intro h
+  obtain ⟨⟨K, -, hKJ⟩, hdet⟩ := mem_comp_test.1 h
+  obtain ⟨L, -, hLJ⟩ := max_subset _ _ hKJ
+  obtain ⟨-, hne, hv, -⟩ := mem_distrib.1 (mem_test_comp.1 hLJ).2
+  obtain ⟨x, hx⟩ := hv ▸ hne
+  exact Set.disjoint_left.1 (hq _ _ hdet) (value_subset_of_mem_maxSub hP'.distrib hKJ hx) hx
+
 /-- An output of introducing `u` and updating under `⟨u⟩` that `_u` does not reach leaves `u`
 without a value. -/
 private theorem nonDummy_eq_empty_of_distribOrId {C : Condition (Set S)}
@@ -647,6 +605,40 @@ private theorem nonDummy_eq_empty_of_distribOrId {C : Condition (Set S)}
   · exact Set.not_nonempty_iff_eq_empty.1 fun hne ↦
       (Set.nonempty_iff_ne_empty.1 (nonDummy_nonempty_iff.1 hne)) h
 
+/-- Where `_u(D)` has an output after `u` is introduced, maximization over `⟨u⟩(D)` is
+maximization over `_u(D)`. -/
+theorem mem_max_distribOrId_iff (hI : ∃ K, I ~[intro u ○ distrib u D] K) :
+    I ~[max u (distribOrId u D)] J ↔ I ~[max u (distrib u D)] J := by
+  refine mem_max_iff_of_subset (distrib_subset_distribOrId _ _) (fun K hK hK' ↦ ?_) ?_
+  · obtain ⟨L, hIL, hLK⟩ := hK
+    rcases mem_distribOrId_iff.1 hLK with h | ⟨h, rfl⟩
+    · exact absurd ⟨L, hIL, h⟩ hK'
+    · exact Set.not_nonempty_iff_eq_empty.1 fun hne ↦
+        (Set.nonempty_iff_ne_empty.1 (nonDummy_nonempty_iff.1 hne)) h
+  · obtain ⟨K, L, hIL, hLK⟩ := hI
+    obtain ⟨-, hne, hv, -⟩ := mem_distrib.1 hLK
+    exact ⟨K, ⟨L, hIL, hLK⟩, nonDummy_nonempty_iff.2 (hv ▸ hne)⟩
+
+/-- Where no structured subset of `u` satisfying `⟨u'⟩(D)` gives `u'` a value, maximization stores
+★ for `u'` in every row. -/
+theorem mem_maxSub_distribOrId_of_forall_value_eq_empty
+    (h : ∀ L, I ~[intro u' ○ (test (structSubAll u' u) ○ distribOrId u' D)] L → value u' L = ∅) :
+    I ~[maxSub u' u (distribOrId u' D)] (extend · u' ⊥) '' I := by
+  have hv : value u' ((extend · u' ⊥) '' I : Set S) = ∅ :=
+    Set.eq_empty_of_forall_notMem fun x ⟨_, ⟨i, _, hj⟩, hx⟩ ↦ by
+      rw [← hj, val_extend_self] at hx
+      simp at hx
+  have hI : I ~[intro u'] (extend · u' ⊥) '' I :=
+    ⟨fun i hi ↦ ⟨_, ⟨i, hi, rfl⟩, ⊥, rfl⟩, fun _ ⟨i, hi, hj⟩ ↦ ⟨i, hi, ⊥, hj.symm⟩⟩
+  refine mem_max_of_forall_subset ⟨_, hI,
+    mem_test_comp.2 ⟨⟨?_, ?_⟩, mem_distribOrId_iff.2 (.inr ⟨hv, rfl⟩)⟩⟩ fun L hL ↦ ?_
+  · rintro _ ⟨i, -, rfl⟩
+    exact .inr (val_extend_self ..)
+  · intro _ _ x hx
+    simp [hv] at hx
+  · rw [Set.not_nonempty_iff_eq_empty.1 (mt nonDummy_nonempty_iff.1 (by simp [h L hL]))]
+    exact Set.empty_subset _
+
 /-- On a non-empty restrictor, the distributivity operators `⟨·⟩` of the generalized determiner
 (77) can be replaced by `_·` (p. 470) when the static determiner is false of an empty nuclear scope,
 as `EVERY` is. -/
@@ -655,17 +647,7 @@ theorem mem_determiner_iff {q : Quantifier.Det E} {P P' : R → Update (Set S)}
     (hI : ∃ K, I ~[intro u ○ distrib u (P u)] K) :
     I ~[determiner q u u' P P'] J ↔
       I ~[max u (distrib u (P u)) ○ maxSub u' u (distrib u' (P' u')) ○ test (det q u u')] J := by
-  have hres (K : Set S) :
-      I ~[max u (distribOrId u (P u))] K ↔ I ~[max u (distrib u (P u))] K := by
-    refine mem_max_iff_of_subset (distrib_subset_distribOrId _ _) (fun K hK hK' ↦ ?_) ?_
-    · obtain ⟨L, hIL, hLK⟩ := hK
-      rcases mem_distribOrId_iff.1 hLK with h | ⟨h, rfl⟩
-      · exact absurd ⟨L, hIL, h⟩ hK'
-      · exact Set.not_nonempty_iff_eq_empty.1 fun hne ↦
-          (Set.nonempty_iff_ne_empty.1 (nonDummy_nonempty_iff.1 hne)) h
-    · obtain ⟨K, L, hIL, hLK⟩ := hI
-      obtain ⟨-, hne, hv, -⟩ := mem_distrib.1 hLK
-      exact ⟨K, ⟨L, hIL, hLK⟩, nonDummy_nonempty_iff.2 (hv ▸ hne)⟩
+  have hres (K : Set S) := mem_max_distribOrId_iff (J := K) hI
   have hscope (K : Set S) (hK : (value u K).Nonempty) :
       K ~[maxSub u' u (distribOrId u' (P' u'))] J ∧ J ∈ det q u u' ↔
         K ~[maxSub u' u (distrib u' (P' u'))] J ∧ J ∈ det q u u' := by
@@ -698,7 +680,6 @@ theorem mem_determiner_iff {q : Quantifier.Det E} {P P' : R → Update (Set S)}
     obtain ⟨hKJ', hdet'⟩ := (hscope K (hval K hK)).2 ⟨hKJ, hdet⟩
     exact ⟨⟨K, (hres K).2 hK, hKJ'⟩, hdet'⟩
 
-
-end Part
+end
 
 end PCDRT

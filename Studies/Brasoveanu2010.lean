@@ -22,7 +22,8 @@ of structured inclusion, and the quantificational subordination discourses (5) a
 derived compositionally from the lexical entries (80)–(83) and (90)–(93). Under the narrow-scope
 indefinite (86) the singular *she* of (5) forces the truth conditions of the wide-scope one (85),
 and of the four scopings of (6) only (86) with (96), the combination (97), lets the woman vary
-with the convention.
+with the convention. A `no`-quantification leaves its nuclear scope dref without a value, so it
+has an output under the distributivity operators (75) and none under (74).
 
 ## Implementation notes
 
@@ -204,13 +205,13 @@ def structCol : Set (Row Ind) :=
 -- (65)
 theorem value_subset_valueCol : value Dref.u₃ valueCol ⊆ value Dref.u₁ valueCol := by
   intro x
-  simp only [valueCol, mem_value, embed_part, Set.mem_insert_iff, Set.mem_singleton_iff,
+  simp only [valueCol, mem_value, Set.mem_insert_iff, Set.mem_singleton_iff,
     exists_eq_or_imp, exists_eq_left, val_apply, row_u₁, row_u₃, Part.some_inj]
   rintro (rfl | rfl | rfl | rfl) <;> simp
 
 theorem value_subset_structCol : value Dref.u₃ structCol ⊆ value Dref.u₁ structCol := by
   intro x
-  simp only [structCol, mem_value, embed_part, Set.mem_insert_iff, Set.mem_singleton_iff,
+  simp only [structCol, mem_value, Set.mem_insert_iff, Set.mem_singleton_iff,
     exists_eq_or_imp, exists_eq_left, val_apply, row_u₁, row_u₃, Part.some_inj, Part.bot_ne_some,
     false_or]
   rintro (rfl | rfl | rfl) <;> simp
@@ -248,6 +249,58 @@ theorem determiner_every_iff {d d' : Dref} (hd : d ≠ d') {P P' : Pred E} {I J 
     (hI : ∃ K, I ~[intro d ○ distrib d (P d)] K) :
     I ~[determiner Det.every d d' P P'] J ↔ I ~[every d d' P P'] J :=
   mem_determiner_iff (fun _ ⟨_, hx⟩ h ↦ h hx) hd hI
+
+/-- `no^{u, u'⊑u}`: the generalized determiner (77) at `NO`. -/
+def no (d d' : Dref) (P : Pred E) : Quant E := determiner Det.no d d' P
+
+-- p. 468: after a `no`-quantification the nuclear scope dref stores only ★
+theorem value_eq_empty_of_mem_no {d d' : Dref} {P P' : Pred E} {I J : Set (Row E)}
+    (hP' : Preserves ![d', d] (P' d')) (h : I ~[no d d' P P'] J) : value d' J = ∅ :=
+  value_eq_empty_of_mem_determiner (fun _ _ ↦ Det.no_iff_disjoint.1) hP' h
+
+-- p. 468: with (74) in place of (75) a `no`-quantification has no output
+theorem not_mem_no_distrib {d d' : Dref} {P P' : Pred E} {I J : Set (Row E)}
+    (hP' : Preserves ![d', d] (P' d')) :
+    ¬I ~[max d (distrib d (P d)) ○ maxSub d' d (distrib d' (P' d')) ○ test (det Det.no d d')] J :=
+  not_mem_max_comp_maxSub_distrib (fun _ _ ↦ Det.no_iff_disjoint.1) hP'
+
+-- with (75), *no `P` is `Q`* is true where some individual is `P` and none is both
+theorem mem_dom_no_noun {d d' : Dref} (hd : d ≠ d') {P Q : E → Prop} {I : Set (Row E)}
+    (hI : I.Nonempty) (hP : ∃ x, P x) (hno : ∀ x, P x → ¬Q x) :
+    I ∈ (no d d' (noun P) (noun Q)).dom := by
+  set K : Set (Row E) := Set.image2 (fun i x ↦ extend i d (.some x)) I {x | P x} with hK
+  have hIK : I ~[intro d] K := by
+    obtain ⟨x₀, hx₀⟩ := hP
+    exact ⟨fun i hi ↦ ⟨_, ⟨i, hi, x₀, hx₀, rfl⟩, .some x₀, rfl⟩,
+      fun _ ⟨i, hi, x, _, hj⟩ ↦ ⟨i, hi, .some x, hj.symm⟩⟩
+  have hnd : nonDummy d K = K :=
+    Set.ext fun k ↦ ⟨And.left, fun hk ↦ ⟨hk, by
+      obtain ⟨i, -, x, -, rfl⟩ := hk
+      simp⟩⟩
+  have hmax : I ~[max d (test (atom (fun x ↦ P (x 0)) ![d]))] K :=
+    (mem_max_test_atom_self_iff hI (by simpa using hP)).2 ⟨hIK, by simpa [hK] using hnd⟩
+  have hres : I ~[max d (distribOrId d (noun P d))] K := by
+    refine (mem_max_distribOrId_iff ⟨K, ?_⟩).2 ?_ <;> rw [noun, distrib_test_atom_self]
+    exacts [max_subset _ _ hmax, hmax]
+  have hscope (L : Set (Row E))
+      (hL : K ~[intro d' ○ (test (structSubAll d' d) ○ distribOrId d' (noun Q d'))] L) :
+      value d' L = ∅ := by
+    obtain ⟨M, hKM, hM⟩ := hL
+    obtain ⟨hss, hML⟩ := mem_test_comp.1 hM
+    rcases mem_distribOrId_iff.1 hML with h | ⟨h, rfl⟩
+    · rw [noun, distrib_test] at h
+      obtain ⟨rfl, ⟨x, hx⟩, hc⟩ := h
+      have hQ := (mem_atom_vec1.1 (hc x hx)).2
+      rw [value_cell hx] at hQ
+      have hx' : x ∈ value d K := value_intro_of_ne hd hKM ▸ value_subset_of_structSub hss.1 hx
+      obtain ⟨_, ⟨i, -, y, hy, rfl⟩, hxy⟩ := hx'
+      rw [val_extend_self, Part.some_inj] at hxy
+      exact absurd (hQ x rfl) (hno x (hxy ▸ hy))
+    · exact h
+  have hsub := mem_maxSub_distribOrId_of_forall_value_eq_empty hscope
+  exact ⟨_, mem_comp_test.2 ⟨⟨K, hres, hsub⟩, by
+    rw [mem_det, hscope _ (max_subset _ _ hsub)]
+    simp [Det.no]⟩⟩
 
 /-- (80): `court-at¹` gives its first object scope over its second. -/
 def courtAt₁ (R : E → E → E → Prop) (Q' Q'' : Quant E) : Pred E :=
@@ -332,7 +385,7 @@ private theorem convention_mem_value {J₂ J₃ : Set (Row E)} (hJ₂ : J₂.Non
   simp only [mem_value, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨_, ⟨j, -, x, hx, rfl⟩, hc⟩
-    rw [val_extend_self, embed_part, Part.some_inj] at hc
+    rw [val_extend_self, Part.some_inj] at hc
     simpa [hc] using hx
   · exact fun hc ↦ ⟨_, ⟨i, hi, c, by simpa using hc, rfl⟩, val_extend_self ..⟩
 
@@ -599,7 +652,7 @@ theorem exists_courtAt₂_output (hc : ∃ c, M.convention c) {f : E → E}
             exact ⟨_, ⟨c, hc, .inl rfl⟩, hx⟩
           · rintro ⟨_, ⟨c, hc, rfl | rfl⟩, hx⟩ <;> exact ⟨_, ⟨c, hc, rfl⟩, hx⟩
         · rintro c ⟨_, ⟨c', hc', rfl⟩, h⟩
-          simp only [val_apply, row_u₃, embed_part, Part.some_inj] at h
+          simp only [val_apply, row_u₃, Part.some_inj] at h
           subst h
           rw [hcellK c' hc', hcellJ c' hc']
           exact hD c' hc'
