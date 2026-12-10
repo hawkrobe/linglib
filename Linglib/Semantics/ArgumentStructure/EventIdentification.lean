@@ -5,28 +5,46 @@ public import Linglib.Semantics.Modification.Basic
 /-!
 # Event identification
 
-*Event identification* is Kratzer's rule for adding an argument-introducing head to a predicate
-of events: the head's relation between individuals and events and the predicate's set of events
-combine by conjunction at the event, leaving the individual open. It is
-[meet with the predicate lifted to a relation](##eventIdentification_eq_inf), the relational
-counterpart of predicate modification, and
-[two applications conjoin their predicates](##eventIdentification_eventIdentification).
+Event identification is Kratzer's rule for adding an argument-introducing head to a predicate of
+events. Given a relation `f` between individuals and events and a predicate `g` of events, we
+define `eventIdentification f g x e` as `f x e ∧ g e`: the two are conjoined at the event and the
+individual is left open. The rule is one of a family of conjunction operations. It is the meet of
+`f` with `g` lifted to a constant relation, and it is predicate modification by `g` of each
+section `f x`.
+
+We show that identifying twice conjoins the two predicates, and that the result is empty exactly
+when every section of the relation is disjoint from the predicate. In particular a relation that
+holds only of states and a predicate that holds only of actions identify to the empty relation
+when no state is an action, so an argument-introducing head is tied to the Aktionsart of the
+predicate it combines with.
 
 ## Main definitions
 
 * `ArgumentStructure.eventIdentification`: the combination of a relation and a predicate.
 
+## Main results
+
+* `ArgumentStructure.eventIdentification_eq_comp`: event identification is predicate modification
+  of each section of the relation.
+* `ArgumentStructure.eventIdentification_eventIdentification`: two applications conjoin their
+  predicates.
+* `ArgumentStructure.eventIdentification_eq_bot_iff`: the result is empty exactly when each
+  section of the relation is disjoint from the predicate.
+* `ArgumentStructure.eventIdentification_eq_bot_of_disjoint`: a relation and a predicate
+  restricted to disjoint sorts of events identify to the empty relation.
+
 ## Implementation notes
 
-Kratzer's rule is partial: it is undefined when the two inputs restrict the event to disjoint
-sorts, actions and states. Here it is total, and such inputs
-[yield the empty relation](##eventIdentification_eq_bot_iff). The carrier is any pair of types,
-so that the type-driven composition engine, whose eventualities are a sort of their own beside
-the individuals, uses the same operation.
+Kratzer's predicates are partial functions, defined on one sort of events, and her rule is
+undefined when the two inputs are defined on disjoint sorts. Here predicates are total and such
+inputs yield the empty relation. The carrier is any pair of types, as in the relation
+restriction of Bumford and Charlow, so that the type-driven composition engine, whose
+eventualities are a sort of their own beside the individuals, uses the same operation.
 
 ## References
 
 * [kratzer-1996]
+* [bumford-charlow-2026]
 -/
 
 @[expose] public section
@@ -68,5 +86,12 @@ theorem eventIdentification_eventIdentification (h : β → Prop) :
 theorem eventIdentification_eq_bot_iff :
     eventIdentification f g = ⊥ ↔ ∀ x, Disjoint (f x) g := by
   simp [funext_iff, Pi.disjoint_iff]
+
+/-- A relation that holds only of events in `s` and a predicate that holds only of events in `a`
+identify to the empty relation when `s` and `a` are disjoint, as the holder relation, of states,
+does with a predicate of actions. -/
+theorem eventIdentification_eq_bot_of_disjoint {s a : β → Prop} (h : Disjoint s a)
+    (hf : ∀ x, f x ≤ s) (hg : g ≤ a) : eventIdentification f g = ⊥ :=
+  eventIdentification_eq_bot_iff.2 fun x ↦ h.mono (hf x) hg
 
 end ArgumentStructure

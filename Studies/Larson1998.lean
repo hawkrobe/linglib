@@ -2,7 +2,7 @@ module
 
 public import Linglib.Data.Examples.Larson1998
 public import Linglib.Data.Examples.Readers
-public import Linglib.Semantics.ArgumentStructure.EventIdentification
+public import Linglib.Semantics.Modification.Basic
 public import Linglib.Semantics.Quantifier.Basic
 public import Mathlib.Basic.Rel
 
@@ -48,7 +48,7 @@ one](##Larson1998.exists_modifiedNominal_every_not_predicateNominal).
 
 namespace Larson1998
 
-open Modifier ArgumentStructure Quantifier
+open Modifier Quantifier
 open scoped SetRel
 
 variable {X Ev : Type*}
@@ -69,11 +69,6 @@ variable {A B : Set (X ⊕ Ev)} {R S : SetRel X Ev} {x : X} {e : Ev}
 @[simp] theorem mem_ofIndividual : x ~[ofIndividual A R] e ↔ .inl x ∈ A ∧ x ~[R] e := Iff.rfl
 
 @[simp] theorem mem_ofEvent : x ~[ofEvent A R] e ↔ .inr e ∈ A ∧ x ~[R] e := Iff.rfl
-
--- The second rule is Event Identification of the noun with the adjective.
-theorem mem_ofEvent_iff_eventIdentification :
-    x ~[ofEvent A R] e ↔ eventIdentification (· ~[R] ·) (.inr · ∈ A) x e :=
-  and_comm
 
 theorem isIntersective_ofIndividual (A : Set (X ⊕ Ev)) : IsIntersective (ofIndividual A) :=
   intersective_isIntersective _

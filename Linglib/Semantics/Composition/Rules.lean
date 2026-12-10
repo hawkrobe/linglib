@@ -2,6 +2,7 @@ module
 
 public import Linglib.Semantics.Composition.Effect
 public import Linglib.Semantics.Composition.Basic
+public import Linglib.Semantics.Composition.Mode
 public import Linglib.Semantics.ArgumentStructure.EventIdentification
 
 /-!
@@ -11,8 +12,11 @@ The three rules by which sisters combine without effects, each a language over t
 Functional Application in either order, Predicate Modification of two predicates of one type, and
 Kratzer's Event Identification of a relation of individuals to events with a predicate of
 events. Each has its structure on the domains of the types and the list of the rules that apply
-to two types, and [no two of application and predicate modification apply to the same
-daughters](##Interpreter.length_binaryRules_application_sum_predicateModification_le_one).
+to two types, and no two of application and predicate modification apply to the same daughters.
+
+A relation of individuals to events has the domain of a computation that reads an individual and
+returns a predicate of events. At that type Event Identification is not a further rule: it is
+Predicate Modification under the Map Left or Map Right of reading.
 
 ## Main definitions
 
@@ -21,6 +25,14 @@ daughters](##Interpreter.length_binaryRules_application_sum_predicateModificatio
   modification.
 * `Interpreter.EventIdentification`, `Interpreter.eventIdentification`: event identification,
   whose meaning is `ArgumentStructure.eventIdentification`.
+
+## Main results
+
+* `Interpreter.length_binaryRules_application_sum_predicateModification_le_one`: at most one rule
+  of application and predicate modification applies to two types.
+* `Interpreter.EventIdentification.eval_left_eq_eval_mapL`,
+  `Interpreter.EventIdentification.eval_right_eq_eval_mapR`: event identification is predicate
+  modification mapped under the reading of the individual.
 
 ## References
 
@@ -203,6 +215,23 @@ def EventIdentification.eval (D : B → Type) {x s : Ty B} :
     {l r u : Ty B} → EventIdentification x s l r u → l.Dom D → r.Dom D → u.Dom D
   | _, _, _, .left, f, g => ArgumentStructure.eventIdentification f g
   | _, _, _, .right, g, f => ArgumentStructure.eventIdentification f g
+
+/-- Event identification with the relation on the left is the Map Left of predicate modification
+through the reading of the individual. -/
+theorem EventIdentification.eval_left_eq_eval_mapL (D : B → Type) {x s : Ty B}
+    (f : (x ⇒ s ⇒ .t).Dom D) (g : (s ⇒ .t).Dom D) :
+    EventIdentification.eval D (.left (x := x) (s := s)) f g =
+      Mode.eval (G := predicateModification) D (.mapL (f := .R x) (.basic .pm)) f g :=
+  rfl
+
+/-- Event identification with the relation on the right is the Map Right of predicate modification
+through the reading of the individual. -/
+theorem EventIdentification.eval_right_eq_eval_mapR (D : B → Type) {x s : Ty B}
+    (g : (s ⇒ .t).Dom D) (f : (x ⇒ s ⇒ .t).Dom D) :
+    EventIdentification.eval D (.right (x := x) (s := s)) g f =
+      Mode.eval (G := predicateModification) D (.mapR (f := .R x) (.basic .pm)) g f := by
+  funext i e
+  exact propext and_comm
 
 /-- A relation of individuals to events is identified with a predicate of events, in either
 order. -/
