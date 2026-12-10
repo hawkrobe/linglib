@@ -1,9 +1,11 @@
 module
 
 public import Mathlib.Data.Finset.Option
+public import Mathlib.Order.Interval.Finset.Basic
 public import Mathlib.Order.UpperLower.Closure
 public import Linglib.Core.Order.UpperLower.Finset
 public import Linglib.Languages.Arabic.ModernStandard.Case
+public import Linglib.Languages.Armenian.Classical.Case
 public import Linglib.Languages.Dargwa.Tanti.Case
 public import Linglib.Languages.Finnish.Case
 public import Linglib.Languages.Georgian.Case
@@ -14,8 +16,10 @@ public import Linglib.Languages.Greek.StandardModern.Case
 public import Linglib.Languages.HindiUrdu.Case
 public import Linglib.Languages.Hungarian.Case
 public import Linglib.Languages.Icelandic.Case
+public import Linglib.Languages.Irula.Case
 public import Linglib.Languages.Latin.Case
 public import Linglib.Languages.Mongolian.Case
+public import Linglib.Languages.Nanai.Case
 public import Linglib.Languages.Slavic.Belarusian.Case
 public import Linglib.Languages.Slavic.Cassubian.Case
 public import Linglib.Languages.Slavic.Czech.Case
@@ -27,8 +31,11 @@ public import Linglib.Languages.Slavic.Slovenian.Case
 public import Linglib.Languages.Slavic.Sorbian.Case
 public import Linglib.Languages.Slavic.Ukrainian.Case
 public import Linglib.Languages.Tamil.Case
+public import Linglib.Languages.Tarascan.Case
 public import Linglib.Languages.Telugu.Case
+public import Linglib.Languages.Toda.Case
 public import Linglib.Languages.Turkish.Case
+public import Linglib.Languages.Warndarang.Case
 public import Linglib.Languages.Yakut.Case
 
 /-!
@@ -115,8 +122,6 @@ instance : OrderBot Position where
 
 instance : LocallyFiniteOrder Position := Fintype.toLocallyFiniteOrder
 
-instance : LocallyFiniteOrderBot Position := Fintype.toLocallyFiniteOrderBot
-
 /-- The position of a case. A local case goes by its direction, a case of rest with the locative
 and a case of source with the ablative, and the vocative has no position. The oblique of a
 two-case system is at the second position, the case that is likely to cover P or A but for which
@@ -173,14 +178,17 @@ theorem Conforms.mem_positions_iff (h : Conforms inv) :
   IsLowerSet.mem_iff_le_max h
 
 theorem Conforms.eq_empty_or_eq_Iic (h : Conforms inv) :
-    positions inv = ∅ ∨ ∃ p, positions inv = Finset.Iic p :=
-  IsLowerSet.eq_empty_or_eq_Iic h
+    positions inv = ∅ ∨ ∃ p, positions inv = Finset.Iic p := by
+  induction hm : (positions inv).max with
+  | bot => exact .inl (Finset.max_eq_bot.1 hm)
+  | coe p =>
+    exact .inr ⟨p, by ext q; rw [h.mem_positions_iff, hm, Finset.mem_Iic, WithBot.coe_le_coe]⟩
 
 /-- Systems that conform lie along one line of growth: of any two, one fills every position the
 other fills. -/
 theorem Conforms.total (h : Conforms inv) (h' : Conforms inv') :
     positions inv ⊆ positions inv' ∨ positions inv' ⊆ positions inv :=
-  IsLowerSet.subset_or_subset h h'
+  by simpa using IsLowerSet.total h h'
 
 -- A stage of the hierarchy is fixed by how many positions it fills.
 theorem Conforms.positions_eq_of_card_eq (h : Conforms inv) (h' : Conforms inv')
@@ -273,22 +281,6 @@ theorem labelledForHighest_functions : LabelledForHighest id Case.functions := b
 
 /-! ### The systems Blake cites -/
 
-/-- Classical Armenian (73), with the Proto-Indo-European system less the vocative. -/
-def classicalArmenian : Finset Case := {.nom, .acc, .gen, .dat, .loc, .abl, .inst}
-
-/-- Nanai (76), where a bound pronoun cross-references the possessor. -/
-def nanai : Finset Case := {.nom, .acc, .dat, .loc, .abl, .inst, .all}
-
-/-- Warndarang (77), where bound pronouns cross-reference subject, object and possessor. -/
-def warndarang : Finset Case := {.nom, .loc, .abl, .inst, .all, .purp}
-
-/-- Tarascan (78), where recipients and beneficiaries take the accusative and the locative covers
-source and goal as well as location. -/
-def tarascan : Finset Case := {.nom, .acc, .gen, .loc, .inst, .com}
-
-/-- Toda and Irula (75), with a purposive beside the eight cases of Tamil. -/
-def todaIrula : Finset Case := insert .purp (Finset.univ.image Tamil.Case.label)
-
 /-- The systems Blake cites for the successive stages of the hierarchy, with the three cases of
 Modern Greek, the four of Ancient Greek, German and Icelandic, the six of the Slavonic languages
 and of Turkish, the seven of Classical Armenian, the eight of Tamil and the nine of Toda and
@@ -299,7 +291,8 @@ def systems : List (Finset Case) :=
     Finset.univ.image Icelandic.Case.label, Finset.univ.image Polish.Case.label,
     Finset.univ.image Czech.Case.label, Finset.univ.image Slovak.Case.label,
     Finset.univ.image Serbian.Case.label, Finset.univ.image Turkish.Case.label,
-    classicalArmenian, Finset.univ.image Tamil.Case.label, todaIrula]
+    Finset.univ.image Armenian.Classical.Case.label, Finset.univ.image Tamil.Case.label,
+    Finset.univ.image Toda.Case.label, Finset.univ.image Irula.Case.label]
 
 /-- The systems Blake cites at each stage of the hierarchy conform to it. -/
 theorem systems_conform : ∀ inv ∈ systems, Conforms inv := by
@@ -307,13 +300,16 @@ theorem systems_conform : ∀ inv ∈ systems, Conforms inv := by
     implies_true, and_true]
   decide
 
-theorem gaps_nanai : gaps nanai = {.gen} := by decide
+-- Nanai (76), where a bound pronoun cross-references the possessor.
+theorem gaps_nanai : gaps (Finset.univ.image Nanai.Case.label) = {.gen} := by decide
 
-theorem gaps_tarascan : gaps tarascan = {.dat} := by decide
+-- Tarascan (78), where recipients and beneficiaries take the accusative.
+theorem gaps_tarascan : gaps (Finset.univ.image Tarascan.Case.label) = {.dat} := by decide
 
 /-- Warndarang is missing the genitive, the dative and a second core case, ergative or
 accusative. -/
-theorem gaps_warndarang : gaps warndarang = {.accErg, .gen, .dat} := by decide
+theorem gaps_warndarang :
+    gaps (Finset.univ.image Warndarang.Case.label) = {.accErg, .gen, .dat} := by decide
 
 /-! ### Latin and Ancient Greek
 
