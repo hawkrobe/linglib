@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Analysis.SpecialFunctions.Sigmoid
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 public import Linglib.Core.Probability.CDF
 
 /-!
@@ -15,8 +15,8 @@ The standard logistic distribution is the probability measure on `ℝ` whose dis
 the sigmoid `σ x = 1 / (1 + exp (-x))`. It is the Stieltjes measure of `Real.sigmoid`, so [its cdf
 is the sigmoid](##ProbabilityTheory.cdf_logisticMeasure_eq). Since the sigmoid is continuous,
 strictly monotone and satisfies `σ (-x) = 1 - σ x`, the distribution has no atoms, charges every
-nonempty open set and is symmetric about `0`, and [its quantile function is the
-log-odds](##ProbabilityTheory.quantile_logisticMeasure) `Real.logit`.
+nonempty open set and is symmetric about `0`. Its quantile function is the logit, which inverts the sigmoid on `(0, 1)` and
+is there [the log-odds `log (p / (1 - p))`](##ProbabilityTheory.logit_eq_log).
 
 ## Implementation notes
 
@@ -70,10 +70,24 @@ theorem logisticMeasure_eq_withDensity :
   rw [cdf_logisticMeasure_eq, cdf_withDensity_of_hasDerivAt Real.hasDerivAt_sigmoid hf
     Real.tendsto_sigmoid_atBot Real.tendsto_sigmoid_atTop]
 
-/-- The quantile function of the standard logistic distribution is the log-odds. -/
-theorem quantile_logisticMeasure {p : ℝ} (hp : p ∈ Set.Ioo 0 1) :
-    quantile logisticMeasure p = Real.logit p := by
+/-! ### The logit -/
+
+/-- The logit `σ⁻¹`, the quantile function of the standard logistic distribution. It is `0` outside
+`(0, 1)`. -/
+noncomputable def logit (p : ℝ) : ℝ :=
+  quantile logisticMeasure p
+
+@[simp]
+theorem logit_sigmoid (x : ℝ) : logit (Real.sigmoid x) = x := by
+  rw [← cdf_logisticMeasure_eq, logit, quantile_cdf]
+
+theorem sigmoid_logit {p : ℝ} (hp : p ∈ Set.Ioo 0 1) : Real.sigmoid (logit p) = p := by
+  rw [← cdf_logisticMeasure_eq, logit, cdf_quantile _ hp]
+
+/-- On `(0, 1)` the logit is the log-odds. -/
+theorem logit_eq_log {p : ℝ} (hp : p ∈ Set.Ioo 0 1) : logit p = Real.log (p / (1 - p)) := by
   obtain ⟨x, rfl⟩ : p ∈ Set.range Real.sigmoid := Real.range_sigmoid ▸ hp
-  rw [← cdf_logisticMeasure_eq, quantile_cdf, cdf_logisticMeasure_eq, Real.logit_sigmoid]
+  rw [logit_sigmoid, ← Real.sigmoid_neg, ← Real.sigmoid_mul_rexp_neg,
+    div_mul_cancel_left₀ (Real.sigmoid_pos x).ne', ← Real.exp_neg, neg_neg, Real.log_exp]
 
 end ProbabilityTheory

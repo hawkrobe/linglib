@@ -156,9 +156,7 @@ theorem policy_real_lt_iff (hβ : 0 < β) :
 in value. -/
 theorem policy_real_of_pair (hxx' : x ≠ x') (hall : ∀ c, c = x ∨ c = x') :
     (a.policy β o).real {x} = Real.sigmoid (β * (a.value o x - a.value o x')) := by
-  rw [policy_eq_softmax, Kernel.softmax_real_singleton_of_pair hxx' (EReal.coe_ne_bot _)
-    (EReal.coe_ne_bot _) (fun _ ↦ EReal.coe_ne_top _) (fun c _ ↦ hall c), EReal.toReal_coe,
-    EReal.toReal_coe]
-  ring_nf
+  rw [policy_eq_softmax,
+    Kernel.softmax_coe_real_singleton_of_pair (fun o x ↦ β * a.value o x) o hxx' hall, mul_sub]
 
 end Agent

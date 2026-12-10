@@ -150,9 +150,8 @@ theorem speaker_apply_singleton_ne_zero (n : ℕ) (s : S) (m : M) : speaker pr l
 theorem speaker_zero_real_of_pair (s : S) {m m' : M} (hmm' : m ≠ m') (hall : ∀ c, c = m ∨ c = m') :
     (speaker pr lam L 0 s).real {m} =
       Real.sigmoid (lam * (L m).indicator 1 s - lam * (L m').indicator 1 s) := by
-  rw [speaker_zero, Kernel.softmax_real_singleton_of_pair hmm' (EReal.coe_ne_bot _)
-    (EReal.coe_ne_bot _) (fun _ ↦ EReal.coe_ne_top _) (fun c _ ↦ hall c), EReal.toReal_coe,
-    EReal.toReal_coe]
+  rw [speaker_zero]
+  exact Kernel.softmax_coe_real_singleton_of_pair _ s hmm' hall
 
 -- With two messages, a pragmatic speaker's share of one is the logistic function of the scaled
 -- difference in the chance that the hearer below guesses the state after each.
