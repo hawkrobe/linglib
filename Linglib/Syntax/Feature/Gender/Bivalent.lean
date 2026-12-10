@@ -115,6 +115,9 @@ def Features.ofUD : UD.Gender → Option Features
 
 theorem Features.ofUD_isLowerSet {u : UD.Gender} {f : Features} (h : Features.ofUD u = some f) :
     IsLowerSet (↑f : Set Feature) := by
-  cases u <;> simp only [ofUD, Option.some.injEq, reduceCtorEq] at h <;> subst h <;> decide
+  cases u <;> simp only [ofUD, Option.some.injEq, reduceCtorEq] at h <;> subst h
+  · exact Finset.coe_Iic Feature.feminine ▸ isLowerSet_Iic _
+  · exact Finset.coe_empty (α := Feature) ▸ isLowerSet_empty
+  · exact Finset.coe_Iic Feature.neuter ▸ isLowerSet_Iic _
 
 end Gender
