@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Data.Finset.Option
+public import Mathlib.Order.Interval.Finset.Basic
 public import Mathlib.Order.UpperLower.Closure
 public import Linglib.Core.Order.UpperLower.Finset
 public import Linglib.Languages.Arabic.ModernStandard.Case
@@ -115,8 +116,6 @@ instance : OrderBot Position where
 
 instance : LocallyFiniteOrder Position := Fintype.toLocallyFiniteOrder
 
-instance : LocallyFiniteOrderBot Position := Fintype.toLocallyFiniteOrderBot
-
 /-- The position of a case. A local case goes by its direction, a case of rest with the locative
 and a case of source with the ablative, and the vocative has no position. The oblique of a
 two-case system is at the second position, the case that is likely to cover P or A but for which
@@ -173,14 +172,17 @@ theorem Conforms.mem_positions_iff (h : Conforms inv) :
   IsLowerSet.mem_iff_le_max h
 
 theorem Conforms.eq_empty_or_eq_Iic (h : Conforms inv) :
-    positions inv = ∅ ∨ ∃ p, positions inv = Finset.Iic p :=
-  IsLowerSet.eq_empty_or_eq_Iic h
+    positions inv = ∅ ∨ ∃ p, positions inv = Finset.Iic p := by
+  induction hm : (positions inv).max with
+  | bot => exact .inl (Finset.max_eq_bot.1 hm)
+  | coe p =>
+    exact .inr ⟨p, by ext q; rw [h.mem_positions_iff, hm, Finset.mem_Iic, WithBot.coe_le_coe]⟩
 
 /-- Systems that conform lie along one line of growth: of any two, one fills every position the
 other fills. -/
 theorem Conforms.total (h : Conforms inv) (h' : Conforms inv') :
     positions inv ⊆ positions inv' ∨ positions inv' ⊆ positions inv :=
-  IsLowerSet.subset_or_subset h h'
+  by simpa using IsLowerSet.total h h'
 
 -- A stage of the hierarchy is fixed by how many positions it fills.
 theorem Conforms.positions_eq_of_card_eq (h : Conforms inv) (h' : Conforms inv')

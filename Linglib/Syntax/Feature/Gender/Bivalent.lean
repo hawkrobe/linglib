@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Order.Interval.Finset.Basic
 public import Linglib.Core.Order.UpperLower.Finset
 public import Linglib.Syntax.Feature.Gender.Basic
 public import Linglib.Data.UD.Features
@@ -71,7 +72,11 @@ def Feature.rank : Feature → Fin 2
 
 instance : LinearOrder Feature := LinearOrder.lift' Feature.rank (by decide)
 
-instance : LocallyFiniteOrderBot Feature := Fintype.toLocallyFiniteOrderBot
+instance : OrderBot Feature where
+  bot := .feminine
+  bot_le := by decide
+
+instance : LocallyFiniteOrder Feature := Fintype.toLocallyFiniteOrder
 
 /-- A gender feature bundle is the set of its positive features. -/
 abbrev Features := Finset Feature
@@ -97,7 +102,7 @@ theorem Features.not_wellFormed_singleton_neuter :
 
 theorem Features.card_wellFormed :
     Fintype.card {gf : Features // IsLowerSet (↑gf : Set Feature)} = 3 := by
-  rw [Fintype.card_subtype_isLowerSet]; rfl
+  decide
 
 /-- The feature bundle of a Universal Dependencies gender tag: the masculine the empty bundle,
 the feminine `[+feminine]`, the neuter `[+feminine, +neuter]`; the common gender has
