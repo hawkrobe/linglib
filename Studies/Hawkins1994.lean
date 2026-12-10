@@ -18,31 +18,35 @@ public import Mathlib.Tactic.Ring
 /-!
 # Hawkins (1994): A Performance Theory of Order and Constituency
 
-The parser builds a phrasal mother as soon as it meets a word whose category determines it. A
-mother's constituent recognition domain runs from the word constructing its first immediate
-constituent to the word constructing its last, and Early Immediate Constituents prefers orders
-whose domains recognize the constituents in the fewest words.
+The parser builds a phrasal mother as soon as it meets a word whose category determines it. The
+constituent recognition domain of a mother is the stretch of words from the one constructing its
+first immediate constituent to the one constructing its last. Early Immediate Constituents prefers
+the orders whose domains recognize the constituents in the fewest words.
 
-A constituent enters the domain of its mother as the pair of the words before and after its
-constructing word, and the domain is the interval of positions from the first constructing word
-to the last. The domain of constituents $c, c_1, \dots, c_n, d$ then holds every word of
-the mother but those before the constructing word of $c$ and after that of $d$, so among the
-orders of given constituents the ratio of constituents to words is highest where the first has
-the most words before its constructing word and the last the most after it. For constituents
-constructed by their first word this is end weight, and for constituents constructed by their
-last word it is its mirror image. The left-to-right ratio scores the $i$-th constituent as $i$
-over the words of the domain up to it and takes the mean; for constituents constructed by their
-first word it is highest in the order of increasing length. A domain read right to left has as many
-words, so the ratio of constituents to words is the same for an order and its
-mirror image, while the left-to-right ratio is not: of a head over a phrase whose head has a
-complement, the consistent orders score best, and the head kept leftmost beats the phrase kept
+A constituent enters its mother's domain as the numbers of its words before and after its
+constructing word. For constituents $c_1, \dots, c_n$ the domain holds every word of the mother
+but those of $c_1$ before its constructing word and those of $c_n$ after it. The ratio of
+constituents to words is $n$ over the words of the domain. The left-to-right ratio scores the
+$i$-th constituent as $i$ over the words of the domain up to the last word of that constituent,
+and takes the mean of the scores.
+
+Among the orders of given constituents, the ratio of constituents to words is highest where the
+first has the most words before its constructing word and the last the most after it. For
+constituents constructed by their first word this is end weight, and the left-to-right ratio is
+then highest in the order of increasing length.
+
+The ratio of constituents to words is the same for an order and its mirror image. The
+left-to-right ratio is not: for a constituent with $a$ words after its constructing word followed
+by one with $b$ words before its own, it exceeds that of the mirror image by
+$(1 / (a + 1) - 1 / (b + 1)) / 2$. Of a head over a phrase whose head has a complement, the
+consistent orders score best left to right, and the head kept leftmost beats the phrase kept
 leftmost.
 
 ## Implementation notes
 
-* A constituent enters a domain as the words before and after its constructing word (`IC`).
+* A constituent enters a domain as the words before and after its constructing word.
   Phrase-structure trees over `PhraseStructure.Cat` give these numbers through Mother Node
-  Construction (`toIC`), with the constructing categories the book lists; its schematic orders,
+  Construction, with the constructing categories the book lists; its schematic orders,
   printed as category strings, enter as constituents directly. The mother a category constructs
   is a partial function of the category, so that no category constructs two mothers; a category
   the book does not list constructs none.
@@ -63,19 +67,19 @@ open PhraseStructure
 
 /-! ### Constituent recognition domains -/
 
-/-- An immediate constituent of a mother, as its recognition domain reads it: the words of the
-constituent before and after the word that constructs it. -/
+/-- An immediate constituent of a mother, given by the numbers of its words before and after the
+word that constructs it. -/
 @[ext]
 structure IC where
-  /-- The words before the constructing word. -/
+  /-- The number of words before the constructing word. -/
   pre : ℕ
-  /-- The words after the constructing word. -/
+  /-- The number of words after the constructing word. -/
   post : ℕ
   deriving DecidableEq, Repr
 
 namespace IC
 
-/-- The words of a constituent. -/
+/-- The number of words of a constituent. -/
 def words (c : IC) : ℕ := c.pre + 1 + c.post
 
 /-- A constituent read right to left. -/
@@ -107,7 +111,8 @@ theorem mirror_involutive : Function.Involutive mirror := mirror_mirror
 theorem mirror_append (l l' : List IC) : mirror (l ++ l') = mirror l' ++ mirror l := by
   simp [mirror]
 
-/-- The positions of the words constructing constituents of which the first starts at `k`. -/
+/-- The positions of the constructing words of the constituents `l`, the first of which starts
+at position `k`. -/
 def constructors (k : ℕ) : List IC → List ℕ
   | [] => []
   | c :: l => (k + c.pre) :: constructors (k + c.words) l
@@ -202,7 +207,8 @@ def icToWord (l : List IC) : ℚ := l.length / (recognitionDomain l).card
 theorem icToWord_mirror (l : List IC) : icToWord (mirror l) = icToWord l := by
   rw [icToWord, icToWord, length_mirror, card_recognitionDomain_mirror]
 
-/-- The words of the recognition domain up to the last one its `i`-th constituent dominates. -/
+/-- The number of words of the recognition domain up to the last word of the `i`-th
+constituent. -/
 def wordsUpTo (l : List IC) (i : ℕ) : ℕ :=
   ((recognitionDomain l).filter (· < ((l.take i).map IC.words).sum)).card
 
@@ -225,7 +231,7 @@ theorem wordsUpTo_succ_pos (hl : l ≠ []) (i : ℕ) : 0 < wordsUpTo l (i + 1) :
   omega
 
 /-- (3.15) The left-to-right ratio: the `i`-th constituent scores `i` over the words of the domain
-up to the last of them it dominates, and the domain scores the mean. -/
+up to its last word, and the ratio is the mean of the scores. -/
 def leftToRight (l : List IC) : ℚ :=
   (∑ i ∈ Finset.range l.length, ((i : ℚ) + 1) / wordsUpTo l (i + 1)) / l.length
 
@@ -233,8 +239,7 @@ def leftToRight (l : List IC) : ℚ :=
 
 /-- (3.14): of two orders of the same constituents, the ratio of constituents to words prefers the
 one whose first constituent has more words before its constructing word and whose last has more
-after it, taken together. Constituents constructed by their first word are best ordered with the
-longest last, and those constructed by their last word with the longest first. -/
+after it, taken together. -/
 theorem icToWord_le_icToWord_iff (h : l.Perm l') (hl : l ≠ []) (hl' : l' ≠ []) :
     icToWord l' ≤ icToWord l ↔
       (l'.head hl').pre + (l'.getLast hl').post ≤ (l.head hl).pre + (l.getLast hl).post := by
@@ -293,7 +298,7 @@ def mother : Cat → Option Cat
 
 variable {W : Type*}
 
-/-- A daughter is a word whose category constructs a mother of category `c`. -/
+/-- The tree `t` is a word whose category constructs a mother of category `c`. -/
 def Constructs (c : Cat) (t : PhraseStructure.Tree Cat W) : Prop :=
   ∃ x ∈ t.value.terminal?, mother x.1 = some c
 
@@ -310,7 +315,7 @@ def toIC : PhraseStructure.Tree Cat W → Option IC
         ((ds.drop (j + 1)).map fun d ↦ (Tree.yield d).length).sum⟩
   | _ => none
 
-/-- The immediate constituents of a mother, as its recognition domain reads them. -/
+/-- The immediate constituents of the mother `t`, when Mother Node Construction places each. -/
 def ics (t : PhraseStructure.Tree Cat W) : Option (List IC) := t.children.mapM toIC
 
 /-! ### Two constituents -/
@@ -340,8 +345,7 @@ theorem leftToRight_pair (x y : IC) :
     omega
   norm_num [leftToRight, Finset.sum_range_succ, h₁, h₂]
 
--- read right to left, the words after the first constructing word trade places with those
--- before the last
+-- the left-to-right ratio of two constituents against that of their mirror image
 theorem leftToRight_pair_sub_mirror (x y : IC) :
     leftToRight [x, y] - leftToRight (mirror [x, y]) =
       (1 / (x.post + 1) - 1 / (y.pre + 1)) / 2 := by

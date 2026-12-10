@@ -171,8 +171,8 @@ theorem strictMono_leftToRight_sub :
   rw [div_lt_div_iff₀ (by positivity) (by positivity)]
   nlinarith
 
-/-- Note 1, p. 352: the plain ratio of constituents to words prefers harmony exactly when the
-lower head has a complement, and never shows a final-over-final effect. -/
+/-- The plain ratio of constituents to words prefers harmony exactly when the lower head has a
+complement, and never shows a final-over-final effect. -/
 theorem prefersHarmony_icToWord_iff {m : ℕ} :
     (PrefersHarmony (fun top bottom ↦ icToWord (binary top bottom m)) ↔ 0 < m) ∧
       ¬ FinalOverFinalEffect fun top bottom ↦ icToWord (binary top bottom m) := by
@@ -190,13 +190,13 @@ theorem prefersHarmony_icToWord_iff {m : ℕ} :
 
 /-! ### Polar question particles and complementizers, Table 5.2 -/
 
-/-- The position a head direction gives a head. -/
+/-- The position of a head with a given direction. -/
 def position : HeadDirection → Position
   | .headInitial => .initial
   | .headFinal => .final
 
-/-- The count `f` of Table 5.2 for the complementizer in direction `top` over the particle in
-direction `bottom`. -/
+/-- Table 5.2: the count `f` of the orders with the complementizer in direction `top` over the
+particle in direction `bottom`. -/
 def count (f : PolarityComplementizer → ℕ) (top bottom : HeadDirection) : ℕ :=
   f (polarityComplementizer (position bottom) (position top))
 
