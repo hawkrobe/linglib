@@ -171,13 +171,8 @@ theorem disjoint_featureClass (h : IncompRel (· ≤ ·) a b) :
 
 variable (node) in
 /-- The feature classes of a tree do not overlap: any two are nested or disjoint. -/
-theorem isLaminar_range_featureClass : IsLaminar (Set.range (featureClass node)) := by
-  rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
-  by_cases hab : a ≤ b
-  · exact .inr (.inl (antitone_featureClass hab))
-  by_cases hba : b ≤ a
-  · exact .inl (antitone_featureClass hba)
-  · exact .inr (.inr (disjoint_featureClass ⟨hab, hba⟩))
+theorem isLaminar_range_featureClass : IsLaminar (Set.range (featureClass node)) :=
+  antitone_featureClass.isLaminar_range fun _ _ ↦ disjoint_featureClass
 
 section Spread
 

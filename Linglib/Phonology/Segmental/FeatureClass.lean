@@ -77,15 +77,8 @@ theorem mem_place :
 
 /-- The classes do not overlap: the five listed classes are pairwise disjoint and the place class
 contains three of them. -/
-theorem isLaminar : IsLaminar (insert place (Set.range features)) := by
-  have h : ∀ c d : FeatureClass, c.features ⊆ d.features ∨ d.features ⊆ c.features ∨
-      Disjoint c.features d.features := by decide
-  have hp : ∀ c : FeatureClass, c.features ⊆ place ∨ Disjoint c.features place := by decide
-  rintro _ (rfl | ⟨c, rfl⟩) _ (rfl | ⟨d, rfl⟩)
-  · exact .inl le_rfl
-  · exact (hp d).elim (fun h ↦ .inr (.inl h)) fun h ↦ .inr (.inr h.symm)
-  · exact (hp c).elim .inl fun h ↦ .inr (.inr h)
-  · exact h c d
+theorem isLaminar : IsLaminar (insert place (Set.range features)) :=
+  isLaminar_insert.2 ⟨isLaminar_range.2 (by decide), Set.forall_mem_range.2 (by decide)⟩
 
 end FeatureClass
 
