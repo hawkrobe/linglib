@@ -16,8 +16,8 @@ realizes a referent gender as a Universal Dependencies gender tag.
 
 Which individuals have which gender is given by a partial map `gender : E → Option ReferentGender`,
 since an individual may have neither. Over a domain of individuals and their sums, the genders of
-a referent are those of its parts, so a group of a man and a woman has both, and the genders of a
-sum are those of its summands when a gendered individual is part of a sum only by being part of a
+a referent are those of its parts, so a group of a man and a woman has both. The genders of a sum
+are those of its summands when a gendered individual is part of a sum only by being part of a
 summand.
 
 ## Main definitions
@@ -28,8 +28,8 @@ summand.
 
 ## References
 
-* [corbett-1991] — the semantic rules over sex-differentiable nouns
-* [konnelly-cowper-2020] — the gender nouns and names bear lexically
+* [corbett-1991]: the semantic rules over sex-differentiable nouns
+* [konnelly-cowper-2020]: the gender nouns and names bear lexically
 * [corbett-fedden-2016]
 -/
 
