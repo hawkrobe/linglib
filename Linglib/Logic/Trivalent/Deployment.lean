@@ -222,6 +222,13 @@ theorem deploy₂_undefined_of_eq (h : g True = g False) :
     · exact h.symm
   simp [deploy₂, deploy₁, this, Part.bind_some]
 
+/-- A binary truth function that ignores its first argument is deployed on its second alone. -/
+theorem deploy₂_of_eq (h : g True = g False) : deploy₂ g x y = deploy₁ (g True) y := by
+  cases x
+  · rw [deploy₂_false, h]
+  · exact deploy₂_undefined_of_eq y h
+  · exact deploy₂_true y g
+
 /-- The deployment of a constant truth function is its constant value, whatever the argument. A
 false first conjunct therefore makes a deployed conjunction false even when the second is
 undefined. -/
