@@ -29,6 +29,8 @@ an intervention settles, in every context under that intervention
 * `CausalModel.ForcedBy`: the value of an equation in Kleene's strong three-valued reading
 * `CausalModel.Forced`: the Kleene development of an observation
 * `CausalModel.CausallyEntails`: the strict development of an observation
+* `CausalModel.IsConsistentSupersituation`: an extension of an observation that settles no
+  variable against its strict development
 * `CausalModel.development`: the Kleene development as a map on situations
 * `CausalModel.IsConsistent`: an observation that does not contradict its own development
 * `CausalModel.developmentClosure`: the Kleene development as a closure operator on the
@@ -52,6 +54,8 @@ an intervention settles, in every context under that intervention
   consistent
 * `CausalModel.causallyEntails_congr`: the strict development of a variable reads the
   observation only at its ancestors
+* `CausalModel.CausallyEntails.mono`: the strict development is monotone along consistent
+  supersituations
 * `CausalModel.CausallyEntails.parent_eq`: a settled variable settles each parent to the value
   its equation needs
 * `CausalModel.causallyEntails_solve`: when only the roots read the context, an observation
@@ -72,6 +76,11 @@ which is extensive and idempotent but monotone only into a consistent observatio
 settles no variable against the value its own development forces, since an observation may
 otherwise contradict what a smaller one forces. It is therefore a `ClosureOperator` on the
 subtype of consistent observations and not on all situations.
+
+The strict development is not monotone either, and Nadathur's consistent supersituations are the
+extensions along which it is. Her condition is asked of the inner variables, the background
+variables of her dynamics having no equation to settle them; here a variable without parents may
+have a constant equation, and the condition is asked of every variable.
 
 Soundness has no converse. With `b := ¬ a` and `v := a ∧ b`, `v` is false in every context, but
 neither development settles it while `a` is unknown, since each looks only at what is settled
@@ -211,6 +220,26 @@ theorem causallyEntails_update_of_not_reflTransGen [DecidableEq V] {c : V}
     (h : ¬ Relation.ReflTransGen M.graph.Adj c v) (y : Part (α c)) :
     M.CausallyEntails (Function.update s c y) v x ↔ M.CausallyEntails s v x :=
   causallyEntails_congr fun w hw ↦ Function.update_of_ne (fun hwc : w = c ↦ h (hwc ▸ hw)) y s
+
+variable (M) in
+/-- `M.IsConsistentSupersituation s s'` says that `s'` is a consistent supersituation of `s` in
+the sense of Nadathur: it extends `s`, and it settles no variable against the value that the
+strict development of `s` settles it to. -/
+def IsConsistentSupersituation (s s' : ∀ v, Part (α v)) : Prop :=
+  s ≤ s' ∧ ∀ v x, M.CausallyEntails s v x → s' v ≤ Part.some x
+
+/-- The strict development is monotone along consistent supersituations. -/
+theorem CausallyEntails.mono {t : ∀ v, Part (α v)} (hst : M.IsConsistentSupersituation s t)
+    (h : M.CausallyEntails s v x) : M.CausallyEntails t v x := by
+  induction v using hM.induction with
+  | _ v ih =>
+    rcases causallyEntails_iff.1 h with hs | ⟨-, hpar, hf⟩
+    · exact causallyEntails_iff.2 (.inl (Part.eq_some_of_pi_le hst.1 hs))
+    · rcases Part.eq_none_or_eq_some (t v) with h0 | ⟨z, hz⟩
+      · exact causallyEntails_iff.2 (.inr ⟨h0, fun w hw ↦ (hpar w hw).imp fun _ ↦ ih w hw,
+          hf.mono fun w hw _ ↦ ih w hw⟩)
+      · obtain rfl := Part.some_le_some.1 (hz ▸ hst.2 v x h)
+        exact causallyEntails_iff.2 (.inl hz)
 
 theorem forced_iff_iterate_card [Fintype V] :
     M.Forced s v x ↔ (M.forcedStep s)^[Fintype.card V] ⊥ v x :=
