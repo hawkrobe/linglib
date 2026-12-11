@@ -7,6 +7,7 @@ public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Tactic.Linarith
+public import Linglib.Semantics.Aggregation.Arrow
 public import Linglib.Semantics.Aggregation.Basic
 public import Linglib.Semantics.Aggregation.Rules
 public import Linglib.Semantics.Quantifier.Basic
@@ -18,13 +19,11 @@ public import Mathlib.Tactic.DeriveFintype
 A context admits a set of aggregation rules, each sending a profile of dimensional values to an
 ordering of objects, and a sentence is determinately true, determinately false or neither as all,
 none or only some of them make it true. Where two admissible rules sort a pair oppositely against
-the standard, [the delineation comparative leaves the pair incomparable while this one is
-determinately complete and indeterminate](##incompRel_delineation); over the positive weightings,
-[a comparison is indeterminate exactly where the Pareto rule is
-incomplete](##supervaluationOn_utilitarian_eq_undefined_iff). Arrow's conditions admit no rule
-(`Aggregation.arrow`), while without weak-ordering outputs [majority rule and the Pareto rule both
-qualify](##nontrivial_ordinal_weakPareto_independent_nonDictatorial) and with cardinal unit
-comparability [every positive weighting does](##nontrivial_arrovian_cardinalUnit), so the
+the standard, the delineation comparative leaves the pair incomparable while this one is
+determinately complete and indeterminate; over the positive weightings, a comparison is
+indeterminate exactly where the Pareto rule is incomplete. On three or more objects Arrow's
+conditions admit no rule, while without weak-ordering outputs majority rule and the Pareto rule
+both qualify and with cardinal unit comparability every positive weighting does, so the
 comparative is vague.
 
 ## Implementation notes
@@ -177,6 +176,14 @@ theorem supervaluationOn_completeValued_eq_undefined [Fintype ι] [Field K] [Lin
     supervaluationOn A CompleteValued = .undefined :=
   supervaluationOn_eq_undefined_iff.2
     ⟨⟨_, hu, (utilitarian_weakOrderValued w).complete⟩, _, hp, not_completeValued_paretoRule⟩
+
+/-! ### Arrow's theorem -/
+
+/-- On three or more objects no rule meets Arrow's conditions, so an adjective they govern has no
+admissible way of aggregating its dimensions (p. 264). -/
+theorem arrovian_ordinal_eq_empty [Fintype ι] [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+    (h₃ : 3 ≤ ENat.card O) : {a : Rule ι O K | Arrovian (ordinal ι K) a} = ∅ :=
+  Set.eq_empty_of_forall_notMem (arrow h₃)
 
 /-! ### Giving up weak-ordering outputs -/
 

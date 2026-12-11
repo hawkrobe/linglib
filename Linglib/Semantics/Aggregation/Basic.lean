@@ -29,7 +29,9 @@ are predicates on rules.
 A rule ranks vectors, `ofRel R`, when each output is the preimage, under the profile, of one
 relation `R` on vectors of values. Every classical rule does, and on three or more objects a rule
 with preorder outputs does exactly when it is independent and Pareto indifferent. `ofRel` carries
-infima and suprema of relations on vectors to those of rules.
+infima and suprema of relations on vectors to those of rules, and on two or more objects it is
+injective and a condition on `ofRel R` is a condition on `R`, since any two vectors are the
+vectors of two objects at some profile.
 
 ## Main definitions
 
@@ -44,6 +46,10 @@ infima and suprema of relations on vectors to those of rules.
   vectors.
 * `Aggregation.independent_and_paretoIndifferent_iff_exists_ofRel`: welfarism, one ranking of
   vectors for every profile.
+* `Aggregation.invariant_ofRel_iff`, `Aggregation.weakPareto_ofRel_iff`,
+  `Aggregation.isDictator_ofRel_iff`: invariance, weak Pareto and dictatorship of `ofRel R` as
+  conditions on `R`.
+* `Aggregation.Anonymous.nonDictatorial`: an anonymous rule has no dictator.
 
 ## Implementation notes
 
@@ -79,6 +85,11 @@ abbrev Profile (ι α K : Type*) := α → ι → K
 
 /-- An aggregation rule assigns to each profile a relation on the objects, read `x ⪰ y`. -/
 abbrev Rule (ι α K : Type*) := Profile ι α K → α → α → Prop
+
+/-- Any two vectors of values are the vectors of two given distinct objects at some profile. -/
+theorem exists_profile_eq {x y : α} (hxy : x ≠ y) (p q : ι → K) :
+    ∃ v : Profile ι α K, v x = p ∧ v y = q := by
+  classical exact ⟨update (fun _ ↦ q) x p, update_self .., update_of_ne hxy.symm ..⟩
 
 /-! ### Informational invariance
 
@@ -245,6 +256,21 @@ theorem StrongPareto.weakPareto [Nonempty ι] (h : StrongPareto a) : WeakPareto 
 
 end Conditions
 
+/-- An anonymous rule on two or more individuals has no dictator. -/
+theorem Anonymous.nonDictatorial [LinearOrder K] [Nontrivial ι] [Nontrivial α] [Nontrivial K]
+    {a : Rule ι α K} (h : Anonymous a) : NonDictatorial a := by
+  intro i hi
+  obtain ⟨j, hj⟩ := exists_ne i
+  obtain ⟨x, y, hxy⟩ := exists_pair_ne α
+  obtain ⟨k, k', hk⟩ := exists_pair_lt K
+  classical
+  obtain ⟨v, hx, hy⟩ :=
+    exists_profile_eq hxy (update (fun _ ↦ k) i k') (update (fun _ ↦ k) j k')
+  have h₁ := hi v x y (by simp [hx, hy, hj.symm, hk])
+  have h₂ := hi (fun z ↦ v z ∘ Equiv.swap i j) y x (by simp [hx, hy, hj, hk])
+  rw [h (Equiv.swap i j) v] at h₂
+  exact h₁.2 h₂.1
+
 /-- A rule meets Arrow's conditions relative to a class `T` of changes of scale when it is
 invariant under `T`, outputs weak orderings, satisfies weak Pareto and independence, and has no
 dictator. Arrow's own conditions take `T` to be `ordinal`. -/
@@ -300,25 +326,53 @@ theorem weakOrderValued_ofRel [IsTrans (ι → K) R] [Std.Total R] :
 
 /-- A rule that ranks vectors is anonymous when permuting the coordinates leaves the ranking of
 vectors unchanged. -/
-theorem anonymous_ofRel (h : ∀ σ : Equiv.Perm ι, (· ∘ σ) ⁻¹'o R = R) :
+theorem anonymous_ofRel (h : ∀ (σ : Equiv.Perm ι) p q, R (p ∘ σ) (q ∘ σ) ↔ R p q) :
     Anonymous (ofRel R : Rule ι α K) :=
-  fun σ v ↦ congrArg (v ⁻¹'o ·) (h σ)
+  fun σ _ ↦ funext₂ fun _ _ ↦ propext (h σ _ _)
 
 /-- A rule that ranks vectors is invariant under a class of changes of scale when each
 of them leaves the ranking of vectors unchanged. -/
-theorem invariant_ofRel [LE K] {T : Set (ι → K ↪o K)}
-    (h : ∀ f ∈ T, (fun p : ι → K ↦ f • p) ⁻¹'o R = R) : Invariant T (ofRel R : Rule ι α K) :=
-  fun f hf v ↦ congrArg (v ⁻¹'o ·) (h f hf)
+theorem invariant_ofRel {G : Type*} [SMul G (ι → K)] {T : Set G}
+    (h : ∀ g ∈ T, ∀ p q, R (g • p) (g • q) ↔ R p q) : Invariant T (ofRel R : Rule ι α K) :=
+  fun g hg _ ↦ funext₂ fun _ _ ↦ propext (h g hg _ _)
+
+section Nontrivial
+
+variable [Nontrivial α]
+
+theorem ofRel_injective : Injective (ofRel : _ → Rule ι α K) := fun R R' h ↦ by
+  obtain ⟨x, y, hxy⟩ := exists_pair_ne α
+  funext p q
+  obtain ⟨v, rfl, rfl⟩ := exists_profile_eq hxy p q
+  exact congrFun₂ (congrFun h v) x y
+
+theorem invariant_ofRel_iff {G : Type*} [SMul G (ι → K)] {T : Set G} :
+    Invariant T (ofRel R : Rule ι α K) ↔ ∀ g ∈ T, ∀ p q, R (g • p) (g • q) ↔ R p q := by
+  obtain ⟨x, y, hxy⟩ := exists_pair_ne α
+  refine ⟨fun h g hg p q ↦ ?_, invariant_ofRel⟩
+  obtain ⟨v, rfl, rfl⟩ := exists_profile_eq hxy p q
+  exact iff_of_eq (congrFun₂ (h g hg v) x y)
 
 /-- On two or more objects, a rule that ranks vectors satisfies weak Pareto exactly when its
 ranking of vectors puts a vector strictly above every vector it dominates in each coordinate. -/
-theorem weakPareto_ofRel_iff [Preorder K] [Nontrivial α] :
+theorem weakPareto_ofRel_iff [Preorder K] :
     WeakPareto (ofRel R : Rule ι α K) ↔ ∀ p q, StrongLT q p → R p q ∧ ¬ R q p := by
-  refine ⟨fun h p q hpq ↦ ?_, fun h v x y hxy ↦ h _ _ hxy⟩
   obtain ⟨x, y, hxy⟩ := exists_pair_ne α
-  classical
-  have := h (fun z ↦ if z = x then p else q) x y (by simpa [hxy.symm] using hpq)
-  simpa [AsymmRel, hxy.symm] using this
+  refine ⟨fun h p q hpq ↦ ?_, fun h v x y ↦ h _ _⟩
+  obtain ⟨v, rfl, rfl⟩ := exists_profile_eq hxy p q
+  exact h v x y hpq
+
+/-- On two or more objects, an individual is a dictator of a rule that ranks vectors exactly when
+its ranking of vectors puts a vector strictly above every vector that individual ranks strictly
+below it. -/
+theorem isDictator_ofRel_iff [Preorder K] {i : ι} :
+    IsDictator (ofRel R : Rule ι α K) i ↔ ∀ p q, q i < p i → R p q ∧ ¬ R q p := by
+  obtain ⟨x, y, hxy⟩ := exists_pair_ne α
+  refine ⟨fun h p q hpq ↦ ?_, fun h v x y ↦ h _ _⟩
+  obtain ⟨v, rfl, rfl⟩ := exists_profile_eq hxy p q
+  exact h v x y hpq
+
+end Nontrivial
 
 end OfRel
 
@@ -380,8 +434,8 @@ theorem iff_of_eq_of_ne (h₃ : 3 ≤ ENat.card α) {v w : Profile ι α K} {x y
     a v x y ↔ a w x' y' := by
   classical
   -- a profile through which to route the pair `x, y`
-  have mid : ∀ p q : α, p ≠ q → ∃ u : Profile ι α K, u p = v x ∧ u q = v y :=
-    fun p q hpq ↦ ⟨update (fun _ ↦ v y) p (v x), update_self _ _ _, update_of_ne hpq.symm _ _⟩
+  have mid (p q : α) (hpq : p ≠ q) : ∃ u : Profile ι α K, u p = v x ∧ u q = v y :=
+    exists_profile_eq hpq (v x) (v y)
   by_cases hx'y : x' ≠ y
   · obtain ⟨u, hu₁, hu₂⟩ := mid x' y hx'y
     exact (iff_of_ne_left hI hP hQ hx'y hu₁.symm hu₂.symm).trans
