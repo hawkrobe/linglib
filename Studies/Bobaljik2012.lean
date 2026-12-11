@@ -261,39 +261,44 @@ theorem isHeadAt_spine_word (m j : ℕ) :
   cases hs
   exact isHead_word m
 
+theorem isMaximalCategory_spine (m j : ℕ) : IsMaximalCategory (Tree.ProjectsAt (spine m j))
+    (Tree.AdjoinsAt (spine m j)) ⟨List.replicate j 1⟩ := by
+  rcases j with _ | j
+  · rw [Tree.ProjectsAt, Tree.AdjoinsAt, isMaximalCategory_iff_inits]
+    rintro s hs - c ⟨i, -, hc⟩
+    obtain rfl : s = ⊥ := le_bot_iff.1 (GornAddress.mem_inits.1 hs)
+    simpa using congrArg GornAddress.toList hc
+  · rw [List.replicate_succ', GornAddress.mk_append]
+    have hmother : (spine m (j + 1))[(⟨List.replicate j 1⟩ : GornAddress)]? =
+        some (Tree.node (m + 0 + 1) [Tree.terminal (m + 0 + 1) (), spine m 0] : Tree ℕ Unit) := by
+      rw [getElem?_spine (by omega), show j + 1 - j = 1 by omega]; rfl
+    refine isMaximalCategory_append_singleton _ _ (m := ⟨_⟩) ?_ ?_
+    · simp [IsSegmentAt, RoseTree.mem_positionsWhere, hmother, Tree.Label.IsSegment]
+    · simp [Tree.headIndexAt, hmother, headIndex?, List.zipIdx, cat_spine]
+
 /-- **The root may be conditioned by exactly the heads of its word (90).** In the structure of a
-grade, a head may condition the root under Bobaljik's formulation exactly when Merger has brought
-it into the root's word. -/
-theorem mayCondition_spine_iff {m j k : ℕ} (hk : 0 < k) (hkj : k ≤ m + j) :
+grade, the phrase that the word projects is the lowest maximal projection above the root, so a
+head may condition the root under Bobaljik's formulation exactly when Merger has brought it into
+the root's word. -/
+theorem mayCondition_spine_iff {m j k : ℕ} (hkj : k ≤ m + j) :
     MayCondition (spine m j) (rootPos m j) (headPos m j k) ↔ k ≤ m := by
-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · by_contra hkm
-    obtain ⟨l, i, rfl, rfl⟩ : ∃ l i, j = l + (i + 1) ∧ k = m + i + 1 :=
-      ⟨m + j - k, k - m - 1, by omega, by omega⟩
-    have hl : m + (l + (i + 1)) - (m + i + 1) = l := by omega
-    have hmother : (spine m (l + (i + 1)))[(⟨List.replicate l 1⟩ : GornAddress)]? =
-        some (Tree.node (m + i + 1) [Tree.terminal (m + i + 1) (), spine m i] : Tree ℕ Unit) := by
-      rw [getElem?_spine (by omega), show l + (i + 1) - l = i + 1 by omega]
-      rfl
-    have hp := mayCondition_iff.mp h ⟨List.replicate l 1 ++ [1]⟩ ?_ ?_
-    · refine hp.elim (fun hh ↦ ?_) fun hmax ↦ hmax ?_
-      · refine not_isHead_spine m i (hh _ ?_)
-        rw [GornAddress.mk_append, RoseTree.getElem?_mul, hmother]
-        rfl
-      · refine isMaximalCategory_append_singleton _ _ (m := ⟨_⟩) ?_ ?_
-        · simp [IsSegmentAt, RoseTree.mem_positionsWhere, hmother, Tree.Label.IsSegment]
-        · simp [Tree.headIndexAt, hmother, headIndex?, List.zipIdx, cat_spine]
-    · rw [GornAddress.le_def, rootPos, List.replicate_add, List.replicate_succ, List.append_assoc]
-      exact (List.prefix_append_right_inj _).mpr (List.cons_prefix_cons.mpr ⟨rfl, List.nil_prefix⟩)
-    · simp only [GornAddress.le_def, headPos, hkm, ↓reduceIte, hl]
-      intro hpre
-      simpa using hpre.eq_of_length (by simp)
-  · simp only [headPos, h, ↓reduceIte]
-    refine (mayCondition'_of_isHeadAt (isHeadAt_spine_word m j) ?_ ?_).mayCondition
-    · rw [GornAddress.le_def, rootPos, List.replicate_succ]
-      exact (List.prefix_append_right_inj _).mpr (List.cons_prefix_cons.mpr ⟨rfl, List.nil_prefix⟩)
-    · rw [GornAddress.le_def, List.replicate_succ, List.append_assoc]
-      exact (List.prefix_append_right_inj _).mpr (List.cons_prefix_cons.mpr ⟨rfl, List.nil_prefix⟩)
+  have hw := mayCondition'_parent_of_isHeadAt (isHeadAt_spine_word m j) (α := rootPos m j) (by
+    rw [GornAddress.le_def, rootPos, List.replicate_succ]
+    exact (List.prefix_append_right_inj _).mpr (List.cons_prefix_cons.mpr ⟨rfl, List.nil_prefix⟩))
+  rw [GornAddress.mk_append, show (⟨[0]⟩ : GornAddress) = .of 0 from rfl,
+    GornAddress.parent_mul_of] at hw
+  rw [mayCondition_iff_le (show (⟨List.replicate j 1⟩ : GornAddress) ≤ rootPos m j from
+      GornAddress.le_def.2 (List.prefix_append _ _))
+    (fun h ↦ not_isHead_spine m 0 (h _ (by simpa using getElem?_spine (m := m) (le_refl j))))
+    (isMaximalCategory_spine m j) hw.mayCondition, GornAddress.le_def, headPos]
+  split_ifs with h
+  · simp [h, List.append_assoc]
+  · simp only [h, iff_false]
+    intro hpre
+    obtain ⟨l, hl⟩ : ∃ l, j = l + 1 ∧ m + j - k = l := ⟨m + j - k, by
+      have := hpre.length_le; simp at this; omega, rfl⟩
+    rw [hl.2, hl.1] at hpre
+    simpa [List.replicate_succ'] using hpre.eq_of_length (by simp)
 
 end Locality
 
@@ -318,8 +323,8 @@ theorem Synthesis.localTop_eq (s : Synthesis n) (g : Fin n) :
   have hle : min (g : ℕ) s.wordTop ≤ g := min_le_left _ _
   rw [Fin.ext_iff, Fin.val_min, localTop, Fin.val_mk, Nat.findGreatest_eq_iff]
   refine ⟨hle, fun h0 ↦ ?_, fun k hk hkg ↦ ?_⟩
-  · exact (mayCondition_spine_iff (Nat.pos_of_ne_zero h0) (by omega)).mpr le_rfl
-  · rw [Synthesis.tree, mayCondition_spine_iff (by omega) (by omega)]
+  · exact (mayCondition_spine_iff (by omega)).mpr le_rfl
+  · rw [Synthesis.tree, mayCondition_spine_iff (by omega)]
     omega
 
 /-- Realization within the lexeme's word. At grade `g` rules see only the heads that may condition

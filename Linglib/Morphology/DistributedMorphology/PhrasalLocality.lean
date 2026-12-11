@@ -130,6 +130,13 @@ theorem mayCondition'_of_isHeadAt {t : Tree C W} {h α β : GornAddress} (hh : I
     (IsForestOrder.le_total_of_le_of_le hp hα).elim (fun hph ↦ absurd (hph.trans hβ) hpβ)
       hh.mono
 
+theorem mayCondition'_parent_of_isHeadAt {t : Tree C W} {h α : GornAddress} (hh : IsHeadAt t h)
+    (hα : h ≤ α) : MayCondition' t α h.parent :=
+  mayCondition'_iff.mpr fun _ hp hpβ ↦
+    (IsForestOrder.le_total_of_le_of_le hp hα).elim
+      (fun hph ↦ hph.eq_or_lt.elim (· ▸ hh) fun hlt ↦
+        absurd (GornAddress.le_parent_of_lt hlt) hpβ) hh.mono
+
 /-- Under the refined formulation the triggers that may condition a head are the nodes that its
 lowest phrasal ancestor dominates. -/
 theorem mayCondition'_iff_le {t : Tree C W} {α β m : GornAddress} (hm : m ≤ α)
