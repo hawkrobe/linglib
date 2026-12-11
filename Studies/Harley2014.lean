@@ -25,9 +25,11 @@ shows that roots must already be distinct when their items compete, since an ite
 by number would otherwise block every less specified root, and that phonologically individuated
 roots would turn suppletion into rewriting; the caboodle item *cahoot* shows an interpretation
 bound to one frame with no Elsewhere, so a root is not a concept either. `spellout` realizes a
-root at its insertion site, the index with the number of the internal argument below, by the
-Subset Principle over the Hiaki vocabulary; `run_isProperlySuppletive` and `cahoot_interp_gap`
-are the two flanks. Since [a root's form depends on its internal argument
+root at its insertion site by the Subset Principle over the Hiaki vocabulary. The site is read
+off the clause, as the root's own features with those of its sisters below: the internal argument
+is merged as the root's sister and the external argument as the specifier of Voice, so the site
+holds the root's index and the number of the internal argument alone.
+`run_isProperlySuppletive` and `cahoot_interp_gap` are the two flanks. Since [a root's form depends on its internal argument
 alone](##dependsOn_spellout), [suppletion is conditioned ergatively](##isErgative_conditions), an
 ergative–absolutive pattern in a nominative–accusative language that
 [agreement does not follow](##suppletion_not_agreement), and [the suppletive intransitives are
@@ -64,6 +66,7 @@ open DistributedMorphology
 open DistributedMorphology.Allosemy (embedding)
 open Morphology
 open Clause Clause.Arguments
+open PhraseStructure (Tree)
 
 /-! ### List 1: roots as indices -/
 
@@ -82,18 +85,45 @@ def sing : Root := ⟨500⟩
 
 /-! ### The insertion site -/
 
-/-- A root's Vocabulary Items may mention its index and the number of the
-internal argument on the terminal below. -/
+/-- A root terminal bears its index and a DP bears its number. -/
 inductive SiteFeature where
   | root (r : Root)
-  | internal (n : Number)
+  | number (n : Number)
   deriving DecidableEq, Repr
 
-/-- The neighborhood of root `r` in a clause bearing the numbers `c` has the
-internal argument as the terminal below, and the external argument is not in
-the local environment (§3.3). -/
+/-- The clause of root `r` with the arguments `c`. The internal argument is merged as the sister
+of the root and the external argument as the specifier of Voice (§3.3); each terminal is its
+bundle of features. Daughters are listed head first, and their order plays no role. -/
+def clause (c : Arguments Number) (r : Root) : Tree Cat (Finset SiteFeature) :=
+  .node (.head .Voice) (.node (.head .Voice)
+      [.node .root (.terminal .root {.root r} :: (c .internal).toList.map dp),
+        .terminal (.head .Voice) ∅]
+    :: (c .external).toList.map dp)
+where
+  /-- A DP bearing the number `n`. -/
+  dp (n : Number) : Tree Cat (Finset SiteFeature) := .terminal (.head .D) {.number n}
+
+/-- The address of the root in `clause`. -/
+def rootPos : GornAddress := ⟨[0, 0, 0]⟩
+
+/-- The features of the terminal at `β`. -/
+def featuresAt (t : Tree Cat (Finset SiteFeature)) (β : GornAddress) : Finset SiteFeature :=
+  ((t[β]?.bind (·.value.terminal?)).map (·.2)).getD ∅
+
+/-- The neighborhood of root `r` in a clause bearing the numbers `c`: the root's own features,
+and below it the features of its sisters, the local environment of §3.3. -/
 def site (c : Arguments Number) (r : Root) : Neighborhood SiteFeature :=
-  .ofBundle 0 {.root r} ∪ .ofBundle (-1) ((c .internal).toFinset.image .internal)
+  Neighborhood.ofBundle 0 (featuresAt (clause c r) rootPos) ∪
+    (sistersAt (clause c r) rootPos).biUnion fun β ↦
+      Neighborhood.ofBundle (-1) (featuresAt (clause c r) β)
+
+/-- The root's neighborhood holds its index and the number of the internal argument, and nothing
+of the external argument, which is not a sister of the root. -/
+theorem site_eq (c : Arguments Number) (r : Root) : site c r =
+    Neighborhood.ofBundle 0 {.root r} ∪
+      Neighborhood.ofBundle (-1) ((c .internal).toFinset.image .number) := by
+  rcases hi : c .internal with _ | n <;> rcases he : c .external with _ | m <;>
+    simp only [site, clause, hi, he] <;> rfl
 
 /-! ### List 2: the suppletive Vocabulary Items -/
 
@@ -101,7 +131,7 @@ def site (c : Arguments Number) (r : Root) : Neighborhood SiteFeature :=
 singular internal argument below and the Elsewhere form. -/
 def suppletive (r : Root) (sgForm elseForm : String) :
     RuleSet (VocabularyItem SiteFeature String) :=
-  [⟨{(0, .root r), (-1, .internal .singular)}, sgForm⟩, {.root r} ⟷ elseForm]
+  [⟨{(0, .root r), (-1, .number .singular)}, sgForm⟩, {.root r} ⟷ elseForm]
 
 /-- The Hiaki suppletive vocabulary of (3a), (3f), (3g). -/
 def vocabulary : RuleSet (VocabularyItem SiteFeature String) :=
@@ -142,8 +172,8 @@ theorem run_two_forms :
 
 -- §2.1
 theorem index_local (c : Arguments Number) : spellout c sing = none := by
-  unfold spellout site
-  rcases h : c .internal with _ | n
+  rw [spellout, site_eq]
+  rcases c .internal with _ | n
   · rfl
   · cases n <;> rfl
 
@@ -151,7 +181,7 @@ theorem index_local (c : Arguments Number) : spellout c sing = none := by
 
 -- §3.3
 theorem dependsOn_spellout : DependsOn spellout {.internal} := fun _ _ h ↦
-  funext fun _ ↦ by simp only [spellout, site, h .internal rfl]
+  funext fun _ ↦ by simp only [spellout, site_eq, h .internal rfl]
 
 /-- **The suppletive intransitives are unaccusative** (§3.3): an argument whose number conditions
 the form of a root is internal. -/

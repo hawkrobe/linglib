@@ -30,11 +30,13 @@ into a context, which carries its positions along.
   formulations of locality.
 * `DistributedMorphology.Strands`, `DistributedMorphology.Includes`: a proform of a category
   strands one node from another, or includes it.
+* `DistributedMorphology.sistersAt`: the sisters of a node.
 
 ## Main statements
 
 * `DistributedMorphology.mayCondition'_of_isHeadAt`: within a complex head everything may
   condition everything under the refined formulation.
+* `DistributedMorphology.mayCondition'_of_mem_sistersAt`: a sister of a head may condition it.
 * `DistributedMorphology.mayCondition'_iff_le`: under the refined formulation a head is conditioned
   from within its lowest phrasal ancestor and from nowhere else.
 * `DistributedMorphology.mayCondition'_iff_forall_not_strands`: a trigger may condition a head
@@ -139,6 +141,32 @@ theorem mayCondition'_iff_le {t : Tree C W} {α β m : GornAddress} (hm : m ≤ 
 /-- A proform of category `X` may stand for the node at `p` when it is a phrase of category `X`. -/
 def Replaceable (X : C) (t : Tree C W) (p : GornAddress) : Prop :=
   ∃ s ∈ t[p]?, ¬ Tree.IsHead s ∧ s.value.cat = X
+
+/-- The sisters of the node at `α`, the other daughters of its mother. A sister is the most local
+phrasal trigger: [harley-2014] takes the DP that conditions a suppletive root to be merged as the
+root's sister. -/
+def sistersAt (t : Tree C W) (α : GornAddress) : Finset GornAddress :=
+  if α = ⊥ then ∅ else
+    ((Finset.range ((t[α.parent]?.map (·.children.length)).getD 0)).image
+      (α.parent * .of ·)).erase α
+
+theorem parent_eq_of_mem_sistersAt {t : Tree C W} {α β : GornAddress} (h : β ∈ sistersAt t α) :
+    β.parent = α.parent := by
+  unfold sistersAt at h
+  split_ifs at h
+  · simp at h
+  · obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 (Finset.mem_of_mem_erase h)
+    exact GornAddress.parent_mul_of _ _
+
+/-- A sister of a head may condition it under either formulation: only the head itself dominates
+it and not its sister. -/
+theorem mayCondition'_of_mem_sistersAt {t : Tree C W} {α β : GornAddress} (hα : IsHeadAt t α)
+    (h : β ∈ sistersAt t α) : MayCondition' t α β :=
+  mayCondition'_iff.2 fun p hp hpβ ↦ by
+    rcases hp.eq_or_lt with rfl | hlt
+    · exact hα
+    · exact absurd ((GornAddress.le_parent_of_lt hlt).trans
+        (parent_eq_of_mem_sistersAt h ▸ β.parent_le)) hpβ
 
 /-- A proform of category `X` strands the node at `β` from the node at `α` when it may stand for a
 phrase that contains `α` and not `β`. -/
