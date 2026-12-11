@@ -472,6 +472,13 @@ theorem volitionalActionConstraint_persuasion :
     VolitionalActionConstraint persuasion ⊥ .G .D .WD := by
   decide
 
+/-- In the persuasion dynamics the song is not causally necessary for the dancing relative to the
+empty background: the supersituation settling the wish to dance reaches the dancing and leaves the
+song open. -/
+theorem not_causallyNecessary_persuasion :
+    ¬ persuasion.CausallyNecessary (· ≤ ·) ⊥ .G true .D true := fun h ↦
+  absurd (h.2.2 [.WD ← true] (by decide) (by decide) (by decide)) (by decide)
+
 /-! #### The coercive implication (39)
 
 The children make a free decision to dance when they have a real option to do otherwise: Gurung's
