@@ -25,7 +25,7 @@ after the first step (`IsTight.lintegral_length`).
 
 ## Implementation notes
 
-* The product criterion behind `isTight_iff` is `ENNReal.hasProd_one_sub_zero_iff`,
+* The product criterion behind `isTight_iff` is `ENNReal.tprod_one_sub_eq_zero_iff`,
   [du-etal-2023]'s Corollary 4.6 extended to factors that may vanish.
 * [du-etal-2023] count steps from one, so their conditional end probability at step `t` is
   `eosHazard (t - 1)`. Where survival is zero the ratio is `0` by the convention of `ℝ≥0∞`
@@ -165,15 +165,18 @@ theorem survival_succ_eq_sub (n : ℕ) : M.survival (n + 1) = M.survival n - M.s
 
 theorem sum_range_stopProb_add_survival (n : ℕ) :
     ∑ k ∈ range n, M.stopProb k + M.survival n = 1 := by
-  simp_rw [stopProb_eq_sub]
-  exact (ENNReal.sum_range_sub_succ_add M.survival_antitone n).trans M.survival_zero
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [sum_range_succ, add_assoc, add_comm (M.stopProb n), survival_succ_add_stopProb, ih]
 
 /-- The string probabilities and the limit of survival sum to one: the mass a model does not give
 to strings is the probability of never ending. -/
 theorem tsum_stringProb_add_iInf_survival : ∑' x, M.stringProb x + ⨅ n, M.survival n = 1 := by
   rw [tsum_stringProb]
-  simp_rw [stopProb_eq_sub]
-  exact (ENNReal.tsum_sub_succ_add_iInf M.survival_antitone (by simp)).trans M.survival_zero
+  exact tendsto_nhds_unique
+    ((ENNReal.tendsto_nat_tsum _).add (tendsto_atTop_iInf M.survival_antitone))
+    (by simp_rw [M.sum_range_stopProb_add_survival]; exact tendsto_const_nhds)
 
 theorem isTight_iff_iInf_survival_eq_zero : M.IsTight ↔ ⨅ n, M.survival n = 0 := by
   have h := M.tsum_stringProb_add_iInf_survival
@@ -202,7 +205,9 @@ theorem eosHazard_le_one (n : ℕ) : M.eosHazard n ≤ 1 :=
   ENNReal.div_le_of_le_mul (by rw [one_mul]; exact M.stopProb_le_survival n)
 
 theorem survival_succ (n : ℕ) : M.survival (n + 1) = M.survival n * (1 - M.eosHazard n) := by
-  rw [eosHazard, stopProb_eq_sub, ENNReal.mul_one_sub_sub_succ_div M.survival_antitone (by simp)]
+  rw [survival_succ_eq_sub, eosHazard, ENNReal.mul_sub fun _ _ ↦ M.survival_ne_top n, mul_one,
+    ENNReal.mul_div_cancel' (fun h ↦ nonpos_iff_eq_zero.1 (h ▸ M.stopProb_le_survival n))
+      fun h ↦ absurd h (M.survival_ne_top n)]
 
 theorem survival_eq_prod (n : ℕ) : M.survival n = ∏ k ∈ range n, (1 - M.eosHazard k) := by
   induction n with
@@ -220,8 +225,7 @@ theorem iInf_survival_eq_tprod : ⨅ n, M.survival n = ∏' n, (1 - M.eosHazard 
 sum ([du-etal-2023], Theorem 4.7). -/
 theorem isTight_iff : M.IsTight ↔ (∃ n, M.eosHazard n = 1) ∨ ∑' n, M.eosHazard n = ∞ := by
   rw [isTight_iff_iInf_survival_eq_zero, iInf_survival_eq_tprod,
-    ← (ENNReal.multipliable_of_le_one fun _ ↦ tsub_le_self).hasProd_iff,
-    ENNReal.hasProd_one_sub_zero_iff]
+    ENNReal.tprod_one_sub_eq_zero_iff]
   simp_rw [(M.eosHazard_le_one _).ge_iff_eq]
 
 /-- An end probability of at least `c n` after every prefix of length `n` bounds survival by the
@@ -267,7 +271,7 @@ theorem isTight_iff_of_next_none_eq {e : ℕ → ℝ≥0∞}
     (he : ∀ x : List α, M.next x {none} = e x.length) (he1 : ∀ n, e n ≤ 1) :
     M.IsTight ↔ (∃ n, e n = 1) ∨ ∑' n, e n = ∞ := by
   rw [isTight_iff_tendsto_survival, funext (M.survival_eq_prod_of_next_none_eq he),
-    ← ENNReal.hasProd_iff_tendsto_nat fun _ ↦ tsub_le_self, ENNReal.hasProd_one_sub_zero_iff]
+    ← (ENNReal.multipliable_of_le_one fun _ ↦ tsub_le_self).hasProd_iff_tendsto_nat, ENNReal.hasProd_one_sub_zero_iff]
   simp_rw [(he1 _).ge_iff_eq]
 
 /-- An end probability of at least `c` after every prefix makes survival decay geometrically. -/
