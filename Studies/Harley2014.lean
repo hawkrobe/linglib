@@ -92,8 +92,8 @@ inductive SiteFeature where
 /-- The neighborhood of root `r` in a clause bearing the numbers `c` has the
 internal argument as the terminal below, and the external argument is not in
 the local environment (§3.3). -/
-def site (c : Arguments Number) (r : Root) : Neighborhood (Finset SiteFeature) :=
-  ⟨{.root r}, ((c .internal).map fun n ↦ ({.internal n} : Finset SiteFeature)).toList, []⟩
+def site (c : Arguments Number) (r : Root) : Neighborhood SiteFeature :=
+  .ofBundle 0 {.root r} ∪ .ofBundle (-1) ((c .internal).toFinset.image .internal)
 
 /-! ### List 2: the suppletive Vocabulary Items -/
 
@@ -189,7 +189,7 @@ def cahoot : Root := ⟨548⟩
 /-- The List-3 entry of √548: "a conspiracy" in the frame of (16), recorded by
 its categorizing head, and no Elsewhere. -/
 def cahootLF : RuleSet (VocabularyItem Allosemy.Feature String) :=
-  [⟨(embedding {.cat .n}).toFinset, "a conspiracy"⟩]
+  [⟨embedding {.cat .n}, "a conspiracy"⟩]
 
 theorem cahoot_no_elsewhere : winner? cahootLF ∅ = none := by decide
 
@@ -219,7 +219,7 @@ theorem run_isProperlySuppletive : realization.IsProperlySuppletive run := by
   rw [hsg, hpl, ne_eq, Finset.singleton_inj]; decide
 
 /-- The List-3 realization of √548, its interpretation in each neighborhood. -/
-def cahootHead : Morphology.Realization Unit (Neighborhood (Finset Allosemy.Feature)) String :=
+def cahootHead : Morphology.Realization Unit (Neighborhood Allosemy.Feature) String :=
   toRealization cahootLF fun _ n ↦ n
 
 /-- The idiom's root is interpreted only inside its frame, so elsewhere it fails licensing rather

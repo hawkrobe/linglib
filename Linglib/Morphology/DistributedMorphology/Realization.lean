@@ -42,12 +42,12 @@ open Morphology
 section Realization
 
 variable {F E R Ctx : Type*} [DecidableEq F] {items : RuleSet (VocabularyItem F E)}
-  {site : R → Ctx → Neighborhood (Finset F)} {r : R}
+  {site : R → Ctx → Neighborhood F} {r : R}
 
 /-- The realization by `items` inserts at each index and context the exponent the Subset Principle
 selects in the neighborhood `site r c`. -/
 def toRealization (items : RuleSet (VocabularyItem F E))
-    (site : R → Ctx → Neighborhood (Finset F)) : Morphology.Realization R Ctx E :=
+    (site : R → Ctx → Neighborhood F) : Morphology.Realization R Ctx E :=
   items.toRealization VocabularyItem.specificity site
 
 @[simp] theorem toRealization_realize (r : R) (c : Ctx) :

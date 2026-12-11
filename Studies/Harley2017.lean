@@ -212,13 +212,13 @@ def vocabulary (ρ : Root) : RuleSet (VocabularyItem (Feature ⊕ Root) Exponent
 
 section Neighborhood
 
-variable {n : Neighborhood Terminal}
+variable {n : Neighborhood (Feature ⊕ Root)}
 
 theorem applies_lexicalItem_iff : Applies (lexicalItem ρ) n ↔
-    Sum.inl Feature.v ∈ n.focus ∧ Sum.inl Feature.caus ∈ n.focus ∧ Sum.inr ρ ∈ n.nth (-1) := by
-  simp [VocabularyItem.applies_iff, lexicalItem, Neighborhood.mem_def]
+    (0, .inl .v) ∈ n ∧ (0, .inl .caus) ∈ n ∧ (-1, .inr ρ) ∈ n := by
+  simp [VocabularyItem.applies_iff, lexicalItem, Finset.insert_subset_iff]
 
-theorem applies_dirItem_iff : Applies dirItem n ↔ Sum.inl Feature.caus ∈ n.focus := by
+theorem applies_dirItem_iff : Applies dirItem n ↔ (0, .inl .caus) ∈ n := by
   simp [dirItem]
 
 private theorem vocabulary_pairwise (ρ : Root) :
@@ -232,10 +232,10 @@ private theorem vocabulary_pairwise (ρ : Root) :
   simpa [vocabulary] using (VocabularyItem.specificity_lt_of_applySet_ssubset hlt).le
 
 -- the allomorph of `ρ` where it applies, *-DIr* at any other terminal bearing [+CAUS]
-theorem subsetPrinciple_vocabulary (ρ : Root) (n : Neighborhood Terminal) :
+theorem subsetPrinciple_vocabulary (ρ : Root) (n : Neighborhood (Feature ⊕ Root)) :
     subsetPrinciple (vocabulary ρ) n =
       if Applies (lexicalItem ρ) n then some (.lexical ρ)
-      else if Sum.inl Feature.caus ∈ n.focus then some .dir else none := by
+      else if (0, .inl .caus) ∈ n then some .dir else none := by
   rw [subsetPrinciple_eq_head?_applicable (vocabulary_pairwise ρ)]
   by_cases hl : Applies (lexicalItem ρ) n <;> by_cases hd : Applies dirItem n <;>
     simp [RuleSet.applicable, vocabulary, hl, hd, ← applies_dirItem_iff] <;> rfl
@@ -251,26 +251,27 @@ def exponents (ρ ρ' : Root) (fv : Finset Feature) (bs : List (List Projection)
 @[simp] theorem length_exponents : (exponents ρ ρ' fv bs).length = bs.length + 1 := by
   simp [exponents, word]
 
-private theorem getElem?_word_zero : (word ρ' fv bs)[0]? = some {.inr ρ'} := rfl
+private theorem getD_word_succ {k : ℕ} (hb : bs[k]? = some b) :
+    (word ρ' fv bs).getD (k + 1) ∅ = terminal fv b := by
+  simp [word, List.getD_eq_getElem?_getD, hb]
 
-private theorem getElem?_word_succ (k : ℕ) :
-    (word ρ' fv bs)[k + 1]? = bs[k]?.map (terminal fv) := by
-  simp [word]
+private theorem inr_mem_getD_word {k : ℕ} :
+    Sum.inr ρ ∈ (word ρ' fv bs).getD k ∅ ↔ k = 0 ∧ ρ' = ρ := by
+  rcases k with _ | k
+  · simp [word, eq_comm]
+  · rcases h : bs[k]? with _ | b <;> simp [word, List.getD_eq_getElem?_getD, h]
 
-private theorem subsetPrinciple_around_word {k : ℕ} (hk : k ≤ bs.length) (b : List Projection) :
-    subsetPrinciple (vocabulary ρ)
-        (Neighborhood.around (word ρ' fv bs) (k + 1) (terminal fv b)) =
+private theorem subsetPrinciple_around_word {k : ℕ} (hb : bs[k]? = some b) :
+    subsetPrinciple (vocabulary ρ) (Neighborhood.around (word ρ' fv bs) (k + 1)) =
       if k = 0 ∧ ρ' = ρ ∧ Projection.v ∈ b ∧ ∃ y ∈ b, Feature.caus ∈ y.features fv then
         some (.lexical ρ)
       else if ∃ y ∈ b, Feature.caus ∈ y.features fv then some .dir else none := by
-  have hk' : k < (word ρ' fv bs).length := by simp [word]; omega
-  have hρ : Sum.inr ρ ∈ (word ρ' fv bs)[k] ↔ k = 0 ∧ ρ' = ρ := by
-    rcases k with _ | k
-    · simp only [word, List.getElem_cons_zero, Finset.mem_singleton, Sum.inr.injEq, true_and]
-      exact eq_comm
-    · simp [word]
-  simp only [subsetPrinciple_vocabulary, applies_lexicalItem_iff, Neighborhood.focus_around,
-    Neighborhood.nth_neg_one_around _ _ hk', hρ, inl_v_mem_terminal]
+  have hρ : ((-1 : ℤ), Sum.inr ρ) ∈ Neighborhood.around (word ρ' fv bs) (k + 1) ↔
+      k = 0 ∧ ρ' = ρ := by
+    rw [show (-1 : ℤ) = (k : ℤ) - (k + 1 : ℕ) by omega, Neighborhood.mem_around_sub,
+      inr_mem_getD_word]
+  simp only [subsetPrinciple_vocabulary, applies_lexicalItem_iff, Neighborhood.mem_around_zero,
+    getD_word_succ hb, hρ, inl_v_mem_terminal]
   simp only [inl_mem_terminal]
   split_ifs <;> first | rfl | grind
 
@@ -284,14 +285,12 @@ theorem exponents_eq (ρ ρ' : Root) (fv : Finset Feature) (bs : List (List Proj
       else if ∃ y ∈ b, Feature.caus ∈ y.features fv then some .dir else none := by
   refine List.ext_getElem? fun i ↦ ?_
   rcases i with _ | k
-  · simp [exponents, Neighborhood.along, getElem?_word_zero, subsetPrinciple_vocabulary,
+  · simp [exponents, Neighborhood.along, word, subsetPrinciple_vocabulary,
       applies_lexicalItem_iff]
-  · simp only [exponents, Neighborhood.along, List.getElem?_map, List.getElem?_mapIdx,
-      getElem?_word_succ, List.getElem?_cons_succ, Option.map_map]
-    rcases h : bs[k]? with _ | b
-    · rfl
-    · simp only [Option.map_some, Function.comp_apply,
-        subsetPrinciple_around_word (List.getElem?_eq_some_iff.1 h).1.le]
+  · rcases lt_or_ge k bs.length with hk | hk
+    · simpa [exponents, Neighborhood.along, hk, word] using
+        subsetPrinciple_around_word (ρ := ρ) (ρ' := ρ') (fv := fv) (List.getElem?_eq_getElem hk)
+    · simp [exponents, Neighborhood.along, word, hk]
 
 -- the allomorph of the root appears iff the lowest head bears v and [+CAUS]
 theorem lexical_mem_exponents_iff : some (.lexical ρ) ∈ exponents ρ ρ fv bs ↔
