@@ -64,6 +64,12 @@ variable {nd : Definite Ctx W E} {scope : E → W → Prop} {c : Ctx} {w : W}
     nd.toTrivalent scope c w = .false ↔ ∃ e ∈ nd c w, ¬ scope e w :=
   presupOfReferent_eq_false_iff
 
+/-- Negating the scope of a definite negates the sentence and leaves its presupposition, so
+negation takes no scope with respect to a definite. -/
+theorem toTrivalent_not :
+    nd.toTrivalent (fun e w ↦ ¬ scope e w) c w = (nd.toTrivalent scope c w)ᶜ :=
+  presupOfReferent_not
+
 end Values
 
 /-! ### Variables -/
