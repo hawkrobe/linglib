@@ -13,8 +13,7 @@ trigger into the target's complex head. Bobaljik and Harley's refinement lets no
 projection at all intervene, which renders specifiers non-local, so that a head is local only to
 the material of its complex head and to its complement; within a complex head the refinement
 changes nothing. The boundaries crossed going from the target to the trigger are the nodes that
-dominate the target but not the trigger. The word-internal domains of cycles and pruning are in
-`Locality.lean`.
+dominate the target but not the trigger.
 
 A proform stands for a phrase of its category, so it strands one node from another when a phrase
 of its category separates them. The refined formulation is the absence of every such phrase: a
