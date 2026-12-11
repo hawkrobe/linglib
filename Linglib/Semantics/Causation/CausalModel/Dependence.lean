@@ -27,10 +27,12 @@ open with `s' ⊨ e = y` has `s' ⊨ c = x`.
 
 * `CausalModel.CausallySufficient.reflTransGen`, `CausalModel.CausallyNecessary.reflTransGen`:
   a cause sufficient or necessary for an effect is its ancestor
-* `CausalModel.CausallySufficient.solve_eq`: in every context where the background holds, a
-  sufficient cause brings its effect about
+* `CausalModel.CausallySufficient.entails`: a background with a sufficient cause added entails
+  the effect
 * `CausalModel.CausallyNecessary.solve_eq`: when only the roots read the context, an effect
   occurs only with its necessary cause in every context where the background holds
+* `CausalModel.CausallyNecessary.solve_intervene_ne`: when only the roots read the context,
+  holding the background and a necessary cause at another value, the effect fails
 
 ## Implementation notes
 
@@ -111,11 +113,11 @@ context where the background holds. -/
 variable [∀ v, Nonempty (α v)] {s : ∀ v, Part (α v)} {c : V} {x : α c} {e : V} {y : α e}
   {u : U}
 
-/-- A cause sufficient for an effect relative to a background brings the effect about in every
-context where the background and the cause hold. -/
-theorem CausallySufficient.solve_eq (h : M.CausallySufficient s c x e y) (hu : u ∈ M.contexts s)
-    (hc : M.solve u c = x) : M.solve u e = y :=
-  h.2.solve_eq (mem_contexts_update hu hc)
+/-- A background with a cause sufficient for an effect added entails the effect: the effect
+occurs in every context where the background and the cause hold. -/
+theorem CausallySufficient.entails (h : M.CausallySufficient s c x e y) :
+    M.Entails (Function.update s c (Part.some x)) e y :=
+  h.2.entails
 
 /-- When the context reaches the model only at its roots, a cause necessary for an effect, over
 supersituations that include the consistent ones, holds in every context where the background and
@@ -166,6 +168,69 @@ theorem CausallyNecessary.solve_eq [M.ContextAtRoots]
       · obtain ⟨z, hz⟩ := Part.ne_bot_iff_exists.1 hsv
         exact ⟨z, (causallyEntails_iff.2 (.inl hz)).mono hset⟩
   exact (hall t (hr t hset) hte (he ▸ causallyEntails_solve hroot hut e)).solve_eq hut
+
+/-- When the context reaches the model only at its roots, an effect does not occur without a
+cause necessary for it over every supersituation: holding the background, and the cause at another
+value, the effect fails in every context. -/
+theorem CausallyNecessary.solve_intervene_ne [M.ContextAtRoots] [∀ v, Decidable (s v).Dom]
+    (h : M.CausallyNecessary (· ≤ ·) s c x e y) (hc : s c = ⊥) {x' : α c} (hx' : x' ≠ x) (u : U) :
+    (M.intervene (Function.update s c (Part.some x'))).solve u e ≠ y := by
+  classical
+  intro he
+  obtain ⟨hne, ⟨s', hs', hs'e, hent'⟩, hall⟩ := h
+  have hec : e ≠ c := fun hec ↦ by
+    subst hec
+    exact Part.some_ne_bot (le_bot_iff.1 (hs'e ▸ (Function.update_self e (Part.some x) s ▸ hs' e)))
+  have hse : s e = ⊥ :=
+    le_bot_iff.1 (hs'e ▸ (Function.update_of_ne hec (Part.some x) s ▸ hs' e))
+  have hpar : ∃ w, M.graph.Adj w e := by
+    by_contra hroot
+    exact hne ((causallyEntails_root_iff (not_exists.1 hroot) hse).2
+      ((causallyEntails_root_iff (not_exists.1 hroot) hs'e).1 hent'))
+  set s₁ : ∀ v, Part (α v) := Function.update s c (Part.some x') with hs₁
+  -- settle every root the intervention leaves open at its value in the intervened world
+  set t : ∀ v, Part (α v) := fun v ↦
+    if s₁ v = ⊥ ∧ ∀ w, ¬ M.graph.Adj w v then Part.some ((M.intervene s₁).solve u v) else s₁ v
+    with ht
+  have hs₁e : s₁ e = ⊥ := by rw [hs₁, Function.update_of_ne hec]; exact hse
+  have hs₁c : s₁ c = Part.some x' := by rw [hs₁, Function.update_self]
+  have hss : s ≤ s₁ := fun v ↦ by
+    by_cases hv : v = c
+    · subst hv; rw [hc]; exact bot_le
+    · rw [hs₁, Function.update_of_ne hv]
+  have hte : t e = ⊥ := by
+    simp only [ht]; split_ifs with hcond
+    · exact (hpar.elim fun w hw ↦ hcond.2 w hw).elim
+    · exact hs₁e
+  have htc : t c = Part.some x' := by
+    simp only [ht]; split_ifs with hcond
+    · exact absurd (hs₁c.symm.trans hcond.1) Part.some_ne_bot
+    · exact hs₁c
+  have hle : s ≤ t := fun v ↦ by
+    simp only [ht]; split_ifs with hcond
+    · exact (hss v).trans (hcond.1.le.trans bot_le)
+    · exact hss v
+  have hdev := causallyEntails_solve_intervene (M := M) (t := t) (s' := s₁) (u := u)
+    (fun v ↦ by
+      simp only [ht]; split_ifs
+      · exact le_rfl
+      · rcases Part.eq_none_or_eq_some (s₁ v) with h0 | ⟨a, ha⟩
+        · rw [h0]; exact bot_le
+        · rw [ha, solve_intervene_of_eq_some ha])
+    (fun v hv ↦ by
+      have htv : t v ≠ ⊥ := by
+        simp only [ht]; split_ifs with hcond
+        · exact Part.some_ne_bot
+        · exact fun h0 ↦ hcond ⟨h0, hv⟩
+      obtain ⟨a, ha⟩ := Part.ne_bot_iff_exists.1 htv
+      exact ⟨a, causallyEntails_iff.2 (.inl ha)⟩)
+    (fun v hv ↦ by
+      simp only [ht] at hv; split_ifs at hv with hcond
+      · exact absurd hv Part.some_ne_bot
+      · exact hv) e
+  rcases causallyEntails_iff.1 (hall t hle hte (he ▸ hdev)) with h | ⟨h, -⟩
+  · exact hx' (Part.some_injective (htc.symm.trans h))
+  · exact Part.some_ne_bot (htc.symm.trans h)
 
 end Contexts
 

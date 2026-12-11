@@ -58,8 +58,9 @@ an intervention settles, in every context under that intervention
   consistent supersituations are the extensions along which the strict development is monotone
 * `CausalModel.CausallyEntails.parent_eq`: a settled variable settles each parent to the value
   its equation needs
-* `CausalModel.causallyEntails_solve`: when only the roots read the context, an observation
-  whose development settles every root develops to the actual world of its contexts
+* `CausalModel.causallyEntails_solve_intervene`, `CausalModel.causallyEntails_solve`: when only
+  the roots read the context, a situation whose development settles every root develops to the
+  world an intervention it includes brings about, and so to the actual world of its contexts
 * `CausalModel.forced_iff_iterate_card`, `CausalModel.causallyEntails_iff_iterate_card`: in a
   finite model each development is its round iterated once per variable, so that `decide`
   evaluates it
@@ -282,6 +283,9 @@ theorem CausallyEntails.solve_eq (h : M.CausallyEntails s v x) {u : U}
     (hu : u ∈ M.contexts s) : M.solve u v = x :=
   (Forced.of_causallyEntails h).solve_eq hu
 
+theorem CausallyEntails.entails (h : M.CausallyEntails s v x) : M.Entails s v x :=
+  fun _ hu ↦ h.solve_eq hu
+
 section Intervention
 
 variable [∀ v, Decidable (s v).Dom]
@@ -304,25 +308,41 @@ theorem CausallyEntails.solve_intervene_eq (h : M.CausallyEntails s v x) (u : U)
 
 end Intervention
 
+/-- When the context reaches the model only at its roots, a situation that settles what an
+intervention holds, and whose development settles every root, develops to the world the
+intervention brings about in a context whose world it is part of. -/
+theorem causallyEntails_solve_intervene [M.ContextAtRoots] {t s' : ∀ v, Part (α v)}
+    [∀ v, Decidable (s' v).Dom] {u : U}
+    (ht : t ≤ fun v ↦ Part.some ((M.intervene s').solve u v))
+    (hroot : ∀ v, (∀ w, ¬ M.graph.Adj w v) → ∃ z, M.CausallyEntails t v z)
+    (hs : ∀ v, t v = ⊥ → s' v = ⊥) (v : V) :
+    M.CausallyEntails t v ((M.intervene s').solve u v) := by
+  induction v using hM.induction with
+  | _ v ih =>
+    rcases eq_or_ne (t v) ⊥ with htv | htv
+    · by_cases hpar : ∃ w, M.graph.Adj w v
+      · refine causallyEntails_iff.2 (.inr ⟨htv, fun w hw ↦ ⟨_, ih w hw⟩, fun u' y hy ↦ ?_⟩)
+        obtain ⟨w, hw⟩ := hpar
+        rw [M.dependsOn_eqn v u' fun w (hw : M.graph.Adj w v) ↦ hy w hw _ (ih w hw),
+          ContextAtRoots.eqn_eq_of_adj hw u' u]
+        exact (solve_intervene_of_eq_bot (hs v htv)).symm
+      · obtain ⟨z, hz⟩ := hroot v (not_exists.1 hpar)
+        rw [solve_intervene_of_eq_bot (hs v htv),
+          (causallyEntails_root_iff (not_exists.1 hpar) htv).1 hz]
+        exact hz
+    · obtain ⟨a, ha⟩ := Part.ne_bot_iff_exists.1 htv
+      exact Part.some_le_some.1 (ha ▸ ht v) ▸ causallyEntails_iff.2 (.inl ha)
+
 /-- When the context reaches the model only at its roots, an observation whose development settles
 every root develops, in a context where it holds, to that context's actual world. -/
 theorem causallyEntails_solve [M.ContextAtRoots] {u : U}
     (hs : ∀ v, (∀ w, ¬ M.graph.Adj w v) → ∃ z, M.CausallyEntails s v z)
-    (hu : u ∈ M.contexts s) : ∀ v, M.CausallyEntails s v (M.solve u v) := by
-  intro v
-  induction v using hM.induction with
-  | _ v ih =>
-    by_cases hpar : ∃ w, M.graph.Adj w v
-    · rcases eq_or_ne (s v) ⊥ with hsv | hsv
-      · refine causallyEntails_iff.2 (.inr ⟨hsv, fun w hw ↦ ⟨_, ih w hw⟩, fun u' y hy ↦ ?_⟩)
-        obtain ⟨w, hw⟩ := hpar
-        rw [M.dependsOn_eqn v u' fun w (hw : M.graph.Adj w v) ↦ hy w hw _ (ih w hw),
-          ContextAtRoots.eqn_eq_of_adj hw u' u]
-        exact (solve_apply u _).symm
-      · obtain ⟨a, ha⟩ := Part.ne_bot_iff_exists.1 hsv
-        exact (causallyEntails_iff.2 (.inl ha)).solve_eq hu ▸ causallyEntails_iff.2 (.inl ha)
-    · obtain ⟨z, hz⟩ := hs v (not_exists.1 hpar)
-      exact hz.solve_eq hu ▸ hz
+    (hu : u ∈ M.contexts s) (v : V) : M.CausallyEntails s v (M.solve u v) := by
+  classical
+  have hb : (M.intervene ⊥).solve u = M.solve u := solve_intervene_eq_iff.2 bot_le
+  have h := causallyEntails_solve_intervene (s' := ⊥) (u := u) (by rw [hb]; exact hu) hs
+    (fun _ _ ↦ rfl) v
+  rwa [hb] at h
 
 theorem Forced.unique [Nonempty U] {y : α v} (hx : M.Forced s v x) (hy : M.Forced s v y) :
     x = y := by

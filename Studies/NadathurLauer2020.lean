@@ -78,7 +78,7 @@ variable {M}
 /-- *Make* entails that the effect occurs (footnote 20). -/
 theorem Make.solve_eq {s : ∀ v, Part (α v)} {u : U} {c : V} {x : α c} {e : V} {y : α e}
     (h : Make M s u c x e y) (hu : u ∈ M.contexts s) : M.solve u e = y :=
-  h.1.solve_eq (contexts_anti (update_le_self_iff.2 bot_le) hu) h.2
+  h.1.entails (mem_contexts_update (contexts_anti (update_le_self_iff.2 bot_le) hu) h.2)
 
 /-- Where only the roots of the dynamics read the context, *cause* holds exactly when the cause is
 necessary and the effect occurs: the occurrence of the cause follows, as the occurrence of the
@@ -89,6 +89,16 @@ theorem cause_iff [M.ContextAtRoots] {s : ∀ v, Part (α v)} {u : U} {c : V} {x
       M.CausallyNecessary (· ≤ ·) (Function.update s c ⊥) c x e y ∧ M.solve u e = y :=
   ⟨fun h ↦ ⟨h.1, h.2.2⟩, fun h ↦ ⟨h.1, h.1.solve_eq (fun _ ht ↦ ht.1)
     (contexts_anti (update_le_self_iff.2 bot_le) hu) h.2, h.2⟩⟩
+
+/-- Where only the roots of the dynamics read the context, *cause* entails that the effect would
+not have occurred without the cause: holding the background, and the cause at another value, the
+effect fails in every context. -/
+theorem Cause.solve_intervene_ne [M.ContextAtRoots] {s : ∀ v, Part (α v)}
+    [∀ v, Decidable (s v).Dom] {u : U} {c : V} {x : α c} {e : V} {y : α e}
+    (h : Cause M s u c x e y) {x' : α c} (hx' : x' ≠ x) (u' : U) :
+    (M.intervene (Function.update s c (Part.some x'))).solve u' e ≠ y := by
+  simpa only [Function.update_idem] using
+    h.1.solve_intervene_ne (Function.update_self c ⊥ s) hx' u'
 
 variable [Fintype U] [Inhabited U] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)] [Fintype V]
   [DecidableRel M.graph.Adj] [∀ v, Fintype (α v)]
@@ -233,6 +243,11 @@ theorem cause : Cause fireModel s_b actual .P true .F true :=
   (cause_iff (by decide)).2 ⟨⟨by decide,
     ⟨[.D ← true, .G ← true, .P ← true, .L ← true], by decide, by decide, by decide⟩,
     fun _ _ ↦ power_of_fire⟩, by decide⟩
+
+/-- Had the power not been restored, the field would not have burned. -/
+theorem not_fire_of_not_power (u : Context) :
+    (fireModel.intervene (Function.update s_b .P (Part.some false))).solve u .F ≠ true :=
+  cause.solve_intervene_ne (by decide) u
 
 theorem make_of_line_down : Make fireModel s_b1 actual .P true .F true := by decide
 
