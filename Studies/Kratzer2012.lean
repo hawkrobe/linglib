@@ -3,8 +3,8 @@ module
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-public import Linglib.Semantics.Modality.Necessity
-public import Linglib.Semantics.Modality.ComparativeLikelihood
+public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
+public import Linglib.Logic.ComparativeProbability.WorldOrdering
 
 /-!
 # Kratzer (2012): Modals and Conditionals
@@ -31,12 +31,12 @@ The chapter's revised comparative possibility (§2.4) compares two propositions 
 where they differ. Along a ranking of worlds without ties, the probability measures that preserve
 it are exactly those in which each world outweighs all worse worlds together, and Kratzer's toy
 measure, giving the world `wᵢ` the probability `2ⁱ/15`, is one of them. Once two worlds are
-unranked and a third is not above them, no measure giving that third world weight preserves it, as
-the chapter observes for ties. Under the Limit Assumption a ranking without ties has a single best
-world, so necessity and possibility collapse (§2.5). With a tie they come apart. The necessary
-propositions are then those necessary however the tie is resolved, a supervaluation that Stalnaker
-proposed for counterfactuals, and the merely possible ones are those holding at exactly one of the
-tied best worlds.
+unranked and a third is not above them the comparison is no longer transitive, so no measure
+preserves it; the chapter observes this of its own measure for a ranking with a tie. Under the
+Limit Assumption a ranking without ties has a single best world, so necessity and possibility
+collapse (§2.5). With a tie they come apart. The necessary propositions are then those necessary
+however the tie is resolved, a supervaluation that Stalnaker proposed for counterfactuals, and the
+merely possible ones are those holding at exactly one of the tied best worlds.
 
 ## Implementation notes
 
@@ -69,7 +69,6 @@ open scoped PremiseOrdering
 
 namespace Kratzer2012
 
-open Modality
 
 /-- A world records whether Roger was elected chief and whether the rumor that he was exists. -/
 abbrev World := Bool × Bool
@@ -83,16 +82,17 @@ def rumor : Set World := {w | w.2 = true}
 /-- As evidence of things, the rumor makes the background at `w` record its status in `w`, so
 the accessible worlds are those with a counterpart of the actual rumor, or with none if there is
 none. -/
-def evidence : Background World := fun w ↦ {{v | v.2 = w.2}}
+def evidence : ConversationalBackground World := fun w ↦ {{v | v.2 = w.2}}
 
 /-- As a source of information, the rumor makes the background list its content. -/
-def content : Background World := Function.const World {chief}
+def content : ConversationalBackground World := Function.const World {chief}
 
 /-- Decide a claim about the backgrounds over the four worlds. -/
 scoped macro "decide_worlds" : tactic =>
-  `(tactic| ((try simp only [Background.mem_simpleNecessity, Background.simplePossibility_iff,
-      Set.subset_def, Background.mem_accessibleWorlds,
-      Background.IsRealistic, evidence, content, chief, rumor, Function.const_apply,
+  `(tactic| ((try simp only [ConversationalBackground.mem_simpleNecessity,
+      ConversationalBackground.simplePossibility_iff,
+      Set.subset_def, ConversationalBackground.mem_accessibleWorlds,
+      ConversationalBackground.IsRealistic, evidence, content, chief, rumor, Function.const_apply,
       Set.mem_singleton_iff, Set.mem_ofPred_eq, forall_eq, false_implies, implies_true,
       and_true]) <;>
       decide))
@@ -113,11 +113,11 @@ theorem can_chief (w : World) (h : w ∈ rumor) : evidence.simplePossibility w c
   revert h w; decide_worlds
 
 -- (8a)
-theorem must_of_reliable {W : Type*} (rumor chief reliable : Set W) (f : Background W)
+theorem must_of_reliable {W : Type*} (rumor chief reliable : Set W) (f : ConversationalBackground W)
     (hf : ∀ w ∈ rumor, rumor ∈ f w ∧ reliable ∈ f w)
     (hrel : ∀ v ∈ reliable, v ∈ rumor → v ∈ chief) (w : W) (hw : w ∈ rumor) :
     chief ∈ f.simpleNecessity w := fun v hv ↦
-  have hv := Background.mem_accessibleWorlds.1 hv
+  have hv := ConversationalBackground.mem_accessibleWorlds.1 hv
   hrel v (hv reliable (hf w hw).2) (hv rumor (hf w hw).1)
 
 /-! ### Necessity without closest worlds (§2.4) -/
@@ -127,35 +127,39 @@ section NoClosestWorlds
 open Filter
 
 /-- The ordering source whose premises, at every world, are the propositions "at least `n`". -/
-def atLeast : Background ℕ := fun _ ↦ Set.range Set.Ici
+def atLeast : ConversationalBackground ℕ := fun _ ↦ Set.range Set.Ici
 
 private theorem le_atLeast_iff (w a b : ℕ) : (a ≤[atLeast w] b) ↔ b ≤ a :=
   (Preorder.ofLowerSets_le_iff _ a b).trans
     ⟨fun h ↦ h (Set.Ici b) ⟨b, rfl⟩ Set.self_mem_Ici,
       by rintro h _ ⟨n, rfl⟩ hn; exact le_trans hn h⟩
 
-theorem bestWorlds_atLeast (w : ℕ) : Background.bestWorlds ⊥ atLeast w = ∅ := by
+theorem bestWorlds_atLeast (w : ℕ) : ConversationalBackground.bestWorlds ⊥ atLeast w = ∅ := by
   ext u
-  simp only [Background.mem_bestWorlds, Background.accessibleWorlds_bot, Set.mem_univ, true_and,
+  simp only [ConversationalBackground.mem_bestWorlds, ConversationalBackground.accessibleWorlds_bot,
+      Set.mem_univ, true_and,
     forall_true_left, le_atLeast_iff, Set.mem_empty_iff_false, iff_false, not_forall]
   exact ⟨u + 1, Nat.le_succ u, Nat.not_succ_le_self u⟩
 
-theorem not_limitAssumption_atLeast (w : ℕ) : ¬ Background.LimitAssumption ⊥ atLeast w := fun h ↦ by
+theorem not_limitAssumption_atLeast (w : ℕ) : ¬ ConversationalBackground.LimitAssumption ⊥ atLeast w
+    := fun h ↦ by
   obtain ⟨v, hv, -⟩ := h 0 (by simp)
   rwa [bestWorlds_atLeast] at hv
 
 /-- With no closest worlds, a proposition is a necessity when it is true at every world from some
 world on. -/
-theorem necessity_atLeast (w : ℕ) : Background.necessity ⊥ atLeast w = atTop := by
+theorem necessity_atLeast (w : ℕ) : ConversationalBackground.necessity ⊥ atLeast w = atTop := by
   ext s
-  simp only [Background.mem_necessity, Background.accessibleWorlds_bot, Set.mem_univ, true_and,
+  simp only [ConversationalBackground.mem_necessity, ConversationalBackground.accessibleWorlds_bot,
+      Set.mem_univ, true_and,
     forall_true_left, le_atLeast_iff, mem_atTop_sets]
   exact ⟨fun h ↦ let ⟨v, _, hv⟩ := h 0; ⟨v, fun z hz ↦ hv z hz⟩,
     fun ⟨a, ha⟩ u ↦ ⟨max u a, le_max_left _ _, fun z hz ↦ ha z (le_trans (le_max_right _ _) hz)⟩⟩
 
 -- p. 40: necessity is not truth at the closest worlds when there are none.
 theorem necessity_atLeast_ne_principal_bestWorlds (w : ℕ) :
-    Background.necessity ⊥ atLeast w ≠ 𝓟 (Background.bestWorlds ⊥ atLeast w) := by
+    ConversationalBackground.necessity ⊥ atLeast w ≠ 𝓟 (ConversationalBackground.bestWorlds ⊥
+        atLeast w) := by
   rw [necessity_atLeast, bestWorlds_atLeast, principal_empty]; exact atTop_neBot.ne
 
 end NoClosestWorlds
@@ -176,7 +180,7 @@ open MeasureTheory ComparativeProbability ComparativePossibility
 open scoped ENNReal
 
 -- §2.5
-theorem mem_necessity_iff_possibility {W : Type*} {f g : Background W}
+theorem mem_necessity_iff_possibility {W : Type*} {f g : ConversationalBackground W}
     {w : W} (s : Set W) (hlim : f.LimitAssumption g w) (hne : (f.accessibleWorlds w).Nonempty)
     (htot : ∀ u ∈ f.accessibleWorlds w, ∀ v ∈ f.accessibleWorlds w, (u ≤[g w] v) ∨ (v ≤[g w] u))
     (hanti : ∀ u ∈ f.accessibleWorlds w, ∀ v ∈ f.accessibleWorlds w,
@@ -187,8 +191,8 @@ theorem mem_necessity_iff_possibility {W : Type*} {f g : Background W}
   have hbest : ∀ x ∈ f.bestWorlds g w, x = v := fun x hx ↦
     (htot x hx.1 v hv.1).elim (fun h ↦ hanti x hx.1 v hv.1 h (hv.2 hx.1 h))
       (fun h ↦ hanti x hx.1 v hv.1 (hx.2 hv.1 h) h)
-  rw [Background.necessity_eq_principal hlim, Filter.mem_principal,
-    Background.possibility_iff_exists_bestWorlds hlim]
+  rw [ConversationalBackground.necessity_eq_principal hlim, Filter.mem_principal,
+    ConversationalBackground.possibility_iff_exists_bestWorlds hlim]
   exact ⟨fun h ↦ ⟨v, hv, h hv⟩,
     fun ⟨x, hx, hpx⟩ y hy ↦ (hbest y hy).trans (hbest x hx).symm ▸ hpx⟩
 
@@ -199,12 +203,15 @@ abbrev World := Fin 4
 
 /-- The ordering source of §2.4, `{w₃}`, `{w₂, w₃}` and `{w₁, w₂, w₃}` at every world, which
 induces the ranking `O₁` of §2.5. -/
-def ideal : Background World := fun _ ↦ {Set.Ici 3, Set.Ici 2, Set.Ici 1}
+def ideal : ConversationalBackground World := fun _ ↦ {Set.Ici 3, Set.Ici 2, Set.Ici 1}
 
 theorem atLeastAsGoodAs_ideal_iff (v w z : World) : (w ≤[ideal v] z) ↔ z ≤ w := by
   simp only [Preorder.ofLowerSets_le_iff, ideal, Set.mem_insert_iff, Set.mem_singleton_iff,
     forall_eq_or_imp, forall_eq, Set.mem_Ici]
   fin_omega
+
+theorem le_ideal_eq : (≤[ideal 0]).le = (· ≥ ·) :=
+  funext₂ fun w z ↦ propext (atLeastAsGoodAs_ideal_iff 0 w z)
 
 /-- Kratzer's probability measure gives `wᵢ` the probability `2ⁱ/15`. -/
 noncomputable def prob : Measure World :=
@@ -231,57 +238,64 @@ theorem superincreasing_prob : Superincreasing prob := by
 -- in the revised sense and not conversely.
 theorem betterPossibility_iff (p q : Set World) :
     AsymmRel (Kratzer (≤[ideal 0]).le) p q ↔ prob q < prob p := by
-  have hr : (≤[ideal 0]).le = (· ≥ ·) :=
-    funext₂ fun w z ↦ propext (atLeastAsGoodAs_ideal_iff 0 w z)
   have h := kratzer_iff_measure_le_iff.2 superincreasing_prob
-  rw [AsymmRel, hr, h, h, lt_iff_le_not_ge]
+  rw [AsymmRel, le_ideal_eq, h, h, lt_iff_le_not_ge]
+
+theorem isTrans_kratzer_ideal : IsTrans (Set World) (Kratzer (≤[ideal 0]).le) :=
+  le_ideal_eq ▸ inferInstance
 
 /-! #### The rankings of §2.5 -/
 
 /-- The ordering source `{w₂}`, `{w₂, w₃}`, `{w₁, w₂, w₃}`, which induces the ranking `O₂`,
 `w₂ < w₃ < w₁ < w₀`. -/
-def swapped : Background World := fun _ ↦ {{2}, Set.Ici 2, Set.Ici 1}
+def swapped : ConversationalBackground World := fun _ ↦ {{2}, Set.Ici 2, Set.Ici 1}
 
 /-- The ordering source `{w₂, w₃}`, `{w₁, w₂, w₃}` of p. 46, which induces the ranking `O₃`,
 `w₂, w₃ < w₁ < w₀`, with a tie. -/
-def tied : Background World := fun _ ↦ {Set.Ici 2, Set.Ici 1}
+def tied : ConversationalBackground World := fun _ ↦ {Set.Ici 2, Set.Ici 1}
 
-theorem bestWorlds_ideal : Background.bestWorlds ⊥ ideal 0 = {3} := by
+theorem bestWorlds_ideal : ConversationalBackground.bestWorlds ⊥ ideal 0 = {3} := by
   ext x
-  simp only [Background.mem_bestWorlds, Background.accessibleWorlds_bot, Set.mem_univ, true_and,
+  simp only [ConversationalBackground.mem_bestWorlds, ConversationalBackground.accessibleWorlds_bot,
+      Set.mem_univ, true_and,
     forall_const, atLeastAsGoodAs_ideal_iff, Set.mem_singleton_iff]
   revert x
   decide
 
-theorem bestWorlds_swapped : Background.bestWorlds ⊥ swapped 0 = {2} := by
+theorem bestWorlds_swapped : ConversationalBackground.bestWorlds ⊥ swapped 0 = {2} := by
   ext x
-  simp only [Background.mem_bestWorlds, Background.accessibleWorlds_bot, Set.mem_univ, true_and,
+  simp only [ConversationalBackground.mem_bestWorlds, ConversationalBackground.accessibleWorlds_bot,
+      Set.mem_univ, true_and,
     forall_const, Preorder.ofLowerSets_le_iff, swapped, Set.mem_insert_iff, Set.mem_singleton_iff,
     forall_eq_or_imp,
     forall_eq]
   revert x
   decide
 
-theorem bestWorlds_tied : Background.bestWorlds ⊥ tied 0 = {2, 3} := by
+theorem bestWorlds_tied : ConversationalBackground.bestWorlds ⊥ tied 0 = {2, 3} := by
   ext x
-  simp only [Background.mem_bestWorlds, Background.accessibleWorlds_bot, Set.mem_univ, true_and,
+  simp only [ConversationalBackground.mem_bestWorlds, ConversationalBackground.accessibleWorlds_bot,
+      Set.mem_univ, true_and,
     forall_const, Preorder.ofLowerSets_le_iff, tied, Set.mem_insert_iff, Set.mem_singleton_iff,
     forall_eq_or_imp,
     forall_eq]
   revert x
   decide
 
-private theorem mem_necessity_iff_forall {g : Background World} (s : Set World) :
-    s ∈ Background.necessity ⊥ g 0 ↔ ∀ v ∈ Background.bestWorlds ⊥ g 0, v ∈ s := by
-  rw [Background.necessity_eq_principal_of_finite, Filter.mem_principal, Set.subset_def]
+private theorem mem_necessity_iff_forall {g : ConversationalBackground World} (s : Set World) :
+    s ∈ ConversationalBackground.necessity ⊥ g 0 ↔ ∀ v ∈ ConversationalBackground.bestWorlds ⊥ g 0,
+        v ∈ s := by
+  rw [ConversationalBackground.necessity_eq_principal_of_finite, Filter.mem_principal,
+      Set.subset_def]
 
-private theorem possibility_iff_exists {g : Background World} (s : Set World) :
-    Background.possibility ⊥ g 0 s ↔ ∃ v ∈ Background.bestWorlds ⊥ g 0, v ∈ s :=
-  Background.possibility_iff_exists_bestWorlds (.of_finite _ _ _)
+private theorem possibility_iff_exists {g : ConversationalBackground World} (s : Set World) :
+    ConversationalBackground.possibility ⊥ g 0 s ↔ ∃ v ∈ ConversationalBackground.bestWorlds ⊥ g 0,
+        v ∈ s :=
+  ConversationalBackground.possibility_iff_exists_bestWorlds (.of_finite _ _ _)
 
 -- §2.5
 theorem mem_necessity_iff (s : Set World) :
-    s ∈ Background.necessity ⊥ ideal 0 ↔ 8 / 15 ≤ prob s := by
+    s ∈ ConversationalBackground.necessity ⊥ ideal 0 ↔ 8 / 15 ≤ prob s := by
   classical
   have h : ∀ t : Finset World, 8 ≤ ∑ i ∈ t, 2 ^ (i : ℕ) ↔ 3 ∈ t := by decide
   rw [mem_necessity_iff_forall, bestWorlds_ideal, ← Set.coe_toFinset s, prob_coe,
@@ -291,9 +305,9 @@ theorem mem_necessity_iff (s : Set World) :
 
 -- §2.5
 theorem possibility_iff (s : Set World) :
-    Background.possibility ⊥ ideal 0 s ↔ 8 / 15 ≤ prob s := by
+    ConversationalBackground.possibility ⊥ ideal 0 s ↔ 8 / 15 ≤ prob s := by
   refine (mem_necessity_iff_possibility s (.of_finite _ _ _)
-    ⟨0, by simp [Background.accessibleWorlds_bot]⟩ (fun u _ v _ ↦ ?_)
+    ⟨0, by simp [ConversationalBackground.accessibleWorlds_bot]⟩ (fun u _ v _ ↦ ?_)
     (fun u _ v _ h h' ↦ ?_)).symm.trans (mem_necessity_iff s)
   · simp only [atLeastAsGoodAs_ideal_iff]
     exact le_total v u
@@ -302,26 +316,30 @@ theorem possibility_iff (s : Set World) :
 
 -- p. 44
 theorem mem_necessity_tied_iff (s : Set World) :
-    s ∈ Background.necessity ⊥ tied 0 ↔ 2 ∈ s ∧ 3 ∈ s := by
+    s ∈ ConversationalBackground.necessity ⊥ tied 0 ↔ 2 ∈ s ∧ 3 ∈ s := by
   simp [mem_necessity_iff_forall, bestWorlds_tied]
 
 -- p. 44
 theorem mem_necessity_tied_iff_and (s : Set World) :
-    s ∈ Background.necessity ⊥ tied 0 ↔
-      s ∈ Background.necessity ⊥ ideal 0 ∧ s ∈ Background.necessity ⊥ swapped 0 := by
+    s ∈ ConversationalBackground.necessity ⊥ tied 0 ↔
+      s ∈ ConversationalBackground.necessity ⊥ ideal 0 ∧ s ∈ ConversationalBackground.necessity ⊥
+          swapped 0 := by
   simp [mem_necessity_iff_forall, bestWorlds_tied, bestWorlds_ideal, bestWorlds_swapped,
     and_comm]
 
 -- p. 45
 theorem possibility_and_iff (s : Set World) :
-    Background.possibility ⊥ ideal 0 s ∧ Background.possibility ⊥ swapped 0 s ↔
-      s ∈ Background.necessity ⊥ ideal 0 ∧ s ∈ Background.necessity ⊥ swapped 0 := by
+    ConversationalBackground.possibility ⊥ ideal 0 s ∧ ConversationalBackground.possibility ⊥
+        swapped 0 s ↔
+      s ∈ ConversationalBackground.necessity ⊥ ideal 0 ∧ s ∈ ConversationalBackground.necessity ⊥
+          swapped 0 := by
   simp [mem_necessity_iff_forall, possibility_iff_exists, bestWorlds_ideal,
     bestWorlds_swapped]
 
 -- p. 45
 theorem merelyPossible_tied_iff (s : Set World) :
-    (Background.possibility ⊥ tied 0 s ∧ s ∉ Background.necessity ⊥ tied 0) ↔
+    (ConversationalBackground.possibility ⊥ tied 0 s ∧ s ∉ ConversationalBackground.necessity ⊥ tied
+        0) ↔
       Xor (2 ∈ s) (3 ∈ s) := by
   simp only [mem_necessity_tied_iff, possibility_iff_exists, bestWorlds_tied,
     Set.mem_insert_iff, Set.mem_singleton_iff, exists_eq_or_imp, exists_eq_left]
@@ -345,7 +363,7 @@ instance : IsProbabilityMeasure probTied where
 
 -- p. 46
 theorem mem_necessity_tied_iff_probTied (s : Set World) :
-    s ∈ Background.necessity ⊥ tied 0 ↔ 8 / 11 ≤ probTied s := by
+    s ∈ ConversationalBackground.necessity ⊥ tied 0 ↔ 8 / 11 ≤ probTied s := by
   classical
   have h : ∀ t : Finset World, 8 ≤ ∑ i ∈ t, (![1, 2, 4, 4] : World → ℕ) i ↔ 2 ∈ t ∧ 3 ∈ t := by
     decide
@@ -356,7 +374,7 @@ theorem mem_necessity_tied_iff_probTied (s : Set World) :
 
 -- p. 46
 theorem possibility_tied_iff_probTied (s : Set World) :
-    Background.possibility ⊥ tied 0 s ↔ 4 / 11 ≤ probTied s := by
+    ConversationalBackground.possibility ⊥ tied 0 s ↔ 4 / 11 ≤ probTied s := by
   classical
   have h : ∀ t : Finset World, 4 ≤ ∑ i ∈ t, (![1, 2, 4, 4] : World → ℕ) i ↔ 2 ∈ t ∨ 3 ∈ t := by
     decide
@@ -366,10 +384,10 @@ theorem possibility_tied_iff_probTied (s : Set World) :
   simp
 
 -- p. 46
-theorem not_kratzer_tied_iff (μ : Measure World) [IsFiniteMeasure μ] (h : μ {1} ≠ 0) :
+theorem not_kratzer_tied_iff (μ : Measure World) :
     ¬ ∀ A B : Set World, Kratzer (≤[tied 0]).le A B ↔ μ B ≤ μ A := by
-  refine not_kratzer_iff_measure_le (a := 2) (b := 3) (c := 1) (by decide) (by decide)
-    (by decide) ?_ ?_ ?_ h <;>
+  refine not_forall_kratzer_iff_le (a := 2) (b := 3) (c := 1) (by decide) (by decide)
+    (by decide) ?_ ?_ ?_ μ <;>
   simp [AsymmRel, Preorder.ofLowerSets_le_iff, tied]
 
 end Grades

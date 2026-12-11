@@ -5,7 +5,7 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Core.Order.UpperLower.Principal
 public import Linglib.Languages.English.Auxiliaries
 public import Linglib.Semantics.Degree.PositiveStandard.Basic
-public import Linglib.Semantics.Modality.Typology
+public import Linglib.Semantics.Modality.ModalItem
 public import Mathlib.Data.Set.Card
 public import Mathlib.Data.Set.Finite.Lemmas
 
@@ -70,7 +70,6 @@ the partitive.
 
 namespace Grano2026
 
-open Modality
 
 /-! ### Forces as standards -/
 

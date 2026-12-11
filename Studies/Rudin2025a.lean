@@ -2,8 +2,8 @@ module
 
 public import Linglib.Logic.Modal.Basic
 public import Linglib.Semantics.Dynamic.OrderedInformationState
-public import Linglib.Semantics.Modality.Background
 public import Linglib.Semantics.Dynamic.DomainSemantics
+public import Linglib.Semantics.Modality.ConversationalBackground.Basic
 public import Studies.Khoo2015
 
 /-!
@@ -44,7 +44,7 @@ open scoped PremiseOrdering
 
 namespace Rudin2025a
 
-open DynamicSemantics DomainSemantics Sentence Modality ModalLogic SetRel
+open DynamicSemantics DomainSemantics Sentence ModalLogic SetRel
 
 variable {W : Type*}
 

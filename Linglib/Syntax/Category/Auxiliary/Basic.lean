@@ -9,7 +9,7 @@ public import Mathlib.Data.List.Sublists
 public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Morphology.Word.Features
 public import Linglib.Semantics.Evidentiality.Term
-public import Linglib.Semantics.Modality.Typology
+public import Linglib.Semantics.Modality.ModalItem
 public import Linglib.Syntax.Category.Verb.Tense
 
 /-!
@@ -78,7 +78,6 @@ evidential sense is a lexical means, neither an evidential nor a strategy.
 @[expose] public section
 
 open Word (Features)
-open Modality (ModalItem)
 open Tense.Form (Nonfinite)
 
 /-- The features of a finite form in a tense, and in a mood where the language marks one. -/

@@ -169,9 +169,7 @@ import Linglib.Semantics.Focus.Control
 import Linglib.Semantics.Focus.Marking
 import Linglib.Semantics.Focus.Particles
 import Linglib.Semantics.Focus.Unalternatives
-import Linglib.Semantics.Modality.BranchingTime
 import Linglib.Semantics.Modality.EventRelativity
-import Linglib.Semantics.Modality.HistoricalAlternatives
 import Linglib.Semantics.Modification.Basic
 import Linglib.Semantics.Mood.State
 import Linglib.Semantics.Mood.Verbal

@@ -5,7 +5,7 @@ public import Linglib.Core.Probability.UniformOn
 public import Linglib.Core.Probability.WeightOfEvidence
 public import Linglib.Semantics.Embedding.Preference.ExpectedValue
 public import Linglib.Semantics.Degree.Comparison
-public import Linglib.Semantics.Modality.Necessity
+public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
 public import Linglib.Data.Examples.ChungMascarenhas2023
 public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Readers
@@ -111,7 +111,7 @@ def might : Set (Set W) := {φ | φᶜ ∉ must p R {φ} θ}
 
 /-- `ofForce p R alts θ f` is the paper's entry for a modal of force `f`: (6) for necessity, (17)
 for weak necessity and (59) for possibility. -/
-def ofForce : Modality.ModalForce → Set (Set W)
+def ofForce : ModalForce → Set (Set W)
   | .necessity => must p R alts θ
   | .weakNecessity => ought p R alts θ
   | .possibility => might p R θ
@@ -464,9 +464,9 @@ theorem expectedValue_univ_lt_blockNeither (s : Shaft) :
     expectedValue_cond .of_discrete .univ, inter_univ, expectedValue_prior_inShaft]
   norm_num [saved]
 
-open Modality in
 -- (16)
-theorem not_bestWorlds_subset {V : Type*} (f g : Background V) (w : V) {inA inB bA bB bN : Set V}
+theorem not_bestWorlds_subset {V : Type*} (f g : ConversationalBackground V) (w : V) {inA inB bA bB
+    bN : Set V}
     (hbest : (f.bestWorlds g w).Nonempty) (hcover : f.accessibleWorlds w ⊆ inA ∪ inB)
     (hA : Disjoint bA bN) (hB : Disjoint bB bN) :
     ¬ (f.bestWorlds g w ⊆ bN ∧ (f.restrict inA).bestWorlds g w ⊆ bA ∧
@@ -475,9 +475,9 @@ theorem not_bestWorlds_subset {V : Type*} (f g : Background V) (w : V) {inA inB 
   obtain ⟨v, hv⟩ := hbest
   -- (16d), (16e)
   have key (α : Set V) (hα : v ∈ α) : v ∈ (f.restrict α).bestWorlds g w :=
-    Background.mem_bestWorlds_of_subset
-      (fun _ hu ↦ (Background.mem_accessibleWorlds_restrict.1 hu).1) hv
-      (Background.mem_accessibleWorlds_restrict.2 ⟨hv.1, hα⟩)
+    ConversationalBackground.mem_bestWorlds_of_subset
+      (fun _ hu ↦ (ConversationalBackground.mem_accessibleWorlds_restrict.1 hu).1) hv
+      (ConversationalBackground.mem_accessibleWorlds_restrict.2 ⟨hv.1, hα⟩)
   rcases hcover hv.1 with hv' | hv'
   · exact disjoint_left.1 hA (hAB (key inA hv')) (hN hv)
   · exact disjoint_left.1 hB (hBB (key inB hv')) (hN hv)
@@ -497,14 +497,14 @@ noncomputable def priorOf : Option Examples.Antecedent → Measure World
   | some .minersInA => prior[|inShaft .A]
   | some .minersInB => prior[|inShaft .B]
 
-theorem exists_mem_ofForce_blockNeither {f : Modality.ModalForce} (hf : f ≠ .possibility) :
+theorem exists_mem_ofForce_blockNeither {f : ModalForce} (hf : f ≠ .possibility) :
     ∃ θ, act .blockNeither ∈ ofForce prior ideals (others .blockNeither) θ f := by
   obtain _ | _ | _ := f
   · exact ⟨7, (mem_must_blockNeither prior_cond).2 ⟨by norm_num, by norm_num⟩⟩
   · exact ⟨7, (mem_ought_blockNeither prior_cond).2 (by norm_num)⟩
   · exact absurd rfl hf
 
-theorem exists_mem_ofForce_block (s : Shaft) {f : Modality.ModalForce} (hf : f ≠ .possibility) :
+theorem exists_mem_ofForce_block (s : Shaft) {f : ModalForce} (hf : f ≠ .possibility) :
     ∃ θ, act (.block s) ∈ ofForce prior[|inShaft s] ideals (others (.block s)) θ f := by
   obtain _ | _ | _ := f
   · exact ⟨9, (mem_must_block prior_cond s).2 ⟨le_rfl, by norm_num⟩⟩
@@ -561,9 +561,8 @@ theorem modal_conjunction_fallacy
 
 end Linda
 
-open Modality in
 -- Table 2: Kratzer's necessity is closed under consequence
-theorem mem_necessity_of_subset {f g : Background W} {w : W} {φ ψ : Set W} (h : φ ⊆ ψ)
+theorem mem_necessity_of_subset {f g : ConversationalBackground W} {w : W} {φ ψ : Set W} (h : φ ⊆ ψ)
     (hφ : φ ∈ f.necessity g w) : ψ ∈ f.necessity g w :=
   Filter.mem_of_superset hφ h
 

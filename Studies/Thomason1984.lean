@@ -2,8 +2,8 @@ module
 
 public import Linglib.Logic.Temporal.HistoricalNecessity.Basic
 public import Linglib.Logic.Modal.Definability
-public import Linglib.Semantics.Modality.BranchingTime
-public import Linglib.Semantics.Modality.HistoricalAlternatives
+public import Linglib.Logic.Temporal.BranchingTime
+public import Linglib.Logic.Temporal.HistoricalNecessity.Alternatives
 
 /-!
 # Thomason (1984): Combinations of Tense and Modality

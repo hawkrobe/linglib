@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Logic.Modal.Index
+public import Linglib.Logic.Modal.Index.Basic
 public import Linglib.Semantics.Situation.World
 
 /-!

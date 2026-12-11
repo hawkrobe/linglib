@@ -60,6 +60,9 @@ the goals it flags](##Minimalist.Probe.agree_sup_state).
   the first goal that satisfies the probe.
 * `Minimalist.Probe.agree_interacted`, `Minimalist.Probe.agree_state`: a fixed probe flags the
   interacting inspected goals and copies from them in order.
+* `Minimalist.Probe.inspected_inspected`, `Minimalist.Probe.agree_inspected_state`: what a probe
+  inspects of the goals another inspects is what their join inspects, so that Agree confined to
+  the goals up to the first of a class is Agree by a probe that the class satisfies.
 * `Minimalist.Probe.haveAgr_iff`, `Minimalist.Probe.timeBomb_iff`: the unranked constraint admits
   the state the obligatory operation leaves, and the time-bombs model admits it exactly when
   Agree changed the state.
@@ -231,6 +234,51 @@ theorem agree_state_eq_of_forall_not_int (h : ∀ a ∈ goals, ¬ p.int a) :
   rw [agree_state, agree_interacted, List.filter_eq_nil_iff.mpr]
   · rfl
   · exact fun a ha hi ↦ h a (mem_of_mem_inspected ha) (of_decide_eq_true hi)
+
+/-! ### Inspection within a domain
+
+A domain cut after the first goal of some class is what a probe satisfied by that class inspects.
+Agree confined to such a domain is Agree over the whole domain by a probe that the class also
+satisfies. -/
+
+@[simp] theorem inspected_nil : p.inspected [] = [] := rfl
+
+theorem inspected_cons (a : α) (l : List α) :
+    p.inspected (a :: l) = if p.sat a then [a] else a :: p.inspected l := by
+  by_cases h : p.sat a <;> simp [inspected, search, h]
+
+/-- The goals a probe inspects are an initial stretch of its goals. -/
+theorem inspected_prefix (p : Probe α) (l : List α) : p.inspected l <+: l := by
+  induction l with
+  | nil => exact List.prefix_rfl
+  | cons a l ih =>
+    rw [inspected_cons]
+    split_ifs
+    · exact List.prefix_cons_iff.2 (.inr ⟨[], rfl, List.nil_prefix⟩)
+    · exact List.prefix_cons_iff.2 (.inr ⟨_, rfl, ih⟩)
+
+/-- What one probe inspects of the goals another inspects is what their join inspects: the goals up
+to the first that satisfies either. -/
+theorem inspected_inspected (p q : Probe α) (l : List α) :
+    p.inspected (q.inspected l) = (p ⊔ q).inspected l := by
+  induction l with
+  | nil => rfl
+  | cons a l ih =>
+    by_cases hq : q.sat a <;> by_cases hp : p.sat a <;> simp [inspected_cons, hq, hp, ih]
+
+theorem agree_inspected_interacted (q : Probe α) :
+    (p.agree copy s (q.inspected goals)).interacted =
+      ((⟨p.int, (p ⊔ q).sat⟩ : Probe α).agree copy s goals).interacted := by
+  rw [agree_interacted, agree_interacted, inspected_inspected]
+  rfl
+
+/-- Agree confined to the goals `q` inspects leaves the state that Agree over all the goals leaves
+for the probe that the goals satisfying `q` satisfy as well, without interacting on that
+account. -/
+theorem agree_inspected_state (q : Probe α) :
+    (p.agree copy s (q.inspected goals)).state =
+      ((⟨p.int, (p ⊔ q).sat⟩ : Probe α).agree copy s goals).state := by
+  rw [agree_state, agree_state, agree_inspected_interacted]
 
 /-! ### Models of obligatoriness
 

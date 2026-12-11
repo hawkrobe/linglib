@@ -21,18 +21,30 @@ import Mathlib.Tactic.Ring
 A set of order automorphisms of a linear order is `M`-point homogeneous when it carries any
 increasing `M`-tuple to any other, and `N`-point unique when two members agreeing at `N` points are
 equal. The largest such `M` and the least such `N` are what measurement theory calls the scale type
-of a totally ordered structure, read from its automorphisms. A nontrivial ordered group acting on
-itself by translation has [homogeneity](##MeasurementTheory.homogeneity_range_mulLeft) and
-[uniqueness](##MeasurementTheory.uniqueness_range_mulLeft) `1`. That is the difference scale,
-and it is the ratio scale on positive degrees, where [the similarities are the translations of the
-multiplicative group](##MeasurementTheory.range_mulLeft_eq_setOf_similarity). On a whole ordered
-field the similarities fix zero, and have [homogeneity
-`0`](##MeasurementTheory.homogeneity_similarity) and [uniqueness
-`2`](##MeasurementTheory.uniqueness_similarity). The positive affine maps of an ordered field have
-[homogeneity](##MeasurementTheory.homogeneity_positiveAffine) and
-[uniqueness](##MeasurementTheory.uniqueness_positiveAffine) `2`, the interval scale. All its order
-automorphisms are [homogeneous at every length](##MeasurementTheory.isPointHomogeneous_univ) and
-[unique at none](##MeasurementTheory.not_isPointUnique_univ), the ordinal scale.
+of a totally ordered structure, read from its automorphisms.
+
+## Main definitions
+
+* `MeasurementTheory.IsPointHomogeneous S M`, `MeasurementTheory.IsPointUnique S N`: the two
+  properties of a set `S` of order automorphisms.
+* `MeasurementTheory.homogeneity`, `MeasurementTheory.uniqueness`: the largest `M` and the least
+  `N`.
+
+## Main results
+
+* `MeasurementTheory.homogeneity_range_mulLeft`, `MeasurementTheory.uniqueness_range_mulLeft`: a
+  nontrivial ordered group acting on itself by translation has homogeneity and uniqueness `1`, the
+  difference scale.
+* `MeasurementTheory.range_mulLeft_eq_setOf_similarity`: on positive degrees the similarities are
+  the translations of the multiplicative group, the ratio scale.
+* `MeasurementTheory.homogeneity_similarity`, `MeasurementTheory.uniqueness_similarity`: on a whole
+  ordered field the similarities fix zero, and have homogeneity `0` and uniqueness `2`.
+* `MeasurementTheory.homogeneity_positiveAffine`, `MeasurementTheory.uniqueness_positiveAffine`:
+  the positive affine maps of an ordered field have homogeneity and uniqueness `2`, the interval
+  scale.
+* `MeasurementTheory.isPointHomogeneous_univ`, `MeasurementTheory.not_isPointUnique_univ`: all the
+  order automorphisms of an ordered field are homogeneous at every length and unique at none, the
+  ordinal scale.
 
 ## Implementation notes
 

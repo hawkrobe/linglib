@@ -3,7 +3,7 @@ module
 public import Linglib.Logic.ComparativeProbability.Patterns
 public import Linglib.Logic.ComparativeProbability.Induced
 public import Linglib.Logic.Nonmonotonic.Plausibility
-public import Linglib.Semantics.Modality.ComparativePossibility
+public import Linglib.Logic.Modal.ComparativePossibility
 public import Mathlib.Data.Fintype.Pigeonhole
 public import Mathlib.Data.Set.Card
 public import Mathlib.Data.Set.Finite.Basic
@@ -151,26 +151,7 @@ theorem Superincreasing.measure_lt_iff [LinearOrder α] [Finite α] (hμ : Super
   · exact (measure_mono fun a ha ↦ hD a ha).trans_lt
       ((hμ b).trans_le (measure_mono (Set.singleton_subset_iff.2 hb)))
 
-variable [MeasurableSingletonClass α] [IsFiniteMeasure μ]
-
-/-- No finite measure compares propositions as Kratzer's revised notion does once two worlds are
-unranked and a third world of positive measure is not above the first. -/
-theorem not_kratzer_iff_measure_le {r : α → α → Prop} {a b c : α}
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (hab' : ¬ AsymmRel r a b)
-    (hba : ¬ AsymmRel r b a) (hca : ¬ AsymmRel r c a) (hc : μ {c} ≠ 0) :
-    ¬ ∀ A B : Set α, Kratzer r A B ↔ μ B ≤ μ A := by
-  intro h
-  have ha : a ∉ ({b, c} : Set α) := by simp [hab, hac]
-  have h₁ : μ {a} ≤ μ {b} :=
-    (h {b} {a}).1 fun ⟨x, ⟨hxa, _⟩, hall⟩ ↦ hab' (hxa ▸ hall b ⟨rfl, Ne.symm hab⟩)
-  have h₂ : μ {b, c} ≤ μ {a} := (h {a} {b, c}).1 fun ⟨x, ⟨hx, _⟩, hall⟩ ↦
-    hx.elim (fun hxb ↦ hba (hxb ▸ hall a ⟨rfl, ha⟩)) (fun hxc ↦ hca (hxc ▸ hall a ⟨rfl, ha⟩))
-  rw [Set.insert_eq, measure_union (Set.disjoint_singleton.2 hbc) (measurableSet_singleton c)]
-    at h₂
-  refine hc (le_zero_iff.1 ((ENNReal.add_le_add_iff_left (measure_ne_top μ {b})).1 ?_))
-  simpa using h₂.trans h₁
-
-variable [Finite α]
+variable [MeasurableSingletonClass α] [IsFiniteMeasure μ] [Finite α]
 
 /-- A finite measure on a finite linear order compares propositions as Kratzer's revised notion
 does exactly when it is superincreasing. -/

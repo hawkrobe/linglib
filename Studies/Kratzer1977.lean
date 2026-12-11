@@ -1,23 +1,24 @@
 module
 
-public import Linglib.Semantics.Modality.Necessity
+public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
+public import Linglib.Core.Order.OfLowerSets.Filter
 
 /-!
 # Kratzer (1977): What 'must' and 'can' must and can mean
 
 Kratzer reads *must* and *can* in view of a conversational background as consequence from and
-compatibility with the premises it supplies, the substrate's `Background.simpleNecessity` and
-`Background.simplePossibility`. From an inconsistent premise set everything follows and nothing is
-compatible with it, so she revises both to quantify over its consistent subsets: *must φ* holds
-when every consistent subset extends to a consistent subset from which φ follows, and *can φ*
-when some consistent subset leaves φ compatible with all its consistent extensions. The revision
-is [necessity over the empty modal base with the premise set as ordering
-source](##mustInView_iff_mem_necessity). It [agrees with the first definitions on a consistent
-premise set](##mustInView_iff_of_consistent) and, unlike them, [never makes a proposition and its
-negation both necessary](##canInView_of_mustInView). In a New Zealand whose judgments say
-that murder is a crime and that deer are, and are not, responsible for damage to young trees,
-[murder must be a crime](##must_p) and [deer can be responsible](##can_q), and [whether pupils
-must practise flying](##must_q) turns on whether a recommendation to stride and fly is one
+compatibility with the premises it supplies, the substrate's
+`ConversationalBackground.simpleNecessity` and `ConversationalBackground.simplePossibility`. From an
+inconsistent premise set everything follows and nothing is compatible with it, so she revises both
+to quantify over its consistent subsets: *must φ* holds when every consistent subset extends to a
+consistent subset from which φ follows, and *can φ* when some consistent subset leaves φ compatible
+with all its consistent extensions. The revision is [necessity over the empty modal base with the
+premise set as ordering source](##mustInView_iff_mem_necessity). It [agrees with the first
+definitions on a consistent premise set](##mustInView_iff_of_consistent) and, unlike them, [never
+makes a proposition and its negation both necessary](##canInView_of_mustInView). In a New Zealand
+whose judgments say that murder is a crime and that deer are, and are not, responsible for damage to
+young trees, [murder must be a crime](##must_p) and [deer can be responsible](##can_q), and [whether
+pupils must practise flying](##must_q) turns on whether a recommendation to stride and fly is one
 premise or two.
 
 ## Implementation notes
@@ -50,13 +51,12 @@ open scoped PremiseOrdering
 
 namespace Kratzer1977
 
-open Modality
 
 /-! ### Definitions 7 and 8 -/
 
 section Definitions
 
-variable {W : Type*} {f : Background W} {φ : Set W} {i : W} {A B : Set (Set W)}
+variable {W : Type*} {f : ConversationalBackground W} {φ : Set W} {i : W} {A B : Set (Set W)}
 
 /-- The consistent subsets of a premise set, the set `X` over which Definitions 7 and 8
 quantify. -/
@@ -66,20 +66,22 @@ def consistentSubsets (A : Set (Set W)) : Set (Set (Set W)) := {B | B ⊆ A ∧ 
 subsets of `f i`, "there is for every set in `X` a superset in `X` from which `φ` follows";
 in the revised version,
 `ν(p, f) = {w ∈ W : ∀A[A ∈ X_f(w) → ∃B[B ∈ X_f(w) & A ⊆ B & ⋂B ⊆ p]]}`. -/
-def MustInView (f : Background W) (φ : Set W) (i : W) : Prop :=
+def MustInView (f : ConversationalBackground W) (φ : Set W) (i : W) : Prop :=
   ∀ B ∈ consistentSubsets (f i), ∃ C ∈ consistentSubsets (f i), B ⊆ C ∧ ⋂₀ C ⊆ φ
 
 /-- Definition 8: *can φ in view of f* holds at `i` when "there is a set in `X` such that `φ` is
 (logically) compatible with all its supersets in `X`"; in the revised version,
 `μ(p, f) = {w ∈ W : ∃A[A ∈ X_f(w) & ∀B[[B ∈ X_f(w) & A ⊆ B] → consistent(B ∪ {p})]]}`. -/
-def CanInView (f : Background W) (φ : Set W) (i : W) : Prop :=
+def CanInView (f : ConversationalBackground W) (φ : Set W) (i : W) : Prop :=
   ∃ B ∈ consistentSubsets (f i), ∀ C ∈ consistentSubsets (f i), B ⊆ C → ¬ Disjoint (⋂₀ C) φ
 
 /-- Definition 7 is necessity over the empty modal base with `f` as ordering source: a world
 stands for the premises it verifies, and a consistent subset for the worlds verifying it. This is
 the modal case of [lewis-1981]'s equivalence of premise and ordering semantics. -/
-theorem mustInView_iff_mem_necessity : MustInView f φ i ↔ φ ∈ Background.necessity ⊥ f i := by
-  rw [Background.necessity, Background.accessibleWorlds_bot, Filter.atBotOn_ofLowerSets,
+theorem mustInView_iff_mem_necessity : MustInView f φ i ↔ φ ∈ ConversationalBackground.necessity ⊥ f
+    i := by
+  rw [ConversationalBackground.necessity, ConversationalBackground.accessibleWorlds_bot,
+      Filter.atBotOn_ofLowerSets,
     Filter.mem_atBotOn_satisfied_iff]
   simp [MustInView, consistentSubsets, Set.Nonempty, Set.subset_def, and_assoc]
 
@@ -90,7 +92,8 @@ theorem canInView_iff_not_mustInView_compl : CanInView f φ i ↔ ¬ MustInView 
 theorem mustInView_iff_not_canInView_compl : MustInView f φ i ↔ ¬ CanInView f φᶜ i := by
   rw [canInView_iff_not_mustInView_compl, compl_compl, not_not]
 
-theorem canInView_iff_possibility : CanInView f φ i ↔ Background.possibility ⊥ f i φ :=
+theorem canInView_iff_possibility : CanInView f φ i ↔ ConversationalBackground.possibility ⊥ f i φ
+    :=
   canInView_iff_not_mustInView_compl.trans (not_congr mustInView_iff_mem_necessity)
 
 /-- Whatever must be the case under Definition 7 can be under Definition 8, on every premise set:
@@ -99,14 +102,15 @@ necessary. -/
 theorem canInView_of_mustInView [Nonempty W] (h : MustInView f φ i) : CanInView f φ i := by
   rw [mustInView_iff_mem_necessity] at h
   rw [canInView_iff_not_mustInView_compl, mustInView_iff_mem_necessity]
-  have : (Background.necessity ⊥ f i).NeBot :=
+  have : (ConversationalBackground.necessity ⊥ f i).NeBot :=
     Filter.atBotOn_neBot_iff.2 (by simp)
   exact Filter.compl_notMem h
 
 -- On a consistent premise set Definition 7 is Definition 5, consequence from the premises
 theorem mustInView_iff_of_consistent (h : (⋂₀ f i).Nonempty) :
     MustInView f φ i ↔ φ ∈ f.simpleNecessity i := by
-  rw [mustInView_iff_mem_necessity, Background.necessity_eq_simpleNecessity_sup, bot_sup_eq]
+  rw [mustInView_iff_mem_necessity, ConversationalBackground.necessity_eq_simpleNecessity_sup,
+      bot_sup_eq]
   rw [bot_sup_eq]
   exact h
 
@@ -137,10 +141,12 @@ theorem mustInView_of_forall_exists_le (hφ : φ ∈ f i) (h : ∀ u, ∃ v, (v 
     ⟨v, by simp, hvu, fun _ _ hzv ↦ (Preorder.ofLowerSets_le_iff _ _ _).1 hzv φ hφ hv⟩
 
 -- A best world where `φ` fails refutes *must φ*
-theorem not_mustInView_of_mem_bestWorlds {u : W} (hu : u ∈ Background.bestWorlds ⊥ f i)
+theorem not_mustInView_of_mem_bestWorlds {u : W} (hu : u ∈ ConversationalBackground.bestWorlds ⊥ f
+    i)
     (hφ : u ∉ φ) :
     ¬ MustInView f φ i :=
-  fun h ↦ hφ (Background.principal_bestWorlds_le_necessity (mustInView_iff_mem_necessity.1 h) hu)
+  fun h ↦ hφ (ConversationalBackground.principal_bestWorlds_le_necessity
+      (mustInView_iff_mem_necessity.1 h) hu)
 
 end Definitions
 
@@ -169,15 +175,15 @@ theorem judgments_inconsistent : ⋂₀ judgments = ∅ :=
 
 -- Definition 5 makes (7) true
 theorem compl_p_mem_simpleNecessity (w : World) :
-    pᶜ ∈ Background.simpleNecessity (Function.const World judgments) w := by
+    pᶜ ∈ ConversationalBackground.simpleNecessity (Function.const World judgments) w := by
   show ⋂₀ judgments ⊆ pᶜ
   rw [judgments_inconsistent]
   exact Set.empty_subset _
 
 -- Definition 6 makes (8) false
 theorem not_simplePossibility_q (w : World) :
-    ¬ Background.simplePossibility (Function.const World judgments) w q := by
-  rw [Background.simplePossibility_iff]
+    ¬ ConversationalBackground.simplePossibility (Function.const World judgments) w q := by
+  rw [ConversationalBackground.simplePossibility_iff]
   rintro ⟨v, hv, -⟩
   have hv : v ∈ ⋂₀ judgments := hv
   rw [judgments_inconsistent] at hv
