@@ -7,7 +7,7 @@ public import Linglib.Languages.English.Nouns
 public import Linglib.Morphology.Inflection.Paradigm.Morphome
 public import Linglib.Morphology.Word.Agree
 public import Linglib.Morphology.Word.Features
-public import Linglib.Semantics.Modality.Typology
+public import Linglib.Semantics.Modality.ModalItem
 public import Linglib.Syntax.Agreement.Target
 public import Linglib.Syntax.Category.Auxiliary.Basic
 public import Linglib.Syntax.Feature.Number.Basic
@@ -50,7 +50,7 @@ preposition.
   the flavors of those names and its dynamic modality, ability, volition and circumstantial
   possibility or necessity, is circumstantial; its medium strength, of *should* and *ought*, is
   weak necessity.
-* The meanings are those of affirmative contexts, as `Modality.ModalItem` takes them: epistemic
+* The meanings are those of affirmative contexts, as `ModalItem` takes them: epistemic
   *can*, confined to non-affirmative contexts, is not among them, nor is the deontic *will* that
   is an implicature. *need* and *dare* occur only in non-affirmative contexts and carry the
   meanings they have there.

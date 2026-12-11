@@ -114,7 +114,7 @@ theorem mapArgs_snd_le {rP : (E → Φ) → E × Y → Φ} {rS : Φ → E × Y �
 
 -- [chierchia-1984]
 theorem weak_of_controlPrinciple {W : Type*} {α : (E → Set W) → X → Set W} {θ : X →. E}
-    {q : Modality.QuantificationalForce} {N : X → W → Filter W} (h : ControlPrinciple α θ q N) :
+    {q : QuantificationalForce} {N : X → W → Filter W} (h : ControlPrinciple α θ q N) :
     Weak α (fun φ x ↦ q.claim (N x) φ) θ :=
   fun P _ _ he ↦ (h.eq_claim he P).le
 

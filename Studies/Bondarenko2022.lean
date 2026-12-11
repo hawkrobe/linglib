@@ -102,7 +102,7 @@ open Situation Buryat
 
 section Content
 
-open Modality ModalLogic
+open Content ModalLogic
 
 variable {X W : Type*} {cont : X →. Set W} {x : X} {p q : Set W} {fact : Set X} {w : W}
 

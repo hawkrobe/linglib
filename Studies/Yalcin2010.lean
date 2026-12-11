@@ -1,11 +1,11 @@
 module
 
 public import Linglib.Logic.ComparativeProbability.Patterns
-public import Linglib.Semantics.Modality.ComparativeLikelihood
+public import Linglib.Logic.ComparativeProbability.WorldOrdering
 public import Linglib.Logic.ComparativeProbability.Induced
 public import Linglib.Logic.Nonmonotonic.Probability
 public import Linglib.Core.Probability.UniformOn
-public import Linglib.Semantics.Modality.Necessity
+public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
 public import Linglib.Data.Examples.Yalcin2010
 public import Mathlib.Order.Hom.BoundedLattice
 public import Mathlib.Order.CompleteLatticeIntervals
@@ -67,7 +67,7 @@ open scoped PremiseOrdering
 
 namespace Yalcin2010
 
-open ComparativeProbability ComparativePossibility Modality MeasureTheory ProbabilityTheory
+open ComparativeProbability ComparativePossibility MeasureTheory ProbabilityTheory
 
 /-! ### §3: the relative likelihood approach
 
@@ -84,26 +84,27 @@ abbrev likelihood : Set W → Set W → Prop := Lewis (≤[O]).le
 
 /-- Epistemic *must* at `w` is Kratzer's necessity over the whole space. -/
 def must (A : Set W) (w : W) : Prop :=
-  A ∈ Background.necessity ⊥ (fun _ ↦ O) w
+  A ∈ ConversationalBackground.necessity ⊥ (fun _ ↦ O) w
 
 /-- Epistemic *might* at `w` is possibility, the dual of `must`. -/
 def might (A : Set W) (w : W) : Prop :=
-  Background.possibility ⊥ (fun _ ↦ O) w A
+  ConversationalBackground.possibility ⊥ (fun _ ↦ O) w A
 
 /-- The indicative *if A, B*, with its tacit *must*, is necessity over the base
 restricted by the antecedent, as in Kratzer's restrictor analysis. -/
 def ifThen (A B : Set W) (w : W) : Prop :=
-  B ∈ (Background.restrict ⊥ A).necessity (fun _ ↦ O) w
+  B ∈ (ConversationalBackground.restrict ⊥ A).necessity (fun _ ↦ O) w
 
 theorem must_iff (A : Set W) (w : W) :
     must O A w ↔ ∀ u, ∃ v, (v ≤[O] u) ∧ ∀ z, (z ≤[O] v) → z ∈ A := by
-  simp [must, Background.mem_necessity, Background.accessibleWorlds_bot]
+  simp [must, ConversationalBackground.mem_necessity, ConversationalBackground.accessibleWorlds_bot]
 
 theorem ifThen_iff (A B : Set W) (w : W) :
     ifThen O A B w ↔
       ∀ u ∈ A, ∃ v ∈ A, (v ≤[O] u) ∧ ∀ z ∈ A, (z ≤[O] v) → z ∈ B := by
-  simp only [ifThen, Background.mem_necessity, Background.mem_accessibleWorlds_restrict,
-    Background.accessibleWorlds_bot, Set.mem_univ, true_and]
+  simp only [ifThen, ConversationalBackground.mem_necessity,
+      ConversationalBackground.mem_accessibleWorlds_restrict,
+    ConversationalBackground.accessibleWorlds_bot, Set.mem_univ, true_and]
 
 theorem kratzer_V6 (w : W) : MustToProbably (likelihood O) (must O · w) := by
   intro A hA

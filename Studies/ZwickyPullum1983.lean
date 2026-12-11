@@ -202,7 +202,6 @@ theorem irregular_are_negatives : ∀ a ∈ irregularNegatives, a ∈ negatives 
 
 /-! ### Criterion D: the scope of the contracted negator -/
 
-open Modality (ModalForce)
 open ModalLogic (Box Diamond)
 
 /-- The scope of negation relative to the modal in a contracted negative. -/

@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Modality.Typology
+public import Linglib.Semantics.Modality.ModalItem
 
 /-!
 # Nez Perce modals
@@ -32,7 +32,6 @@ being epistemic.
 
 namespace NezPerce
 
-open Modality (ModalItem)
 
 /-! ### Nonepistemic modals -/
 

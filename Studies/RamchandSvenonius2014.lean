@@ -1,9 +1,9 @@
 module
 
 public import Linglib.Logic.Modal.Definability
-public import Linglib.Logic.Modal.Index
+public import Linglib.Logic.Modal.Index.Basic
 public import Linglib.Semantics.Aspect.Viewpoint.Basic
-public import Linglib.Semantics.Modality.Basic
+public import Linglib.Semantics.Modality.ForceFlavor
 public import Linglib.Semantics.Reference.Context.Basic
 public import Linglib.Syntax.Spine.Basic
 public import Linglib.Data.Examples.RamchandSvenonius2014
@@ -154,11 +154,11 @@ inductive Head : Zone → Zone → Type
   /-- The participle in the T-domain (46). -/
   | tEn : Head .situation .situation
   /-- A modal in the T-domain, root modality (47). -/
-  | tModal (f : Modality.QuantificationalForce) : Head .situation .situation
+  | tModal (f : QuantificationalForce) : Head .situation .situation
   /-- The transition to propositions (48), (49). -/
   | fin (a : Anchor) : Head .situation .proposition
   /-- A modal in the propositional zone, epistemic modality (§4.4). -/
-  | epistemic (f : Modality.QuantificationalForce) : Head .proposition .proposition
+  | epistemic (f : QuantificationalForce) : Head .proposition .proposition
   /-- An adverb, modifying descriptions of its sort (§5.1). -/
   | adverb {z : Zone} (a : Adverb z) : Head z z
   deriving DecidableEq
@@ -209,7 +209,7 @@ variable {E W T X L : Type u} [LinearOrder T] (τ : E → NonemptyInterval T) [P
   (M : Model E W T X L)
 
 /-- Possibility or necessity along a relation, by the force. -/
-def modalOp {α β : Type*} (f : Modality.QuantificationalForce) (R : SetRel α β) (p : β → Prop) :
+def modalOp {α β : Type*} (f : QuantificationalForce) (R : SetRel α β) (p : β → Prop) :
     α → Prop :=
   match f with
   | .existential => ◇[R] p
@@ -221,7 +221,7 @@ descriptions. The transitions and the heads of the event zone are steps
 within a world, and the event adverbs add a property to an event that the described event is
 part of (55). -/
 def Head.sem : {a b : Zone} → Head a b →
-    (Modality.QuantificationalForce × SetRel (Carrier E W T X L b) (Carrier E W T X L a)) ⊕
+    (QuantificationalForce × SetRel (Carrier E W T X L b) (Carrier E W T X L a)) ⊕
       (Desc E W T X L a → Desc E W T X L b)
   | _, _, .vInit => .inl (.existential, Index.inWorld fun _ ↦ M.cause)
   | _, _, .vPass => .inl (.existential, SetRel.id)
@@ -328,11 +328,11 @@ theorem not_composes_of_fin_tPerf {a : Anchor}
     (h : List.Sublist [⟨_, _, fin a⟩, ⟨_, _, tPerf⟩] s.heads) : ¬ Composes s :=
   not_composes_of_sublist h (show Zone.situation < .proposition by decide)
 
-theorem not_composes_of_epistemic_tEn {f : Modality.QuantificationalForce}
+theorem not_composes_of_epistemic_tEn {f : QuantificationalForce}
     (h : List.Sublist [⟨_, _, epistemic f⟩, ⟨_, _, tEn⟩] s.heads) : ¬ Composes s :=
   not_composes_of_sublist h (show Zone.situation < .proposition by decide)
 
-theorem not_composes_of_epistemic_tModal {f g : Modality.QuantificationalForce}
+theorem not_composes_of_epistemic_tModal {f g : QuantificationalForce}
     (h : List.Sublist [⟨_, _, epistemic f⟩, ⟨_, _, tModal g⟩] s.heads) : ¬ Composes s :=
   not_composes_of_sublist h (show Zone.situation < .proposition by decide)
 
@@ -435,7 +435,7 @@ inductive Stem
   /-- The perfect auxiliary. -/
   | have
   /-- A modal on a reading, with its force. -/
-  | modal (r : Examples.Reading) (f : Modality.QuantificationalForce)
+  | modal (r : Examples.Reading) (f : QuantificationalForce)
 
 namespace Stem
 
@@ -513,7 +513,7 @@ theorem not_composes_of_finite_of_have {l₁ l₂ : List Word} {i : Inflection} 
   simpa [spine] using (h₁.append h₂).trans (List.sublist_append_left _ (l₁.reverse.flatMap _))
 
 -- a root modal and the perfect auxiliary compose in either order
-theorem composes_modal_have (f : Modality.QuantificationalForce) (a : Anchor) :
+theorem composes_modal_have (f : QuantificationalForce) (a : Anchor) :
     Composes (spine [⟨.have, .finite a⟩, ⟨.modal .root f, .en⟩, ⟨.lexical, .infinitive⟩]) ∧
       Composes (spine [⟨.modal .root f, .finite a⟩, ⟨.have, .infinitive⟩, ⟨.lexical, .en⟩]) := by
   cases f <;> cases a <;> decide
@@ -544,7 +544,7 @@ theorem analyses_judgment :
   decide
 
 -- (23): a participial modal under the perfect auxiliary has its root reading alone
-theorem modal_judgment : ∀ p ∈ [(Examples.ex_23a, Modality.QuantificationalForce.existential),
+theorem modal_judgment : ∀ p ∈ [(Examples.ex_23a, QuantificationalForce.existential),
       (Examples.ex_23b, .universal)], ∀ r,
     Examples.reading p.1 r = some .acceptable ↔
       Composes (spine [⟨.have, .finite .present⟩, ⟨.modal r p.2, .en⟩,

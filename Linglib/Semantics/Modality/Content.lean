@@ -34,7 +34,7 @@ proposition is not a modal along the relation: it is `p ∈ con x`, the preimage
 
 @[expose] public section
 
-namespace Modality
+namespace Content
 
 open ModalLogic
 open scoped SetRel
@@ -82,4 +82,4 @@ theorem mem_preimage_Iic_iff :
     a ∈ con.preimage (Set.Iic {w | q w}) ↔ a ∈ con.Dom ∧ □[compatible con] q a := by
   rw [PFun.preimage_eq, Set.mem_inter_iff, box_compatible_iff_mem_core, and_comm]
 
-end Modality
+end Content

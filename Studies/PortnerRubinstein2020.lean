@@ -6,13 +6,13 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Semantics.Mood.Verbal
-public import Linglib.Semantics.Modality.Necessity
+public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
 public import Linglib.Semantics.Embedding.Preference.BestWorlds
 public import Linglib.Languages.Romance.French.Verbs
 public import Linglib.Languages.Romance.Spanish.Verbs
 
-/-!
-# Portner and Rubinstein (2020): Desire, belief, and semantic composition: variation in mood selection with desire predicates
+/-! # Portner and Rubinstein (2020): Desire, belief, and semantic composition: variation in mood
+selection with desire predicates
 
 Spanish *querer* 'want' and *esperar* 'hope' take the subjunctive, French *vouloir* the
 subjunctive and *espérer* the indicative. Portner and Rubinstein place the variation in
@@ -52,7 +52,7 @@ open scoped PremiseOrdering
 
 namespace PortnerRubinstein2020
 
-open Modality Mood
+open Mood
 
 variable {W : Type*}
 
@@ -62,9 +62,9 @@ variable {W : Type*}
 and a modal base. -/
 inductive Content (W : Type*) where
   /-- One modal background. -/
-  | single (f : Background W)
+  | single (f : ConversationalBackground W)
   /-- An ordering source `g` ranking the worlds of a modal base `f`. -/
-  | pair (g f : Background W)
+  | pair (g f : ConversationalBackground W)
 
 /-- One background targets the informational component and a pair, whose ordering source ranks
 worlds, the preferential one. -/
@@ -82,16 +82,16 @@ content. A mood and a content that target different components do not combine. -
 def spanish (m : Grammatical) (c : Content W) : Option ((W → Prop) → W → Prop) :=
   if m.target = c.target then some fun p w ↦ m.interp (c.state w) p else none
 
-@[simp] theorem spanish_indicative_single (f : Background W) :
+@[simp] theorem spanish_indicative_single (f : ConversationalBackground W) :
     spanish .indicative (.single f) = some fun p w ↦ ∀ᶠ v in f.simpleNecessity w, p v := rfl
 
-@[simp] theorem spanish_subjunctive_pair (g f : Background W) :
+@[simp] theorem spanish_subjunctive_pair (g f : ConversationalBackground W) :
     spanish .subjunctive (.pair g f) = some fun p w ↦ f.goodPossibility g w {v | p v} := rfl
 
-@[simp] theorem spanish_subjunctive_single (f : Background W) :
+@[simp] theorem spanish_subjunctive_single (f : ConversationalBackground W) :
     spanish .subjunctive (.single f) = none := rfl
 
-@[simp] theorem spanish_indicative_pair (g f : Background W) :
+@[simp] theorem spanish_indicative_pair (g f : ConversationalBackground W) :
     spanish .indicative (.pair g f) = none := rfl
 
 open Classical in
@@ -106,11 +106,12 @@ noncomputable def french (m : Grammatical) (c : Content W) : Option ((W → Prop
   spanish m (spl c)
 
 -- (49)
-theorem goodPossibility_eq_simpleNecessity_sup {f g : Background W}
+theorem goodPossibility_eq_simpleNecessity_sup {f g : ConversationalBackground W}
     (h : (f ⊔ g).IsConsistent) :
     (fun p w ↦ f.goodPossibility g w {v | p v}) =
       fun (p : W → Prop) w ↦ ∀ᶠ v in (f ⊔ g).simpleNecessity w, p v :=
-  funext₂ fun _ w ↦ propext (Background.goodPossibility_iff_mem_simpleNecessity_sup (h w))
+  funext₂ fun _ w ↦ propext (ConversationalBackground.goodPossibility_iff_mem_simpleNecessity_sup (h
+      w))
 
 /-- Simplification changes the mood a content is interpreted in and never its meaning: French
 moods give a content exactly the meanings Spanish moods give it (p. 366). -/
@@ -129,13 +130,13 @@ theorem exists_french_eq_some_iff (c : Content W) (x : (W → Prop) → W → Pr
 /-- The modal backgrounds of an attitude holder. -/
 structure Backgrounds (W : Type*) where
   /-- The beliefs. -/
-  dox : Background W
+  dox : ConversationalBackground W
   /-- The beliefs⁺, a background compatible with the beliefs, the modal base of *want*. -/
-  doxPlus : Background W
+  doxPlus : ConversationalBackground W
   /-- The desires. -/
-  bul : Background W
+  bul : ConversationalBackground W
   /-- The consistent desires, the ordering source of *hope*. -/
-  bulc : Background W
+  bulc : ConversationalBackground W
   /-- The consistent desires are consistent with the beliefs at every world. -/
   consistent : (dox ⊔ bulc).IsConsistent
   /-- The desires are not consistent with the beliefs⁺ at every world. -/
@@ -191,9 +192,9 @@ theorem not_hope_both {p q : Set W} {w : W}
     ¬ (B.dox.goodPossibility B.bulc w p ∧ B.dox.goodPossibility B.bulc w q) := by
   rintro ⟨hp, hq⟩
   obtain ⟨b, hb⟩ := B.consistent w
-  exact hpq b ((Background.accessibleWorlds_sup _ _ w).subset hb).1
-    ⟨Background.mem_simpleNecessity_sup_of_goodPossibility hp hb,
-      Background.mem_simpleNecessity_sup_of_goodPossibility hq hb⟩
+  exact hpq b ((ConversationalBackground.accessibleWorlds_sup _ _ w).subset hb).1
+    ⟨ConversationalBackground.mem_simpleNecessity_sup_of_goodPossibility hp hb,
+      ConversationalBackground.mem_simpleNecessity_sup_of_goodPossibility hq hb⟩
 
 /-! ### The fragments -/
 
@@ -234,20 +235,21 @@ def marriesAlice : Set World := {w | w.1 = true}
 def marriesSue : Set World := {w | w.2 = true}
 
 /-- The beliefs⁺ rule out marrying both. -/
-def doxPlus : Background World := fun _ ↦ {(marriesAlice ∩ marriesSue)ᶜ}
+def doxPlus : ConversationalBackground World := fun _ ↦ {(marriesAlice ∩ marriesSue)ᶜ}
 
 /-- The beliefs are that the speaker marries exactly one of them. -/
-def dox : Background World :=
+def dox : ConversationalBackground World :=
   fun _ ↦ {marriesAlice ∪ marriesSue, (marriesAlice ∩ marriesSue)ᶜ}
 
 /-- The desires are to marry Alice and to marry Sue. -/
-def bul : Background World := fun _ ↦ {marriesAlice, marriesSue}
+def bul : ConversationalBackground World := fun _ ↦ {marriesAlice, marriesSue}
 
 theorem bestWorlds_doxPlus_bul (w : World) :
     doxPlus.bestWorlds bul w = {(true, false), (false, true)} := by
   ext ⟨a, b⟩
   cases a <;> cases b <;>
-    simp [Background.mem_bestWorlds, doxPlus, bul, Preorder.ofLowerSets_le_iff, marriesAlice,
+    simp [ConversationalBackground.mem_bestWorlds, doxPlus, bul, Preorder.ofLowerSets_le_iff,
+        marriesAlice,
       marriesSue]
 
 /-- An attitude holder who desires to marry Alice and to marry Sue, and whose one consistent
@@ -297,12 +299,13 @@ theorem hope_alice_and_hope_sue (w : World) :
 
 /-- The best sets are the classes of best worlds satisfying the same premises of the ordering
 source. -/
-def bestSets (f g : Background W) (w : W) : Set (Set W) :=
+def bestSets (f g : ConversationalBackground W) (w : W) : Set (Set W) :=
   {X | ∃ b ∈ f.bestWorlds g w, X = {v ∈ f.bestWorlds g w |
     {a ∈ (g w) | v ∈ a} = {a ∈ (g w) | b ∈ a}}}
 
 -- Appendix B: under the Limit Assumption local necessity is truth throughout a best set.
-theorem goodPossibility_iff_exists_mem_bestSets {f g : Background W} {p : Set W} {w : W}
+theorem goodPossibility_iff_exists_mem_bestSets {f g : ConversationalBackground W} {p : Set W} {w :
+    W}
     (hlim : f.LimitAssumption g w) :
     f.goodPossibility g w p ↔ ∃ X ∈ bestSets f g w, ∀ v ∈ X, v ∈ p := by
   let o := ≤[g w]

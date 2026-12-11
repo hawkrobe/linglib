@@ -1,19 +1,22 @@
 module
 
-public import Linglib.Semantics.Modality.Basic
+public import Linglib.Semantics.Modality.ForceFlavor
 
 /-!
 # Modal items
 
 A modal item pairs a form with the force-flavor pairs it can express, the representation of a
-modal's meaning in Imel, Guo and Steinert-Threlkeld's analysis of modal typology. A modal auxiliary's entry extends it and a modal adverb's instantiates it
-directly. Two items form a Horn scale when they differ in quantificational force and share a flavor.
+modal's meaning in Imel, Guo and Steinert-Threlkeld's analysis of modal typology. A modal
+auxiliary's entry extends it and a modal adverb's instantiates it directly. Two items form a Horn
+scale when they differ in quantificational force and share a flavor.
 
 ## Main definitions
 
-* `Modality.ModalItem`, with its domain and variation predicates, its classical reading
+* `ModalItem`, with its domain and variation predicates, its classical reading
   `ModalItem.quantificationalMeaning`, and the Horn scales it forms, `ModalItem.Scalemates`,
   with the forces of its scalemates, `ModalItem.scalemateForces`.
+* `ModalItem.claims`: the claims an item can make about a proposition, one for each of its
+  force-flavor pairs.
 
 ## References
 
@@ -23,8 +26,6 @@ directly. Two items form a Horn scale when they differ in quantificational force
 -/
 
 @[expose] public section
-
-namespace Modality
 
 /-! ### Modal items -/
 
@@ -135,6 +136,17 @@ instance (lex : ModalItem → QuantificationalForce) (L : List ModalItem) (m : M
     DecidablePred (· ∈ scalemateForces lex L m) := fun _ ↦
   inferInstanceAs (Decidable (∃ _ ∈ _, _ ∧ _))
 
-end ModalItem
+/-! ### Claims -/
 
-end Modality
+variable {W : Type*}
+
+/-- The claims a modal item can make about `p`, one for each force-flavor pair it expresses, over
+the necessities a context supplies for each flavor. -/
+def claims (m : ModalItem) (N N' : ModalFlavor → W → Filter W) (p : Set W) : Set (Set W) :=
+  ForceFlavor.claim N N' p '' m.meaning
+
+theorem mem_claims {m : ModalItem} {N N' : ModalFlavor → W → Filter W} {p s : Set W} :
+    s ∈ m.claims N N' p ↔ ∃ r ∈ m.meaning, ForceFlavor.claim N N' p r = s := by
+  simp [claims]
+
+end ModalItem
