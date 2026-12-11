@@ -39,6 +39,8 @@ into a context, which carries its positions along.
 * `DistributedMorphology.mayCondition'_of_mem_sistersAt`: a sister of a head may condition it.
 * `DistributedMorphology.mayCondition'_iff_le`: under the refined formulation a head is conditioned
   from within its lowest phrasal ancestor and from nowhere else.
+* `DistributedMorphology.mayCondition_iff_le`: under Bobaljik's formulation a head is conditioned
+  from within its lowest maximal projection and from nowhere else.
 * `DistributedMorphology.mayCondition'_iff_forall_not_strands`: a trigger may condition a head
   under the refined formulation exactly when no proform strands it from the head.
 * `DistributedMorphology.crossed_embed`: the nodes crossed between two nodes of a phrase within a
@@ -134,6 +136,15 @@ theorem mayCondition'_iff_le {t : Tree C W} {α β m : GornAddress} (hm : m ≤ 
     (hh : ¬ IsHeadAt t m) (hc : MayCondition' t α m) : MayCondition' t α β ↔ m ≤ β := by
   rw [mayCondition'_iff]
   exact ⟨fun h ↦ by_contra fun hβ ↦ hh (h m hm hβ), fun hmβ p hp hpβ ↦
+    hc p (mem_crossed.mpr ⟨hp, fun hpm ↦ hpβ (hpm.trans hmβ)⟩)⟩
+
+/-- Under Bobaljik's formulation the triggers that may condition a head are the nodes that its
+lowest maximal projection dominates. -/
+theorem mayCondition_iff_le [DecidableEq C] {t : Tree C W} {α β m : GornAddress} (hm : m ≤ α)
+    (hh : ¬ IsHeadAt t m) (hx : IsMaximalCategory (Tree.ProjectsAt t) (Tree.AdjoinsAt t) m)
+    (hc : MayCondition t α m) : MayCondition t α β ↔ m ≤ β := by
+  rw [mayCondition_iff]
+  exact ⟨fun h ↦ by_contra fun hβ ↦ (h m hm hβ).elim hh (· hx), fun hmβ p hp hpβ ↦
     hc p (mem_crossed.mpr ⟨hp, fun hpm ↦ hpβ (hpm.trans hmβ)⟩)⟩
 
 /-! ### Pronominal stranding -/
