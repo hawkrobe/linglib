@@ -2,36 +2,57 @@ module
 
 public import Linglib.Morphology.DistributedMorphology.Locality
 public import Linglib.Syntax.Minimalist.Feature.Interpretability
-public import Linglib.Syntax.Minimalist.Probe.Basic
 
 /-!
 # Gender on the nominal categorizer
 
-This file defines the gender features of the nominal categorizer n in Distributed Morphology. A
-gender feature is a binary dimension such as [±FEM] with a sign, and it is interpretable for
-natural gender and uninterpretable for arbitrary gender. A categorizing head may also bear the
-selectional feature {D}, which licenses an inalienable possessor.
+In Distributed Morphology the gender of a noun is a feature of its nominal categorizer n. A
+gender feature is a binary dimension with a sign, such as [+FEM]. It is interpretable on the n of
+a noun with natural gender and uninterpretable on the n of a noun with arbitrary gender. An n
+bears at most one gender feature, and a plain n bears none.
 
-Agreement in gender is a probe relativized to gender, searching the heads of a nominal from the
-top, and the gender it agrees in is that of the first head bearing one; when no head does, Agree
-fails, and the probe is spelled out by whatever Vocabulary Item mentions no gender. When several
-n's are stacked, Kramer's Highest Gender Hypothesis makes the gender of the highest n the agreeing
-gender. Kramer derives it from cyclicity: each n is a cyclic head that sends the nPs below it to
-spell-out, so the probe searches the last cycle of the word alone, where
-[it finds the highest cyclic
-head](##DistributedMorphology.agreeingGender_lastCycle_concat_of_cyclic) and
-[sees through a noncyclic head bearing no
-gender](##DistributedMorphology.agreeingGender_lastCycle_concat_of_not_cyclic). A probe searching
-every head [finds whatever the cyclic probe
-finds](##DistributedMorphology.agreeingGender_reverse_of_lastCycle), so the two
-[differ only where the cyclic probe fails above a gendered
-head](##DistributedMorphology.agreeingGender_lastCycle_ne_iff), as under a plain highest n.
+Agreement in gender is Agree by a probe relativized to the heads that bear a gender, copying the
+gender of the goal it finds. Over goals listed from the nearest, the agreeing gender is the gender
+of the first goal that bears one. It is `none` when no goal does, Agree having failed.
+
+A probe above a word reaches the last cycle of the word alone, each cyclic head having sent the
+cycles below it to spell-out. Such a probe agrees in the gender of the highest cyclic head,
+whatever lies below, which is Kramer's Highest Gender Hypothesis. Confining the probe to the last
+cycle is the same as letting every cyclic head satisfy it: a cyclic head with no gender halts the
+search without interacting. A probe that searches every head therefore finds what the confined
+probe finds, and the two differ exactly when the confined probe fails above a head that bears a
+gender.
+
+## Main definitions
+
+* `DistributedMorphology.GenderValue`, `DistributedMorphology.GenderFeature`: a gender dimension
+  with a sign, and a gender value with its interpretability.
+* `DistributedMorphology.Categorizer`: a categorizing head with its gender feature, if any.
+* `DistributedMorphology.genderProbe`, `DistributedMorphology.agreeingGender`: the probe for
+  gender and the gender Agree leaves on it.
+
+## Main results
+
+* `DistributedMorphology.agreeingGender_lastCycle_concat_of_cyclic`: the Highest Gender
+  Hypothesis.
+* `DistributedMorphology.agreeingGender_lastCycle`: confinement to the last cycle as satisfaction
+  by the cyclic heads.
+* `DistributedMorphology.agreeingGender_lastCycle_ne_iff`: where a probe confined to the last
+  cycle and a probe searching every head differ.
+
+## Implementation notes
+
+* The agreement theorems take the heads and the map giving each its gender as parameters, so that
+  a study whose words contain heads other than categorizers, such as an adjoined diminutive,
+  supplies both.
+* A failed probe is realized by the Vocabulary Item that mentions no gender. Which gender that is
+  belongs to the vocabulary of a language and is left to studies.
 
 ## References
 
 * [kramer-2015]
-* [adamson-2024]
-* [myler-2016]
+* [preminger-2014]
+* [deal-2025a]
 -/
 
 @[expose] public section
@@ -46,9 +67,7 @@ open Minimalist
 inductive GenderDimension where
   /-- [±FEM], as in Amharic, Spanish and Maa. -/
   | fem
-  /-- [±MASC], as in Jarawara. -/
-  | masc
-  /-- [±ANIM], as in Lealao Chinantec, Algonquian and Teop. -/
+  /-- [±ANIM], as in Lealao Chinantec and Algonquian. -/
   | anim
   deriving DecidableEq, Repr, Fintype
 
@@ -76,15 +95,12 @@ structure GenderFeature where
 
 /-! ### Categorizing heads -/
 
-/-- A categorizing head with its gender feature and the selectional feature {D}, a head of a
-`ComplexHead`. -/
+/-- A categorizing head with its gender feature, a head of a `ComplexHead`. -/
 structure Categorizer where
   /-- The category, n, v or a. -/
   cat : Minimalist.Cat
   /-- The gender feature, if any. -/
   gender : Option GenderFeature := none
-  /-- The selectional feature {D}. -/
-  selectsD : Bool := false
   /-- The category is n, v or a. -/
   isCategorizer : cat.IsCategorizer := by decide
   deriving DecidableEq, Repr
@@ -112,9 +128,6 @@ def n_uFem : Categorizer := gendered .uninterpretable ⟨.fem, .pos⟩
 /-- The n bearing uninterpretable [−FEM], the arbitrary masculine. -/
 def n_uMasc : Categorizer := gendered .uninterpretable ⟨.fem, .neg⟩
 
-/-- The n bearing uninterpretable [+ANIM], the nominalizer of Teop body-part roots. -/
-def n_uAnim : Categorizer := gendered .uninterpretable ⟨.anim, .pos⟩
-
 end Categorizer
 
 /-! ### Agreement in gender -/
@@ -128,20 +141,19 @@ variable {R H G : Type*} (gender : H → Option G)
 /-- The probe for gender, relativized to the heads that bear one. -/
 def genderProbe : Probe H := Probe.relativized fun h ↦ (gender h).isSome
 
-/-- The gender a gender probe agrees in when it searches `goals`, nearest first, which is `none`
-when Agree fails. -/
+/-- The gender Agree leaves on a gender probe that searches `goals`, nearest first, copying the
+gender of the goal it finds. It is `none` when Agree fails. -/
 def agreeingGender (goals : List H) : Option G :=
-  ((genderProbe gender).search goals).bind gender
+  ((genderProbe gender).agree (fun h _ ↦ gender h) none goals).state
 
 /-- The agreeing gender is the gender of the first goal that bears one. -/
 @[simp]
 theorem agreeingGender_eq_findSome? (goals : List H) :
     agreeingGender gender goals = goals.findSome? gender := by
+  rw [agreeingGender, Probe.agree_state_eq_elim fun _ ↦ .rfl]
   induction goals with
   | nil => rfl
-  | cons a l ih =>
-    cases hg : gender a <;>
-      simp_all [agreeingGender, genderProbe, Probe.search]
+  | cons a l ih => cases hg : gender a <;> simp_all [genderProbe, Probe.search]
 
 variable {gender} {h : H} {hs : List H} {g : G} {cyclic : H → Prop} [DecidablePred cyclic] {r : R}
   {s : ComplexHead R H}
@@ -157,6 +169,16 @@ theorem agreeingGender_lastCycle_concat_of_not_cyclic (hc : ¬ cyclic h) (hh : g
     agreeingGender gender ((⟨r, hs ++ [h]⟩ : ComplexHead R H).lastCycle cyclic) =
       agreeingGender gender ((⟨r, hs⟩ : ComplexHead R H).lastCycle cyclic) := by
   simp [hc, hh]
+
+/-- A gender probe confined to the last cycle agrees as a probe searching every head that the
+cyclic heads satisfy as well: a cyclic head bearing no gender halts the search without interacting
+with the probe. -/
+theorem agreeingGender_lastCycle :
+    agreeingGender gender (s.lastCycle cyclic) =
+      ((⟨fun h ↦ (gender h).isSome, fun h ↦ (gender h).isSome ∨ cyclic h⟩ : Probe H).agree
+        (fun h _ ↦ gender h) none s.heads.reverse).state := by
+  rw [agreeingGender, lastCycle, Probe.agree_inspected_state]
+  rfl
 
 /-- A probe confined to the last cycle that finds a gender finds the one a probe searching every
 head finds. -/

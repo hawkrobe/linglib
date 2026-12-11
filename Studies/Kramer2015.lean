@@ -17,7 +17,8 @@ sends the nPs below it to spell-out, so a gender probe above the nominal searche
 alone. On a hierarchical alternative the probe searches down for the highest n bearing a gender.
 The two [differ exactly where the cyclic probe fails above a gendered
 n](##Kramer2015.cyclicGender_ne_hierarchicalGender_iff), as [when a plain n tops a gendered
-one](##Kramer2015.plain_over_gendered). A failed probe is spelled out by the Vocabulary Item that
+one](##Kramer2015.plain_over_gendered). There the cyclic probe ends as it began, so the analysis
+needs Agree to fail without a crash. A failed probe is spelled out by the Vocabulary Item that
 mentions no gender, the default gender of the language, and [the nominals of the chapter show that
 gender](##Kramer2015.cyclicGender_rows) where the analyses part, as in Amharic *ɨnnat-ɨnnät*
 'motherhood', masculine, and German *Städt-chen* 'little town', neuter. A diminutive that keeps
@@ -41,6 +42,7 @@ the gender of its base [is not an n](##Kramer2015.cyclicGender_concat_dim).
 ## References
 
 * [kramer-2015]
+* [preminger-2014]
 -/
 
 @[expose] public section
@@ -82,13 +84,22 @@ def hierarchicalGender (s : ComplexHead Root Head) : Option GenderValue :=
 
 variable (r r' : Root) (hs : List Head) (s : ComplexHead Root Head)
 
-/-- The Highest Gender Hypothesis (32): a nominal agrees as its highest n would over a bare
-root. -/
-theorem highestGender (h : Categorizer) :
-    cyclicGender ⟨r, hs ++ [.cat h]⟩ = cyclicGender ⟨r', [.cat h]⟩ :=
-  have hc : Head.Cyclic (.cat h) := h.isCategorizer
-  (agreeingGender_lastCycle_concat_of_cyclic hc).trans
-    (agreeingGender_lastCycle_concat_of_cyclic (hs := []) hc).symm
+/-- A diminutive head that is not an n leaves the gender of the nominal it adjoins to. -/
+theorem cyclicGender_concat_dim : cyclicGender ⟨r, hs ++ [.dim]⟩ = cyclicGender ⟨r, hs⟩ :=
+  agreeingGender_lastCycle_concat_of_not_cyclic id rfl
+
+/-- The Highest Gender Hypothesis (32): a nominal agrees as its highest n would over a bare root,
+whatever lies below that n and however many diminutive heads are adjoined above it. -/
+theorem highestGender (h : Categorizer) (n : ℕ) :
+    cyclicGender ⟨r, hs ++ .cat h :: List.replicate n .dim⟩ = cyclicGender ⟨r', [.cat h]⟩ := by
+  induction n with
+  | zero =>
+    have hc : Head.Cyclic (.cat h) := h.isCategorizer
+    exact (agreeingGender_lastCycle_concat_of_cyclic hc).trans
+      (agreeingGender_lastCycle_concat_of_cyclic (hs := []) hc).symm
+  | succ n ih =>
+    rw [List.replicate_succ', ← List.cons_append, ← List.append_assoc]
+    exact (cyclicGender_concat_dim ..).trans ih
 
 /-- The two analyses differ exactly when the cyclic probe fails over a nominal one of whose heads
 bears a gender. -/
@@ -107,9 +118,15 @@ theorem plain_over_gendered (i : Minimalist.Interpretability) (v : GenderValue) 
   rw [List.append_cons]
   exact agreeingGender_lastCycle_concat_of_cyclic (h := Head.cat .n_plain) trivial
 
-/-- A diminutive head that is not an n leaves the gender of the nominal it adjoins to. -/
-theorem cyclicGender_concat_dim : cyclicGender ⟨r, hs ++ [.dim]⟩ = cyclicGender ⟨r, hs⟩ :=
-  agreeingGender_lastCycle_concat_of_not_cyclic id rfl
+-- over (18) the cyclic probe ends as it began, which no model where such a probe crashes allows
+theorem plain_over_gendered_not_timeBomb (i : Minimalist.Interpretability) (v : GenderValue)
+    (g : Option GenderValue) :
+    ¬ (genderProbe Head.gender).TimeBomb (fun h _ ↦ h.gender) none
+      ((⟨r, hs ++ [.cat (.gendered i v), .cat .n_plain]⟩ : ComplexHead Root Head).lastCycle
+        Head.Cyclic) g := by
+  rw [List.append_cons, ComplexHead.lastCycle_concat_of_cyclic (h := Head.cat .n_plain) trivial]
+  exact Minimalist.Probe.not_timeBomb_of_forall_not_int
+    (by simp [genderProbe, Head.gender, Categorizer.n_plain])
 
 /-! ### The gender agreement shows -/
 
