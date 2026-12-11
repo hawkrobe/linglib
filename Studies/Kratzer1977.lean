@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Semantics.Modality.Necessity
+public import Linglib.Core.Order.OfLowerSets.Filter
 
 /-!
 # Kratzer (1977): What 'must' and 'can' must and can mean

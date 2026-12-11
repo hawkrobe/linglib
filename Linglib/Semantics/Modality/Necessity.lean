@@ -2,9 +2,6 @@ module
 
 public import Linglib.Semantics.Modality.Background
 public import Linglib.Core.Order.Filter.AtBotOn
-public import Linglib.Core.Order.OfLowerSets.Minimals
-public import Linglib.Core.Order.OfLowerSets.Filter
-public import Linglib.Semantics.Modality.ComparativePossibility
 public import Linglib.Logic.Modal.Definability
 
 /-!
@@ -56,8 +53,9 @@ necessary are then statements about a filter, as for the neighbourhoods of a poi
 possibility need not be closed under conjunction, so it is a proposition and not a filter.
 
 Kratzer's earlier name for necessity and possibility is human necessity and human possibility.
-Comparative possibility is Lewis's, restricted to the accessible worlds; the revised notion of
-[kratzer-2012] is not stated relative to backgrounds here.
+Comparative possibility says that the accessible worlds of one proposition are coinitial for
+those of the other under the ordering at the world; the revised notion of [kratzer-2012] is not
+stated relative to backgrounds here.
 
 ## References
 
@@ -169,7 +167,7 @@ theorem Background.possibility_of_goodPossibility (h : f.goodPossibility g w s) 
 /-- `p` is at least as good a possibility as `q` at `w` when every accessible world of `q` has an
 accessible world of `p` at least as good, Definition 9 of [kratzer-1991]. -/
 def Background.atLeastAsGoodPossibility (f g : Background W) (w : W) (p q : Set W) : Prop :=
-  ComparativePossibility.Lewis (≤[g w]).le (f.accessibleWorlds w ∩ p) (f.accessibleWorlds w ∩ q)
+  @IsCoinitialFor W (≤[g w]).toLE (f.accessibleWorlds w ∩ q) (f.accessibleWorlds w ∩ p)
 
 theorem Background.atLeastAsGoodPossibility_iff {p q : Set W} :
     f.atLeastAsGoodPossibility g w p q ↔ ∀ u ∈ f.accessibleWorlds w, u ∈ q →
@@ -180,7 +178,7 @@ theorem Background.atLeastAsGoodPossibility_iff {p q : Set W} :
 /-- `p` is a better possibility than `q` at `w` when it is at least as good a possibility as `q`
 and `q` is not at least as good a possibility as `p`, Definition 10 of [kratzer-1991]. -/
 def Background.betterPossibility (f g : Background W) (w : W) (p q : Set W) : Prop :=
-  AsymmRel (f.atLeastAsGoodPossibility g w) p q
+  f.atLeastAsGoodPossibility g w p q ∧ ¬ f.atLeastAsGoodPossibility g w q p
 
 /-- `s` is a weak necessity at `w` when it is a better possibility than its negation,
 Definition 11 of [kratzer-1991]. -/
@@ -206,8 +204,8 @@ theorem Background.weakNecessity_of_mem_necessity (hne : (f.accessibleWorlds w).
 /-- A weak necessity is a good possibility. -/
 theorem Background.goodPossibility_of_weakNecessity (h : f.weakNecessity g w s) :
     f.goodPossibility g w s :=
-  let ⟨a, ha, hall⟩ := ComparativePossibility.not_lewis_iff.1 h.2
-  ⟨a, ha.1, fun v hv hva ↦ by_contra fun hvs ↦ hall v ⟨hv, hvs⟩ hva⟩
+  by_contra fun hg ↦ h.2 fun a ha ↦ by_contra fun hna ↦
+    hg ⟨a, ha.1, fun v hv hva ↦ by_contra fun hvs ↦ hna ⟨v, ⟨hv, hvs⟩, hva⟩⟩
 
 /-- When any two accessible worlds compare, weak necessity is good possibility. -/
 theorem Background.weakNecessity_iff_goodPossibility
@@ -234,13 +232,6 @@ theorem Background.principal_bestWorlds_le_necessity : 𝓟 (f.bestWorlds g w) �
 good as it. -/
 def Background.LimitAssumption (f g : Background W) (w : W) : Prop :=
   ∀ u ∈ f.accessibleWorlds w, ∃ v ∈ f.bestWorlds g w, (v ≤[g w] u)
-
-/-- The Limit Assumption says that the best worlds are at least as possible as the accessible
-worlds, in Lewis's sense of comparative possibility. -/
-theorem Background.limitAssumption_iff_lewis :
-    f.LimitAssumption g w ↔ ComparativePossibility.Lewis (≤[g w]).le
-      (f.bestWorlds g w) (f.accessibleWorlds w) :=
-  .rfl
 
 theorem Background.LimitAssumption.of_finite [Finite W] (f g : Background W) (w : W) :
     f.LimitAssumption g w := fun _ hu ↦

@@ -10,6 +10,7 @@ public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Semantics.Conditionals.Restrictor
 public import Linglib.Semantics.Modality.Necessity
+public import Linglib.Core.Order.OfLowerSets.Filter
 public import Linglib.Data.Examples.Kratzer1981
 public import Studies.Kratzer1977
 
