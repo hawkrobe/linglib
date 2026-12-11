@@ -2,7 +2,6 @@ module
 
 public import Studies.Hansson2010
 public import Linglib.Data.Examples.ChandleeEtAl2019
-public import Linglib.Phonology.Subregular.ModelTheory.Local
 public import Linglib.Phonology.Subregular.ModelTheory.WordModel.Factor
 public import Mathlib.Order.Antisymmetrization
 public import Mathlib.Order.Minimal
@@ -52,25 +51,27 @@ variable {L : FirstOrder.Language} {ι : Type*} {M : ι → Type*} [∀ i, L.Str
 
 variable (M) in
 /-- The language of a grammar, Definition 8: the members none of whose `k`-factors the grammar
-forbids. -/
+forbids, the lower polar of avoidance. -/
 def language (G : Set (L.Factor k)) : Set ι :=
-  {i | Disjoint (L.factors k (M i)) G}
+  lowerPolar (L.Avoids M k) G
 
 theorem mem_language_iff : i ∈ language M G ↔ ∀ g ∈ G, ¬ g.Occurs (M i) :=
-  Set.disjoint_right
+  .rfl
 
-theorem isStrictlyLocal_language (G : Set (L.Factor k)) : L.IsStrictlyLocal M k (language M G) :=
-  isStrictlyLocal_iff_exists_disjoint.2 ⟨G, rfl⟩
+theorem isExtent_language (G : Set (L.Factor k)) :
+    Order.IsExtent (L.Avoids M k) (language M G) :=
+  Order.isExtent_lowerPolar
 
 -- Criteria 1 and 2 of Definition 9: the language covers the sample and lies in every strictly
 -- local set that does.
-theorem language_eq_strictlyLocalClosure_iff :
-    language M G = L.strictlyLocalClosure M k D ↔
-      D ⊆ language M G ∧ ∀ S, L.IsStrictlyLocal M k S → D ⊆ S → language M G ⊆ S := by
-  refine ⟨fun h ↦ ⟨h ▸ subset_strictlyLocalClosure, fun S hS hDS ↦
-    h ▸ strictlyLocalClosure_min hDS hS⟩, fun ⟨h₁, h₂⟩ ↦ subset_antisymm ?_ ?_⟩
-  · exact h₂ _ (isStrictlyLocal_strictlyLocalClosure D) subset_strictlyLocalClosure
-  · exact strictlyLocalClosure_min h₁ (isStrictlyLocal_language G)
+theorem language_eq_extentClosure_iff :
+    language M G = extentClosure (L.Avoids M k) D ↔
+      D ⊆ language M G ∧ ∀ S, Order.IsExtent (L.Avoids M k) S → D ⊆ S → language M G ⊆ S := by
+  refine ⟨fun h ↦ ⟨?_, fun S hS hDS ↦ ?_⟩, fun ⟨h₁, h₂⟩ ↦ subset_antisymm ?_ ?_⟩
+  · rw [h]; exact subset_lowerPolar_upperPolar _ D
+  · rw [h]; exact hS.lowerPolar_upperPolar_subset hDS
+  · exact h₂ _ Order.isExtent_lowerPolar (subset_lowerPolar_upperPolar _ D)
+  · exact (isExtent_language G).lowerPolar_upperPolar_subset h₁
 
 variable (L M k) in
 /-- The forbidden factors of a sample, section 6: the factors of members that no datum
@@ -81,14 +82,14 @@ def forbidden (D : Set ι) : Set (L.Factor k) :=
 theorem subset_forbidden (hG : G ⊆ ⋃ i, L.factors k (M i)) (hD : D ⊆ language M G) :
     G ⊆ forbidden L M k D := fun _ hg ↦ ⟨hG hg, fun h ↦
   let ⟨_, hd, hgd⟩ := Set.mem_iUnion₂.1 h
-  Set.disjoint_left.1 (hD hd) hgd hg⟩
-
-variable [L.IsRelational]
+  hD hd hg hgd⟩
 
 -- Proposition 3
 theorem language_upperClosure (G : Set (L.Factor k)) :
     language M (upperClosure G : Set (L.Factor k)) = language M G :=
-  Set.ext fun _ ↦ isLowerSet_factors.disjoint_upperClosure_right
+  Set.ext fun i ↦ by
+    simp only [language, lowerPolar_avoids, Set.mem_ofPred_eq,
+      isLowerSet_factors.disjoint_upperClosure_right]
 
 variable (L M k) in
 /-- The most general grammar of a sample: its minimal forbidden factors. -/
@@ -101,11 +102,11 @@ sample's strictly local closure and its factors lie below those of every other s
 structure IsAdequate (D : Set ι) (G : Set (L.Factor k)) : Prop where
   /-- The grammar consists of factors of members, as Definition 8 requires. -/
   subset_factors : G ⊆ ⋃ i, L.factors k (M i)
-  /-- Criteria 1 and 2, by `language_eq_strictlyLocalClosure_iff`. -/
-  language_eq : language M G = L.strictlyLocalClosure M k D
+  /-- Criteria 1 and 2, by `language_eq_extentClosure_iff`. -/
+  language_eq : language M G = extentClosure (L.Avoids M k) D
   /-- Criterion 3: each factor of another grammar meeting criteria 1 and 2 lies above one of
   this grammar's. -/
-  exists_le : ∀ G' ⊆ ⋃ i, L.factors k (M i), language M G' = L.strictlyLocalClosure M k D →
+  exists_le : ∀ G' ⊆ ⋃ i, L.factors k (M i), language M G' = extentClosure (L.Avoids M k) D →
     ∀ g' ∈ G', ∃ g ∈ G, g ≤ g'
 
 theorem exists_mem_mostGeneral_le [WellFoundedLT (L.Factor k)] {f : L.Factor k}
@@ -114,13 +115,13 @@ theorem exists_mem_mostGeneral_le [WellFoundedLT (L.Factor k)] {f : L.Factor k}
   ⟨g, hg, hgf⟩
 
 theorem language_mostGeneral [WellFoundedLT (L.Factor k)] (D : Set ι) :
-    language M (mostGeneral L M k D) = L.strictlyLocalClosure M k D := by
+    language M (mostGeneral L M k D) = extentClosure (L.Avoids M k) D := by
   ext i
-  rw [mem_strictlyLocalClosure]
+  rw [mem_extentClosure_avoids]
   refine ⟨fun hi f hf ↦ by_contra fun hfD ↦ ?_,
-    fun h ↦ Set.disjoint_right.2 fun g hg hgi ↦ hg.prop.2 (h hgi)⟩
+    fun h g hg hgi ↦ hg.prop.2 (h hgi)⟩
   obtain ⟨g, hg, hgf⟩ := exists_mem_mostGeneral_le ⟨Set.mem_iUnion.2 ⟨i, hf⟩, hfD⟩
-  exact Set.disjoint_left.1 hi (isLowerSet_factors hgf hf) hg
+  exact hi hg (isLowerSet_factors hgf hf)
 
 /-- The minimal forbidden factors of a sample are adequate to it, which is what Theorem 1 asks of
 the grammar the learning algorithm returns. -/
@@ -128,7 +129,7 @@ theorem isAdequate_mostGeneral [WellFoundedLT (L.Factor k)] (D : Set ι) :
     IsAdequate M D (mostGeneral L M k D) :=
   ⟨fun _ hg ↦ hg.prop.1, language_mostGeneral D, fun _ hG' h _ hg' ↦
     exists_mem_mostGeneral_le
-      (subset_forbidden hG' (h ▸ subset_strictlyLocalClosure) hg')⟩
+      (subset_forbidden hG' (h ▸ subset_lowerPolar_upperPolar (L.Avoids M k) D) hg')⟩
 
 /-- Up to equivalent factors, an adequate grammar of pairwise incomparable factors is the most
 general grammar. -/
@@ -136,7 +137,7 @@ theorem IsAdequate.image_toAntisymmetrization [WellFoundedLT (L.Factor k)]
     (hG : IsAdequate M D G) (hanti : IsAntichain (· ≤ ·) G) :
     toAntisymmetrization (· ≤ ·) '' G = toAntisymmetrization (· ≤ ·) '' mostGeneral L M k D := by
   have hF := subset_forbidden hG.subset_factors
-    (hG.language_eq ▸ subset_strictlyLocalClosure)
+    (hG.language_eq ▸ (extentClosure (L.Avoids M k)).le_closure D)
   have hle (m) (hm : m ∈ mostGeneral L M k D) : ∃ g ∈ G, g ≤ m :=
     hG.exists_le (mostGeneral L M k D) (fun _ hg ↦ hg.prop.1) (language_mostGeneral D) m hm
   refine subset_antisymm (Set.image_mono fun g hg ↦ ⟨hF hg, fun f hf hfg ↦ ?_⟩) ?_

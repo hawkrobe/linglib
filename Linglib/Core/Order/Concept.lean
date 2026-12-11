@@ -24,6 +24,10 @@ by the attribute concepts exactly when the attributes of each object form a lowe
 A map `f` into the objects pulls a concept back to the concept with the same attributes in the
 context `fun a ↦ r (f a)`. The pullback preserves all meets and is surjective.
 
+The extents of the negation of a relation are the sets `{a | {b | r a b} ⊆ t}` cut out by a set
+`t` of permitted attributes, and a set is one exactly when it contains every object whose
+attributes all belong to its members.
+
 On finite types with a decidable relation, membership in a polar and being an extent are
 decidable.
 
@@ -59,6 +63,41 @@ instance [Fintype α] [Fintype β] [DecidablePred (· ∈ s)] : Decidable (IsExt
     isExtent_iff_lowerPolar_upperPolar_subset.symm
 
 end Decidable
+
+/-! ### Polars of a negated relation -/
+
+section Not
+
+variable {α β : Type*} (r : α → β → Prop) {s : Set α} {a : α}
+
+theorem lowerPolar_not (t : Set β) :
+    lowerPolar (fun a b ↦ ¬ r a b) t = {a | Disjoint {b | r a b} t} :=
+  Set.ext fun a ↦ (disjoint_right (s := {b | r a b})).symm
+
+theorem upperPolar_not (s : Set α) :
+    upperPolar (fun a b ↦ ¬ r a b) s = (⋃ a ∈ s, {b | r a b})ᶜ :=
+  Set.ext fun b ↦ by simp [mem_upperPolar_iff]
+
+theorem mem_extentClosure_not :
+    a ∈ extentClosure (fun a b ↦ ¬ r a b) s ↔ {b | r a b} ⊆ ⋃ a' ∈ s, {b | r a' b} := by
+  change a ∈ lowerPolar _ (upperPolar _ s) ↔ _
+  rw [upperPolar_not, lowerPolar_not, mem_ofPred_eq, disjoint_compl_right_iff_subset]
+
+/-- The extents of the negation of a relation are the sets cut out by a set of permitted
+attributes. -/
+theorem isExtent_not_iff_exists_subset :
+    IsExtent (fun a b ↦ ¬ r a b) s ↔ ∃ t : Set β, s = {a | {b | r a b} ⊆ t} :=
+  compl_surjective.exists.trans <| exists_congr fun t ↦ by
+    rw [lowerPolar_not, eq_comm]; simp only [disjoint_compl_right_iff_subset]
+
+/-- A set is an extent of the negation of a relation exactly when it contains every object whose
+attributes all belong to its members. -/
+theorem isExtent_not_iff :
+    IsExtent (fun a b ↦ ¬ r a b) s ↔ ∀ a, {b | r a b} ⊆ ⋃ a' ∈ s, {b | r a' b} → a ∈ s :=
+  isExtent_iff_lowerPolar_upperPolar_subset.trans
+    (forall_congr' fun _ ↦ imp_congr_left (mem_extentClosure_not r))
+
+end Not
 
 end Order
 
