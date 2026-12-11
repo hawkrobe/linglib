@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Set.Insert
 public import Mathlib.Order.Heyting.Basic
+public import Mathlib.Order.Hom.BoundedLattice
 public import Linglib.Logic.Consequence.Basic
 
 /-!
@@ -11,20 +12,51 @@ Domain semantics evaluates a sentence at an index, an information state paired w
 state is the set of worlds over which epistemic modals quantify. *Might $\varphi$* is true when
 $\varphi$ holds at some world of the state and *must $\varphi$* when it holds at every one,
 whatever the world of evaluation. A state accepts a sentence when the sentence is true, relative
-to the state, at each of its worlds: [*must $\varphi$* is accepted exactly where $\varphi$
-is](##Sentence.acceptedIn_must_iff), and *might $\varphi$* [by the states with a world verifying
-$\varphi$ and by the absurd state](##Sentence.acceptedIn_might_iff).
+to the state, at each of its worlds.
 
-The language has three consequence relations, one for each notion of satisfaction:
-[standard](##StandardConsequence) consequence preserves truth at every index,
-[diagonal](##DiagonalConsequence) consequence truth at the indices whose world lies in their
-state, and [informational](##InformationalConsequence) consequence acceptance. Standard
-consequence [is diagonal](##StandardConsequence.diagonalConsequence).
+The language has three consequence relations, one for each notion of satisfaction. Standard
+consequence preserves truth at every index, diagonal consequence truth at the indices whose world
+lies in their state, and informational consequence acceptance. Each includes the one before.
+Informational consequence alone makes $\neg\varphi \wedge \Diamond\varphi$ a contradiction, while
+$\Diamond\varphi$ still does not entail $\varphi$.
+
+## Main definitions
+
+* `DomainSemantics.Sentence`: a function of an information state and a world.
+* `DomainSemantics.Sentence.might`, `DomainSemantics.Sentence.must`: the epistemic modals.
+* `DomainSemantics.Sentence.AcceptedIn`: acceptance of a sentence by an information state.
+* `DomainSemantics.StandardConsequence`, `DomainSemantics.DiagonalConsequence`,
+  `DomainSemantics.InformationalConsequence`: the three consequence relations.
+
+## Main results
+
+* `DomainSemantics.Sentence.acceptedIn_must_iff`: *must $\varphi$* is accepted exactly where
+  $\varphi$ is.
+* `DomainSemantics.Sentence.acceptedIn_might_iff`: *might $\varphi$* is accepted by the states with
+  a world verifying $\varphi$ and by the empty state.
+* `DomainSemantics.StandardConsequence.diagonalConsequence`,
+  `DomainSemantics.DiagonalConsequence.informationalConsequence`: the three relations form a
+  chain.
+* `DomainSemantics.diagonalConsequence_might`,
+  `DomainSemantics.standardConsequence_ofProp_might_iff`: $\varphi$ diagonally entails *might
+  $\varphi$*, and a proposition entails its own possibility standardly only when it is empty.
+* `DomainSemantics.informationalConsequence_compl_might_compl`: informationally, $\neg\varphi$
+  entails $\neg\Diamond\varphi$.
+* `DomainSemantics.informationalConsequence_compl_inf_might`,
+  `DomainSemantics.diagonalConsequence_compl_inf_might_iff`: $\neg\varphi \wedge \Diamond\varphi$
+  is an informational contradiction, and a diagonal one only for a proposition that is empty or
+  holds everywhere.
+* `DomainSemantics.informationalConsequence_might_iff`: *might $p$* informationally entails $p$
+  only for such a proposition.
 
 ## Implementation notes
 
-The context of an index is fixed, so a sentence is a function of the information state and the
-world. Each consequence relation is `Consequence.Entails` for its own models.
+* The context of an index is fixed, so a sentence is a function of the information state and the
+  world. Each consequence relation is `Consequence.Entails` for its own models.
+* The source defines a diagonal point as a context paired with the index it determines, and
+  requires of such a point that its world lie in its state. Here every index meeting that
+  requirement counts as diagonal, so diagonal consequence is consequence over those indices. The
+  inclusion of diagonal in informational consequence depends on this.
 
 ## References
 
@@ -59,7 +91,19 @@ def must : Sentence W := fun s _ ↦ ∀ w' ∈ s, φ s w'
 worlds. -/
 def AcceptedIn (s : Set W) : Prop := ∀ w ∈ s, φ s w
 
+/-- `ofProp` as a homomorphism of bounded lattices. -/
+def ofPropHom : BoundedLatticeHom (Set W) (Sentence W) where
+  toFun := ofProp
+  map_sup' _ _ := rfl
+  map_inf' _ _ := rfl
+  map_top' := rfl
+  map_bot' := rfl
+
+@[simp] theorem coe_ofPropHom : ⇑(ofPropHom (W := W)) = ofProp := rfl
+
 @[simp] theorem ofProp_empty : ofProp (∅ : Set W) = ⊥ := rfl
+
+@[simp] theorem ofProp_univ : ofProp (Set.univ : Set W) = ⊤ := rfl
 
 theorem might_might : φ.might.might = φ.might := by
   ext s w
@@ -134,5 +178,69 @@ theorem StandardConsequence.diagonalConsequence (h : StandardConsequence Γ φ) 
 theorem informationalConsequence_singleton_iff :
     InformationalConsequence {φ} ψ ↔ ∀ s, φ.AcceptedIn s → ψ.AcceptedIn s := by
   simp [InformationalConsequence, Entails]
+
+/-- A state accepts a sentence when the sentence is true at each diagonal index over the state,
+so diagonal consequence is informational. -/
+theorem DiagonalConsequence.informationalConsequence (h : DiagonalConsequence Γ φ) :
+    InformationalConsequence Γ φ :=
+  fun s hs w hw ↦ h ⟨⟨s, w⟩, hw⟩ fun γ hγ ↦ hs γ hγ w hw
+
+/-! ### The three relations differ -/
+
+variable {p : Set W}
+
+open Sentence
+
+private theorem exists_mem_notMem (h : ¬ (p = ∅ ∨ p = Set.univ)) : ∃ w ∈ p, ∃ v, v ∉ p :=
+  have h := not_or.1 h
+  let ⟨w, hw⟩ := Set.nonempty_iff_ne_empty.2 h.1
+  ⟨w, hw, (Set.ne_univ_iff_exists_notMem p).1 h.2⟩
+
+/-- What is true at a diagonal index is possible there. -/
+theorem diagonalConsequence_might (φ : Sentence W) : DiagonalConsequence {φ} φ.might :=
+  fun i h ↦ ⟨i.val.world, i.property, h φ rfl⟩
+
+theorem standardConsequence_ofProp_might_iff :
+    StandardConsequence {ofProp p} (ofProp p).might ↔ p = ∅ := by
+  refine ⟨fun h ↦ Set.eq_empty_iff_forall_notMem.2 fun w hw ↦ ?_, ?_⟩
+  · obtain ⟨_, hv, -⟩ := h ⟨∅, w⟩ (by rintro _ rfl; exact hw)
+    exact hv
+  · rintro rfl i hi
+    exact (hi _ rfl).elim
+
+/-- Łukasiewicz's principle: a state that accepts *not φ* accepts *not might φ*. -/
+theorem informationalConsequence_compl_might_compl (φ : Sentence W) :
+    InformationalConsequence {φᶜ} φ.mightᶜ :=
+  informationalConsequence_singleton_iff.2 fun _ h _ _ ⟨w', hw', hφ⟩ ↦ h w' hw' hφ
+
+/-- Epistemic contradiction: only the empty state accepts *not φ and might φ*. -/
+theorem informationalConsequence_compl_inf_might (φ : Sentence W) :
+    InformationalConsequence {φᶜ ⊓ φ.might} ⊥ :=
+  informationalConsequence_singleton_iff.2 fun _ h w hw ↦
+    let ⟨w', hw', hφ⟩ := (h w hw).2; (h w' hw').1 hφ
+
+/-- *Not p and might p* is true at a diagonal index whose state holds a world of `p` and whose
+world lies outside `p`, so it is a diagonal contradiction only when there is no such pair. -/
+theorem diagonalConsequence_compl_inf_might_iff :
+    DiagonalConsequence {(ofProp p)ᶜ ⊓ (ofProp p).might} ⊥ ↔ p = ∅ ∨ p = Set.univ := by
+  refine ⟨fun h ↦ by_contra fun hp ↦ ?_, ?_⟩
+  · obtain ⟨w, hw, v, hv⟩ := exists_mem_notMem hp
+    exact h ⟨⟨{w, v}, v⟩, .inr rfl⟩ (by rintro _ rfl; exact ⟨hv, w, .inl rfl, hw⟩)
+  · rintro (rfl | rfl) i hi
+    · obtain ⟨-, _, -, h⟩ := hi _ rfl
+      exact h
+    · exact (hi _ rfl).1 trivial
+
+/-- Nonfactivity of epistemic possibility. -/
+theorem informationalConsequence_might_iff :
+    InformationalConsequence {(ofProp p).might} (ofProp p) ↔ p = ∅ ∨ p = Set.univ := by
+  rw [informationalConsequence_singleton_iff]
+  refine ⟨fun h ↦ by_contra fun hp ↦ ?_, ?_⟩
+  · obtain ⟨w, hw, v, hv⟩ := exists_mem_notMem hp
+    exact hv (h {w, v} (fun _ _ ↦ ⟨w, .inl rfl, hw⟩) v (.inr rfl))
+  · rintro (rfl | rfl) s h
+    · rcases (acceptedIn_might_iff _).1 h with rfl | ⟨_, _, h⟩
+      exacts [acceptedIn_empty _, h.elim]
+    · exact fun _ _ ↦ trivial
 
 end DomainSemantics
