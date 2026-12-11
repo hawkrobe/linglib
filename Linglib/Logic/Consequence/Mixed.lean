@@ -12,22 +12,40 @@ public import Linglib.Logic.Consequence.Structural
 # Mixed consequence
 
 With two notions of satisfaction $p$ and $q$, a sequent $\Gamma \Rightarrow \Delta$ between sets
-of formulas is a [mixed consequence](##MixedConsequence) when every model that $p$-satisfies all
-of $\Gamma$ $q$-satisfies some member of $\Delta$ ([cobreros-etal-2012]), that is, when [it has no
-countermodel](##mixedConsequence_iff_disjoint). With $p = q$ and a single conclusion this is
-[ordinary consequence](##entails_iff_mixedConsequence).
+of formulas is a mixed consequence when every model that $p$-satisfies all of $\Gamma$
+$q$-satisfies some member of $\Delta$ ([cobreros-etal-2012]), that is, when it has no countermodel.
+With $p = q$ and a single conclusion this is ordinary consequence.
 
-Mixed consequence is [monotone](##monotone_uncurry_mixedConsequence). It is [reflexive exactly
-when $p \le q$](##stdRefl_mixedConsequence_iff) and [transitive when $q \le
-p$](##isTransitive_mixedConsequence). These rules characterize it: [every monotone relation
-between sets of formulas is a mixed consequence](##monotone_iff_exists_mixedConsequence), with [$p
-\le q$ if it is reflexive](##monotone_stdRefl_iff_exists_mixedConsequence) and [$q \le p$ if it
-is transitive](##monotone_isTransitive_iff_exists_mixedConsequence) ([chemla-egre-2019]), and one
-with all three rules is [the consequence relation of a single notion of
-satisfaction](##monotone_stdRefl_isTransitive_iff_exists_mixedConsequence) ([scott-1974],
-[shoesmith-smiley-1978]). Negation [dualizes](##mixedConsequence_iff_dual) mixed consequence, and
-a premise [moves into the antecedent](##mixedConsequence_insert_insert_iff) of a conditional read
-at $q$ with its antecedent at $p$.
+Mixed consequence is monotone. It is reflexive exactly when $p \le q$ and transitive when
+$q \le p$. These rules characterize it: every monotone relation between sets of formulas is a
+mixed consequence, with $p \le q$ if it is reflexive and $q \le p$ if it is transitive
+([chemla-egre-2019]), and one with all three rules is the consequence relation of a single notion
+of satisfaction ([scott-1974], [shoesmith-smiley-1978]). Negation dualizes mixed consequence, and
+a premise moves into the antecedent of a conditional read at $q$ with its antecedent at $p$.
+
+## Main definitions
+
+* `Consequence.Satisfies`: a model satisfies a sequent whose premises are read by `p` and whose
+  conclusions by `q`.
+* `Consequence.MixedConsequence`: the sequents every model satisfies.
+* `Consequence.IsDual`: one notion of satisfaction is the dual of another along a negation.
+
+## Main results
+
+* `Consequence.mixedConsequence_iff_disjoint`: a sequent is valid exactly when it has no
+  countermodel.
+* `Consequence.entails_iff_mixedConsequence`: with one notion of satisfaction and one conclusion,
+  mixed consequence is consequence.
+* `Consequence.stdRefl_mixedConsequence_iff`, `Consequence.isTransitive_mixedConsequence`: mixed
+  consequence is reflexive exactly when `p ≤ q`, and transitive when `q ≤ p`.
+* `Consequence.monotone_iff_exists_mixedConsequence`,
+  `Consequence.monotone_stdRefl_iff_exists_mixedConsequence`,
+  `Consequence.monotone_isTransitive_iff_exists_mixedConsequence`,
+  `Consequence.monotone_stdRefl_isTransitive_iff_exists_mixedConsequence`: the relations between
+  sets of formulas that are mixed consequences, under each combination of structural rules.
+* `Consequence.mixedConsequence_iff_dual`: negation dualizes mixed consequence.
+* `Consequence.mixedConsequence_insert_insert_iff`: a premise moves into the antecedent of a
+  conditional.
 
 ## Implementation notes
 

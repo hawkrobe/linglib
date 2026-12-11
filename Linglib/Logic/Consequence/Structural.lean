@@ -12,13 +12,24 @@ public import Mathlib.Order.RelClasses
 # Structural rules
 
 A relation $\Gamma \vdash \Delta$ between sets of formulas, read as "if every member of $\Gamma$
-holds then some member of $\Delta$ does", may obey the three structural rules of [scott-1974]:
-it is monotone when it survives added premises and conclusions, reflexive when each formula
-yields itself, and [transitive](##IsTransitive) when it is closed under cut. A monotone reflexive
-relation [holds between overlapping sets](##overlap). A transitive one admits [cut on a single
-formula](##IsTransitive.cut), and if also monotone it [passes through sets of intermediate
-conclusions](##IsTransitive.trans), so that its restriction to single formulas [is transitive in
-the ordinary sense](##IsTransitive.isTrans).
+holds then some member of $\Delta$ does", may obey the three structural rules of [scott-1974]. It
+is monotone when it survives added premises and conclusions, reflexive when each formula yields
+itself, and transitive when it is closed under cut. A monotone reflexive relation holds between
+overlapping sets. A transitive one admits cut on a single formula, and if it is also monotone it
+passes through sets of intermediate conclusions, so that its restriction to single formulas is
+transitive in the ordinary sense.
+
+## Main definitions
+
+* `Consequence.IsTransitive`: closure of a relation between sets of formulas under cut for sets.
+
+## Main results
+
+* `Consequence.overlap`: a monotone reflexive relation holds between overlapping sets.
+* `Consequence.IsTransitive.cut`: cut on a single formula.
+* `Consequence.IsTransitive.trans`: a monotone transitive relation passes through a set of
+  intermediate conclusions.
+* `Consequence.IsTransitive.isTrans`: its restriction to single formulas is transitive.
 
 ## Implementation notes
 
