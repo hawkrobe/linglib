@@ -43,6 +43,8 @@ into a context, which carries its positions along.
   from within its lowest phrasal ancestor and from nowhere else.
 * `DistributedMorphology.mayCondition'_iff_forall_not_strands`: a trigger may condition a head
   under the refined formulation exactly when no proform strands it from the head.
+* `DistributedMorphology.crossed_embed`: the nodes crossed between two nodes of a phrase within a
+  context are the nodes crossed in the phrase alone, carried into the context.
 * `DistributedMorphology.localSet_plug`, `DistributedMorphology.x0At_plug`: embedding a phrase
   leaves the complex heads of its nodes and the labels local to them unchanged.
 * `DistributedMorphology.strands_plug`: a proform strands one node of a phrase from another
@@ -73,6 +75,22 @@ def crossed (α β : GornAddress) : List GornAddress :=
 theorem mem_crossed {α β p : GornAddress} : p ∈ crossed α β ↔ p ≤ α ∧ ¬ p ≤ β := by
   obtain ⟨p⟩ := p
   simp [crossed, GornAddress.le_def]
+
+/-- The nodes crossed between two nodes below `s` are those crossed between them within the
+subtree at `s`. -/
+theorem crossed_mul_mul (s α β : GornAddress) :
+    crossed (s * α) (s * β) = (crossed α β).map (s * ·) := by
+  have h₁ : s.inits.filter (fun p ↦ decide (¬ p ≤ s * β)) = [] :=
+    List.filter_eq_nil_iff.mpr fun p hp ↦ by
+      simpa using (GornAddress.mem_inits.mp hp).trans (GornAddress.le_mul_right s β)
+  have h₂ : (α.inits.filter fun p ↦ decide (¬ p ≤ β)) =
+      α.inits.tail.filter fun p ↦ decide (¬ p ≤ β) := by
+    rw [GornAddress.inits_eq_cons α]; simp [← bot_eq_one]
+  rw [crossed, crossed, GornAddress.inits_mul, List.filter_append, h₁, List.nil_append,
+    List.filter_map, h₂]
+  congr 2
+  funext p
+  simp
 
 /-- **Locality, Bobaljik's formulation.** A trigger at `β` may condition the head at `α` when no
 maximal projection is crossed going from `α` to `β`. -/
@@ -225,16 +243,13 @@ theorem not_isHeadAt_plug_of_le (ht : ¬ Tree.IsHead t) {r : GornAddress} (hr : 
   obtain ⟨c₁, c₂, rfl, hs⟩ := RoseTree.Context.exists_getElem?_plug_of_le hr
   exact ht (Tree.IsHead.of_plug c₂ (hh _ (hs t)))
 
+theorem crossed_embed (α β : GornAddress) :
+    crossed (c.embed α) (c.embed β) = (crossed α β).map c.embed :=
+  crossed_mul_mul _ α β
+
 theorem mayCondition'_plug (α γ : GornAddress) :
     MayCondition' (c.plug t) (c.embed α) (c.embed γ) ↔ MayCondition' t α γ := by
-  simp only [mayCondition'_iff]
-  constructor
-  · exact fun hm p hα hγ ↦ (isHeadAt_plug c p).mp
-      (hm _ (c.embed.le_iff_le.mpr hα) fun h ↦ hγ (c.embed.le_iff_le.mp h))
-  · intro hm r hα hγ
-    rcases RoseTree.Context.le_embed_iff.mp hα with hr | ⟨p, hp, rfl⟩
-    · exact absurd (hr.trans (c.embed.monotone bot_le)) hγ
-    · exact (isHeadAt_plug c p).mpr (hm p hp fun h ↦ hγ (c.embed.le_iff_le.mpr h))
+  simp only [MayCondition', crossed_embed, List.forall_mem_map, isHeadAt_plug]
 
 /-- Nothing outside a phrase may condition a head inside it. -/
 theorem not_mayCondition'_plug (ht : ¬ Tree.IsHead t) (α : GornAddress) {β : GornAddress}
@@ -284,15 +299,7 @@ private theorem replaceable_plug {X : C} (p : GornAddress) :
 within a context exactly when it does in the phrase alone. -/
 theorem strands_plug {X : C} (α β : GornAddress) :
     Strands X (c.plug t) (c.embed α) (c.embed β) ↔ Strands X t α β := by
-  simp only [strands_iff]
-  constructor
-  · rintro ⟨r, hα, hβ, hr⟩
-    rcases RoseTree.Context.le_embed_iff.mp hα with hr' | ⟨p, hp, rfl⟩
-    · exact absurd (hr'.trans (c.embed.monotone bot_le)) hβ
-    · exact ⟨p, hp, fun h ↦ hβ (c.embed.le_iff_le.mpr h), (replaceable_plug c p).mp hr⟩
-  · rintro ⟨p, hα, hβ, hr⟩
-    exact ⟨c.embed p, c.embed.le_iff_le.mpr hα, fun h ↦ hβ (c.embed.le_iff_le.mp h),
-      (replaceable_plug c p).mpr hr⟩
+  simp [Strands, Replaceable, crossed_mul_mul]
 
 theorem Includes.plug {X : C} {α β : GornAddress} (h : Includes X t α β) :
     Includes X (c.plug t) (c.embed α) (c.embed β) := by
