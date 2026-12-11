@@ -8,7 +8,7 @@ agree with the link's. Anything else becomes a search link to nothing. The docs 
 only `Linglib` and `Studies`, so a link to a mathlib name never resolves, a
 `private` declaration is never a target, and a link into another module needs the full name.
 
-The checker parses declarations textually, as `check_headliners.py` does: namespaces, sections
+The checker parses declarations textually: namespaces, sections
 and `mutual` blocks for the full names, `private` for visibility, and the constructors and fields
 of inductives, structures and classes. Two rules:
 
