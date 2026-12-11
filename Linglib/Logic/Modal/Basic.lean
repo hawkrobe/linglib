@@ -232,6 +232,14 @@ theorem box_comp (p : γ → Prop) : □[R ○ S] p = □[R] (□[S] p) :=
 theorem diamond_comp (p : γ → Prop) : ◇[R ○ S] p = ◇[R] (◇[S] p) := by
   simp only [diamond_eq_preimage, Function.comp_apply, OrderIso.symm_apply_apply, preimage_comp]
 
+/-- Where going back along `T`, across `U` and forward along `T` lands within `V`, a point with a
+`T`-successor satisfying `q` and a `U`-successor with a `T`-successor satisfying `p` has a
+`T`-successor that satisfies `q` and has a `V`-successor satisfying `p`. -/
+theorem diamond_inf_diamond_diamond_le {T : SetRel α β} {U : SetRel α α} {V : SetRel β β}
+    (h : (T.inv ○ U) ○ T ⊆ V) (p q : β → Prop) :
+    ◇[T] q ⊓ ◇[U] (◇[T] p) ≤ ◇[T] (q ⊓ ◇[V] p) :=
+  fun _ ⟨⟨b, hb, hq⟩, a', ha, b', hb', hp⟩ ↦ ⟨b, hb, hq, b', h ⟨a', ⟨_, hb, ha⟩, hb'⟩, hp⟩
+
 end Comp
 
 variable {W : Type*} (R : SetRel W W)

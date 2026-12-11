@@ -9,7 +9,8 @@ public import Linglib.Semantics.Presupposition.Again
 A template describes several eventualities, and *again* may modify any of them. This file
 defines the reading of a template with *again* attached at a position: the template is realized,
 and the eventuality at the position follows an earlier one of which the subterm at the position
-holds. For the causative of a change of state, *Mary flattened the rug again*, the attachment at
+holds. The reading is possibility, along the realization relation of the position, of *again* of
+the subterm. For the causative of a change of state, *Mary flattened the rug again*, the attachment at
 the state gives the restitutive reading, that the rug had been flat, the attachment at the
 change the reading that it had flattened, and the attachment at the root the reading that Mary
 had flattened it.
@@ -30,6 +31,10 @@ change entails the attachment at the change.
 
 * `Template.againAt_become`, `Template.againAt_causing`, `Template.againAt_caused`: the reading
   at a position inside a subterm is the template with the reading of the subterm in its place.
+* `Template.againAt_eq`: the reading asserts the subterm of the eventuality at the position and
+  of an earlier one.
+* `Template.inv_realization_comp_comp_subset`: where `become` and causation carry an earlier
+  event to an earlier eventuality, so does the realization relation of each position.
 * `Template.againAt_here_le`: the attachment at the root entails the attachment at each position.
 * `Template.againAt_caused_here_le_causedState`: in the causative of a change of state, the
   attachment at the change entails the attachment at the state.
@@ -42,9 +47,9 @@ change entails the attachment at the change.
 
 * `againAt` is the proposition that the reading is true. How the presupposition of *again*
   projects through the existential closure of the eventualities below the root is left open.
-* The relations of an eventuality to the earlier ones are a parameter, one for each sort, and
-  the conditions that tie them to `become` and to causation are hypotheses of the theorems that
-  need them.
+* The relations of an eventuality to the earlier ones are a parameter, one for each sort. That a
+  relation `T` of the model carries an earlier event to an earlier eventuality is the inclusion
+  `T.inv ○ R .event ○ T ⊆ R τ`, a hypothesis of the theorems that need it.
 
 ## References
 
@@ -69,28 +74,29 @@ namespace Template
 
 variable {σ τ : Eventuality} {t : Template σ} {y x : Entity}
 
-/-- `againAt M θ P Q R p y x r` holds when `r` is the eventuality of a realization of the template
-in which *again* is true of the subterm at `p` and the eventuality at `p`, along the relation
-`R τ` of an eventuality to the earlier ones. -/
-def againAt (p : Position t τ) (y x : Entity) (r : σ.Carrier State Event) : Prop :=
-  ∃ w, Realizes M θ P Q p y x r w ∧
+/-- `againAt M θ P Q R p y x` holds of the eventuality of a realization of the template in which
+*again* is true of the subterm at `p` and the eventuality at `p`, along the relation `R τ` of an
+eventuality to the earlier ones. It is possibility along the realization relation of `p`. -/
+def againAt (p : Position t τ) (y x : Entity) : σ.Carrier State Event → Prop :=
+  ◇[realization M θ P Q p y x] fun w ↦
     again (R τ) (p.subterm.denote M θ P Q (p.actor y x) x) w = .true
 
 variable {M θ P Q R}
 
-theorem againAt_iff {p : Position t τ} {r : σ.Carrier State Event} :
-    againAt M θ P Q R p y x r ↔ ∃ w, Realizes M θ P Q p y x r w ∧
-      ◇[R τ] (p.subterm.denote M θ P Q (p.actor y x) x) w :=
-  exists_congr fun _ ↦ and_congr_right fun h ↦ by
-    rw [again_eq_true_iff, and_iff_left (h.denote_subterm p)]
+theorem againAt_eq (p : Position t τ) :
+    againAt M θ P Q R p y x = ◇[realization M θ P Q p y x]
+      (p.subterm.denote M θ P Q (p.actor y x) x ⊓
+        ◇[R τ] (p.subterm.denote M θ P Q (p.actor y x) x)) :=
+  funext fun _ ↦ propext <| exists_congr fun _ ↦ and_congr_right fun _ ↦
+    again_eq_true_iff.trans and_comm
 
 @[simp] theorem againAt_here {r : σ.Carrier State Event} :
     againAt M θ P Q R (.here t) y x r ↔ again (R σ) (t.denote M θ P Q y x) r = .true :=
   ⟨fun ⟨_, ⟨hr, _⟩, h⟩ ↦ hr ▸ h, fun h ↦ ⟨r, ⟨rfl, (again_eq_true_iff.1 h).2⟩, h⟩⟩
 
-theorem againAt_become {t : Template .state} {π : Position t τ} {e : Event} :
-    againAt M θ P Q R (.become π) y x e ↔ ◇[M.become] (againAt M θ P Q R π y x) e :=
-  ⟨fun ⟨w, ⟨s, hs, hr⟩, h⟩ ↦ ⟨s, hs, w, hr, h⟩, fun ⟨s, hs, w, hr, h⟩ ↦ ⟨w, ⟨s, hs, hr⟩, h⟩⟩
+theorem againAt_become {t : Template .state} (π : Position t τ) :
+    againAt M θ P Q R (.become π) y x = ◇[M.become] (againAt M θ P Q R π y x) :=
+  diamond_comp _ _ _
 
 theorem againAt_causing {c : Template .event} {e : Template σ} {π : Position c τ} {v : Event} :
     againAt M θ P Q R (.causing (e := e) π) y x v ↔
@@ -106,66 +112,74 @@ theorem againAt_caused {c : Template .event} {e : Template σ} {π : Position e 
 /-- A template with *again* at a position entails the template. -/
 theorem againAt_le_denote (p : Position t τ) :
     againAt M θ P Q R p y x ≤ t.denote M θ P Q y x :=
-  fun _ ⟨_, h, _⟩ ↦ h.denote p
+  fun _ ⟨_, h, _⟩ ↦ denote_of_realization p h
 
 /-! ### The hierarchy of the readings -/
 
-theorem againAt_here_become_le {t : Template .state}
-    (hb : ∀ ⦃e e' : Event⦄ ⦃s s' : State⦄, e ~[R .event] e' → e ~[M.become] s →
-      e' ~[M.become] s' → s ~[R .state] s') :
-    againAt M θ P Q R (.here (become t)) y x ≤ againAt M θ P Q R (.become (.here t)) y x := by
-  intro e h
-  obtain ⟨⟨e', hee', s', hs', hd'⟩, s, hs, hd⟩ := again_eq_true_iff.1 (againAt_here.1 h)
-  exact againAt_become.2
-    ⟨s, hs, againAt_here.2 (again_eq_true_iff.2 ⟨⟨s', hb hee' hs hs', hd'⟩, hd⟩)⟩
+/-- Where `become` and causation carry an earlier event to an earlier eventuality, so does the
+realization relation of each position. -/
+theorem inv_realization_comp_comp_subset
+    (hb : M.become.inv ○ R .event ○ M.become ⊆ R .state)
+    (hc : ∀ τ, (M.causeInto τ).inv ○ R .event ○ M.causeInto τ ⊆ R τ) (p : Position t τ) :
+    (realization M θ P Q p y x).inv ○ R σ ○ realization M θ P Q p y x ⊆ R τ := by
+  induction p generalizing y x with
+  | here t =>
+    rintro ⟨_, _⟩ ⟨_, ⟨_, ⟨h₁, _⟩, h⟩, h₂, _⟩
+    dsimp only at h₁ h₂
+    subst h₁ h₂
+    exact h
+  | become π ih =>
+    rintro ⟨_, _⟩ ⟨e', ⟨e, ⟨s, hs, hw⟩, he⟩, s', hs', hw'⟩
+    exact ih ⟨s', ⟨s, hw, hb ⟨e', ⟨e, hs, he⟩, hs'⟩⟩, hw'⟩
+  | causing π ih =>
+    rintro ⟨_, _⟩ ⟨v', ⟨v, ⟨hw, _⟩, hv⟩, hw', _⟩
+    exact ih ⟨v', ⟨v, hw, hv⟩, hw'⟩
+  | caused π ih =>
+    rintro ⟨_, _⟩ ⟨v', ⟨v, ⟨_, u, hu, hw⟩, hv⟩, _, u', hu', hw'⟩
+    exact ih ⟨u', ⟨u, hw, hc _ ⟨v', ⟨v, hu, hv⟩, hu'⟩⟩, hw'⟩
 
 /-- Where the state an earlier event gives rise to is earlier, and so is the eventuality it
 causes, *again* at the root of a template entails *again* at each of its positions. -/
 theorem againAt_here_le
-    (hb : ∀ ⦃e e' : Event⦄ ⦃s s' : State⦄, e ~[R .event] e' → e ~[M.become] s →
-      e' ~[M.become] s' → s ~[R .state] s')
-    (hc : ∀ (τ : Eventuality) ⦃v v' : Event⦄ ⦃u u' : τ.Carrier State Event⦄, v ~[R .event] v' →
-      v ~[M.causeInto τ] u → v' ~[M.causeInto τ] u' → u ~[R τ] u')
-    (p : Position t τ) :
+    (hb : M.become.inv ○ R .event ○ M.become ⊆ R .state)
+    (hc : ∀ τ, (M.causeInto τ).inv ○ R .event ○ M.causeInto τ ⊆ R τ) (p : Position t τ) :
     againAt M θ P Q R (.here t) y x ≤ againAt M θ P Q R p y x := by
   intro r h
-  induction p generalizing y x with
-  | here t => exact h
-  | become π ih =>
-    obtain ⟨s, hs, h⟩ := againAt_become.1 (againAt_here_become_le hb r h)
-    exact againAt_become.2 ⟨s, hs, ih s h⟩
-  | causing π ih =>
-    obtain ⟨⟨v', hvv', hd', _⟩, hd, he⟩ := again_eq_true_iff.1 (againAt_here.1 h)
-    exact againAt_causing.2
-      ⟨ih r (againAt_here.2 (again_eq_true_iff.2 ⟨⟨v', hvv', hd'⟩, hd⟩)), he⟩
-  | caused π ih =>
-    obtain ⟨⟨v', hvv', _, u', hu', hd'⟩, hd, u, hu, he⟩ :=
-      again_eq_true_iff.1 (againAt_here.1 h)
-    exact againAt_caused.2
-      ⟨hd, u, hu, ih u (againAt_here.2 (again_eq_true_iff.2 ⟨⟨u', hc _ hvv' hu hu', hd'⟩, he⟩))⟩
+  rw [againAt_here, again_eq_true_iff, denote_eq_diamond_realization p] at h
+  rw [againAt_eq]
+  exact diamond_inf_diamond_diamond_le (inv_realization_comp_comp_subset hb hc p) _ _ r h.symm
+
+theorem againAt_here_become_le {t : Template .state}
+    (hb : M.become.inv ○ R .event ○ M.become ⊆ R .state) :
+    againAt M θ P Q R (.here (become t)) y x ≤ againAt M θ P Q R (.become (.here t)) y x := by
+  intro e h
+  rw [againAt_become]
+  obtain ⟨s, hs, hd, hd'⟩ := diamond_inf_diamond_diamond_le hb _ _ e
+    (again_eq_true_iff.1 (againAt_here.1 h)).symm
+  exact ⟨s, hs, againAt_here.2 (again_eq_true_iff.2 ⟨hd', hd⟩)⟩
 
 /-- In the causative of a change of state, *again* at the change entails *again* at the state:
 if the change had happened before then the state had held before. -/
 theorem againAt_caused_here_le_causedState {c : Template .event}
-    (hb : ∀ ⦃e e' : Event⦄ ⦃s s' : State⦄, e ~[R .event] e' → e ~[M.become] s →
-      e' ~[M.become] s' → s ~[R .state] s') :
+    (hb : M.become.inv ○ R .event ○ M.become ⊆ R .state) :
     againAt M θ P Q R (.caused (c := c) (.here achievement)) y x ≤
       againAt M θ P Q R (.causedState c) y x :=
-  fun _ h ↦ againAt_caused.2 <|
-    (againAt_caused.1 h).imp_right (diamond_mono _ (againAt_here_become_le hb) _)
+  fun _ h ↦ againAt_caused.2 <| (againAt_caused.1 h).imp_right <|
+    diamond_mono _ (againAt_here_become_le hb) _
 
 /-- For a root whose states arise from a change, *again* at the state of a change entails *again*
 at the change, where a state that arises earlier arises from an earlier change. -/
 theorem againAt_become_here_le_here (hP : P x ≤ ◇[M.become.inv] ⊤)
-    (hb : ∀ ⦃e e' : Event⦄ ⦃s s' : State⦄, s ~[R .state] s' → e ~[M.become] s →
-      e' ~[M.become] s' → e ~[R .event] e') :
+    (hb : M.become ○ R .state ○ M.become.inv ⊆ R .event) :
     againAt M θ P Q R (.become (.here state)) y x ≤
       againAt M θ P Q R (.here achievement) y x := by
   intro e h
-  obtain ⟨s, hs, h⟩ := againAt_become.1 h
+  rw [againAt_become] at h
+  obtain ⟨s, hs, h⟩ := h
   obtain ⟨⟨s', hss', hd'⟩, hd⟩ := again_eq_true_iff.1 (againAt_here.1 h)
   obtain ⟨e', he', -⟩ := hP s' hd'
-  exact againAt_here.2 (again_eq_true_iff.2 ⟨⟨e', hb hss' hs he', s', he', hd'⟩, s, hs, hd⟩)
+  exact againAt_here.2 (again_eq_true_iff.2
+    ⟨⟨e', hb ⟨s', ⟨s, hs, hss'⟩, he'⟩, s', he', hd'⟩, s, hs, hd⟩)
 
 end Template
 
