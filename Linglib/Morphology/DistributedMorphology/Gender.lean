@@ -177,7 +177,7 @@ theorem agreeingGender_lastCycle :
     agreeingGender gender (s.lastCycle cyclic) =
       ((⟨fun h ↦ (gender h).isSome, fun h ↦ (gender h).isSome ∨ cyclic h⟩ : Probe H).agree
         (fun h _ ↦ gender h) none s.heads.reverse).state := by
-  rw [agreeingGender, lastCycle_eq_inspected, Probe.agree_inspected_state]
+  rw [agreeingGender, lastCycle, Probe.agree_inspected_state]
   rfl
 
 /-- A probe confined to the last cycle that finds a gender finds the one a probe searching every
