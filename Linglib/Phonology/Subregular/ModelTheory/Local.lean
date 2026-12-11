@@ -3,18 +3,22 @@ module
 public import Linglib.Core.ModelTheory.Factor
 public import Linglib.Core.Order.GenerateCompleteBoolean
 public import Mathlib.Order.Closure
+public import Mathlib.Order.Concept
 
 /-!
 # Strictly local and locally testable sets of structures
 
-Fix a family `M : ι → Type*` of structures of a language `L` and a width `k`. A set `S` of members
-of the family is *strictly `k`-local* when a set `G` of permitted factors cuts it out,
-`S = {i | L.factors k (M i) ⊆ G}`, and *locally `k`-testable* when membership in `S` depends only
+Fix a family `M : ι → Type*` of structures of a language `L` and a width `k`. A member
+avoids a factor that does not occur in it. A set `S` of members of the family is *strictly
+`k`-local* when it consists of the members avoiding every factor of a set `F` of forbidden
+factors, which is to say when a set `G` of permitted factors cuts it out,
+`S = {i | L.factors k (M i) ⊆ G}`. It is *locally `k`-testable* when membership in `S` depends only
 on the set `L.factors k (M i)`. For words between their edges ordered by successor, and widths from
 two up, these are the strictly local and the locally testable stringsets, and for words ordered by
 precedence the strictly piecewise and the piecewise testable ones.
 
-The strictly local sets are the closed sets of a closure operator, which sends a set to the
+The strictly local sets are the extents of avoidance, the sets of members closed under the Galois
+connection between sets of members and sets of forbidden factors. The closure sends a set to the
 members all of whose factors occur in its members. They are closed under intersections, and a set
 of forbidden factors presents them as well as a set of permitted ones. The locally testable sets
 form a Boolean algebra of sets. The factors of one member lie among those of another exactly when
@@ -25,6 +29,7 @@ grow with `k`.
 
 ## Main definitions
 
+* `FirstOrder.Language.Avoids`: a member avoids a factor that does not occur in it.
 * `FirstOrder.Language.IsStrictlyLocal`: the strictly local sets of members of a family.
 * `FirstOrder.Language.strictlyLocalClosure`: the least strictly local set containing a set, as a
   closure operator.
@@ -62,9 +67,10 @@ grow with `k`.
   local sets, over finitely many relation symbols; `closure_isStrictlyLocal` is the agreement of
   the two there. In general the condition defines the closure under complements and arbitrary
   unions instead.
-* `strictlyLocalClosure` is built by `ClosureOperator.ofPred`, so that its closed sets are the
-  strictly local sets by definition and the lemmas of `ClosureOperator` apply to a hypothesis
-  `L.IsStrictlyLocal M k S` as it stands.
+* A strictly local set is an `Order.IsExtent` of avoidance and `strictlyLocalClosure` is
+  mathlib's `extentClosure`, where a definition by permitted factors with a closure built by
+  `ClosureOperator.ofPred` would state the same sets. The polars give the closure laws, and a
+  grammar of forbidden factors with its language is a `Concept` of avoidance.
 
 ## References
 
@@ -82,10 +88,15 @@ namespace FirstOrder.Language
 variable {L : Language.{u, v}} {ι : Type x} (M : ι → Type w) [∀ i, L.Structure (M i)] (k : ℕ)
 
 variable (L) in
+/-- A member of a family of structures avoids a factor that does not occur in it. -/
+def Avoids (i : ι) (f : L.Factor k) : Prop :=
+  ¬ f.Occurs (M i)
+
+variable (L) in
 /-- A set of members of a family of structures is strictly `k`-local when it consists of the
-members all of whose `k`-factors a fixed set of factors permits. -/
+members avoiding every factor of a fixed set: an extent of avoidance. -/
 def IsStrictlyLocal (S : Set ι) : Prop :=
-  ∃ G : Set (L.Factor k), S = {i | L.factors k (M i) ⊆ G}
+  Order.IsExtent (L.Avoids M k) S
 
 variable (L) in
 /-- A set of members of a family of structures is locally `k`-testable when membership depends
@@ -97,47 +108,65 @@ variable {M k} {S T : Set ι} {i j : ι}
 
 /-! ### Strictly local sets -/
 
-@[simp] theorem isStrictlyLocal_setOf_factors_subset (G : Set (L.Factor k)) :
-    L.IsStrictlyLocal M k {i | L.factors k (M i) ⊆ G} :=
-  ⟨G, rfl⟩
+variable (L M k) in
+/-- The members avoiding every factor of a set are those whose factors are disjoint from it. -/
+theorem lowerPolar_avoids (F : Set (L.Factor k)) :
+    lowerPolar (L.Avoids M k) F = {i | Disjoint (L.factors k (M i)) F} :=
+  Set.ext fun i ↦ (disjoint_right (s := L.factors k (M i))).symm
+
+variable (L M k) in
+/-- The factors every member of a set avoids are those occurring in none of them. -/
+theorem upperPolar_avoids (S : Set ι) :
+    upperPolar (L.Avoids M k) S = (⋃ j ∈ S, L.factors k (M j))ᶜ :=
+  Set.ext fun f ↦ by simp [mem_upperPolar_iff, Avoids]
 
 /-- A set is strictly local exactly when a set of forbidden factors cuts it out. -/
 theorem isStrictlyLocal_iff_exists_disjoint :
     L.IsStrictlyLocal M k S ↔ ∃ F : Set (L.Factor k), S = {i | Disjoint (L.factors k (M i)) F} :=
-  compl_surjective.exists.trans <| exists_congr fun F ↦ by
-    simp only [subset_compl_iff_disjoint_right]
+  exists_congr fun F ↦ by rw [lowerPolar_avoids, eq_comm]
+
+/-- A set is strictly local exactly when a set of permitted factors cuts it out. -/
+theorem isStrictlyLocal_iff_exists_subset :
+    L.IsStrictlyLocal M k S ↔ ∃ G : Set (L.Factor k), S = {i | L.factors k (M i) ⊆ G} :=
+  isStrictlyLocal_iff_exists_disjoint.trans <| compl_surjective.exists.trans <|
+    exists_congr fun F ↦ by simp only [disjoint_compl_right_iff_subset]
+
+@[simp] theorem isStrictlyLocal_setOf_factors_subset (G : Set (L.Factor k)) :
+    L.IsStrictlyLocal M k {i | L.factors k (M i) ⊆ G} :=
+  isStrictlyLocal_iff_exists_subset.2 ⟨G, rfl⟩
+
+@[simp] theorem isStrictlyLocal_setOf_disjoint_factors (F : Set (L.Factor k)) :
+    L.IsStrictlyLocal M k {i | Disjoint (L.factors k (M i)) F} :=
+  isStrictlyLocal_iff_exists_disjoint.2 ⟨F, rfl⟩
 
 variable (L M k) in
 /-- The strictly `k`-local closure of a set of members: the members all of whose factors occur in
-its members. Its closed sets are the strictly `k`-local sets. -/
-@[simps! isClosed]
+its members. It is the closure of extents of avoidance, so its closed sets are the strictly
+`k`-local sets. -/
 def strictlyLocalClosure : ClosureOperator (Set ι) :=
-  .ofPred (fun S ↦ {i | L.factors k (M i) ⊆ ⋃ j ∈ S, L.factors k (M j)}) (L.IsStrictlyLocal M k)
-    (fun _ _ hi ↦ subset_biUnion_of_mem (u := fun j ↦ L.factors k (M j)) hi)
-    (fun _ ↦ ⟨_, rfl⟩) <| by
-      rintro S _ hS ⟨G, rfl⟩ i hi
-      exact hi.trans (iUnion₂_subset hS)
+  extentClosure (L.Avoids M k)
 
 theorem mem_strictlyLocalClosure :
-    i ∈ L.strictlyLocalClosure M k S ↔ L.factors k (M i) ⊆ ⋃ j ∈ S, L.factors k (M j) :=
-  .rfl
+    i ∈ L.strictlyLocalClosure M k S ↔ L.factors k (M i) ⊆ ⋃ j ∈ S, L.factors k (M j) := by
+  change i ∈ lowerPolar (L.Avoids M k) (upperPolar (L.Avoids M k) S) ↔ _
+  rw [upperPolar_avoids, lowerPolar_avoids, mem_ofPred_eq, disjoint_compl_right_iff_subset]
 
 @[simp] theorem subset_strictlyLocalClosure : S ⊆ L.strictlyLocalClosure M k S :=
   (L.strictlyLocalClosure M k).le_closure S
 
 @[simp] theorem isStrictlyLocal_strictlyLocalClosure (S : Set ι) :
     L.IsStrictlyLocal M k (L.strictlyLocalClosure M k S) :=
-  (L.strictlyLocalClosure M k).isClosed_closure S
+  Order.isExtent_lowerPolar
 
 @[simp] theorem strictlyLocalClosure_eq_self :
     L.strictlyLocalClosure M k S = S ↔ L.IsStrictlyLocal M k S :=
-  (L.strictlyLocalClosure M k).isClosed_iff.symm
+  Order.isExtent_iff.symm
 
 alias ⟨_, IsStrictlyLocal.strictlyLocalClosure_eq⟩ := strictlyLocalClosure_eq_self
 
 theorem strictlyLocalClosure_min (h : S ⊆ T) (hT : L.IsStrictlyLocal M k T) :
     L.strictlyLocalClosure M k S ⊆ T :=
-  (L.strictlyLocalClosure M k).closure_min h hT
+  hT.lowerPolar_upperPolar_subset h
 
 /-- The closure of a single member consists of the members whose factors occur in it. -/
 @[simp] theorem strictlyLocalClosure_singleton (j : ι) :
@@ -148,13 +177,15 @@ theorem strictlyLocalClosure_min (h : S ⊆ T) (hT : L.IsStrictlyLocal M k T) :
 members. -/
 theorem isStrictlyLocal_iff :
     L.IsStrictlyLocal M k S ↔ ∀ i, L.factors k (M i) ⊆ ⋃ j ∈ S, L.factors k (M j) → i ∈ S :=
-  ClosureOperator.isClosed_iff_closure_le (c := L.strictlyLocalClosure M k)
+  strictlyLocalClosure_eq_self.symm.trans
+    ⟨fun h _ hi ↦ h ▸ mem_strictlyLocalClosure.2 hi, fun h ↦
+      subset_antisymm (fun i hi ↦ h i (mem_strictlyLocalClosure.1 hi)) subset_strictlyLocalClosure⟩
 
 /-- Strictly local sets are closed under any binary operation that adds no factor. -/
 theorem IsStrictlyLocal.mem_of_factors_subset_union (hS : L.IsStrictlyLocal M k S) {a b c : ι}
     (ha : a ∈ S) (hb : b ∈ S) (h : L.factors k (M c) ⊆ L.factors k (M a) ∪ L.factors k (M b)) :
     c ∈ S := by
-  obtain ⟨G, rfl⟩ := hS
+  obtain ⟨G, rfl⟩ := isStrictlyLocal_iff_exists_subset.1 hS
   exact h.trans (union_subset ha hb)
 
 /-- A strictly local set contains every member whose factors occur in one of its members. -/
@@ -162,35 +193,37 @@ theorem IsStrictlyLocal.mem_of_factors_subset (hS : L.IsStrictlyLocal M k S)
     (hi : i ∈ S) (h : L.factors k (M j) ⊆ L.factors k (M i)) : j ∈ S :=
   hS.mem_of_factors_subset_union hi hi (h.trans subset_union_left)
 
-/-- No structure avoids the factor on no variables, so the empty set is strictly local. -/
-@[simp] protected theorem IsStrictlyLocal.empty : L.IsStrictlyLocal M k (∅ : Set ι) :=
-  ⟨∅, (eq_empty_of_forall_notMem fun i hi ↦ (L.factors_nonempty k (M i)).ne_empty
-    (subset_empty_iff.1 hi)).symm⟩
+/-- No structure avoids the factor on no elements, so the empty set is strictly local. -/
+@[simp] protected theorem IsStrictlyLocal.empty [L.IsRelational] :
+    L.IsStrictlyLocal M k (∅ : Set ι) :=
+  isStrictlyLocal_iff_exists_disjoint.2 ⟨univ, (eq_empty_of_forall_notMem fun i hi ↦
+    (L.factors_nonempty k (M i)).ne_empty (disjoint_univ.1 hi)).symm⟩
 
-@[simp] theorem strictlyLocalClosure_empty : L.strictlyLocalClosure M k (∅ : Set ι) = ∅ :=
+@[simp] theorem strictlyLocalClosure_empty [L.IsRelational] :
+    L.strictlyLocalClosure M k (∅ : Set ι) = ∅ :=
   IsStrictlyLocal.empty.strictlyLocalClosure_eq
 
 @[simp] protected theorem IsStrictlyLocal.univ : L.IsStrictlyLocal M k (univ : Set ι) :=
-  (L.strictlyLocalClosure M k).isClosed_top
-
-protected theorem IsStrictlyLocal.sInter {𝒮 : Set (Set ι)}
-    (h : ∀ S ∈ 𝒮, L.IsStrictlyLocal M k S) : L.IsStrictlyLocal M k (⋂₀ 𝒮) :=
-  ClosureOperator.sInf_isClosed (c := L.strictlyLocalClosure M k) h
+  Order.IsExtent.univ
 
 protected theorem IsStrictlyLocal.iInter {κ : Sort*} {f : κ → Set ι}
     (h : ∀ a, L.IsStrictlyLocal M k (f a)) : L.IsStrictlyLocal M k (⋂ a, f a) :=
-  sInter_range f ▸ .sInter (forall_mem_range.2 h)
+  Order.IsExtent.iInter f h
+
+protected theorem IsStrictlyLocal.sInter {𝒮 : Set (Set ι)}
+    (h : ∀ S ∈ 𝒮, L.IsStrictlyLocal M k S) : L.IsStrictlyLocal M k (⋂₀ 𝒮) :=
+  sInter_eq_biInter ▸ Order.IsExtent.iInter₂ _ h
 
 protected theorem IsStrictlyLocal.inter (hS : L.IsStrictlyLocal M k S)
     (hT : L.IsStrictlyLocal M k T) : L.IsStrictlyLocal M k (S ∩ T) :=
-  sInter_pair S T ▸ .sInter (by simp [hS, hT])
+  Order.IsExtent.inter hS hT
 
 /-- A strictly local set of members of a family is strictly local among the members of any family
 mapped into it. -/
 theorem IsStrictlyLocal.preimage {κ : Type*} (hS : L.IsStrictlyLocal M k S) (π : κ → ι) :
     L.IsStrictlyLocal (fun a ↦ M (π a)) k (π ⁻¹' S) := by
-  obtain ⟨G, rfl⟩ := hS
-  exact ⟨G, rfl⟩
+  obtain ⟨G, rfl⟩ := isStrictlyLocal_iff_exists_subset.1 hS
+  exact isStrictlyLocal_setOf_factors_subset (M := fun a ↦ M (π a)) G
 
 /-- A strictly `k`-local set is strictly `k'`-local for `k ≤ k'`. -/
 theorem IsStrictlyLocal.mono {k' : ℕ} (hS : L.IsStrictlyLocal M k S) (h : k ≤ k') :
@@ -216,13 +249,13 @@ theorem factors_eq_iff_forall_isStrictlyLocal :
 variable (L M k) in
 theorem setOf_isStrictlyLocal :
     {S | L.IsStrictlyLocal M k S} = range fun G ↦ {i | L.factors k (M i) ⊆ G} :=
-  Set.ext fun _ ↦ exists_congr fun _ ↦ eq_comm
+  Set.ext fun _ ↦ isStrictlyLocal_iff_exists_subset.trans (exists_congr fun _ ↦ eq_comm)
 
 /-! ### Locally testable sets -/
 
 theorem IsStrictlyLocal.isLocallyTestable (hS : L.IsStrictlyLocal M k S) :
     L.IsLocallyTestable M k S := by
-  obtain ⟨G, rfl⟩ := hS
+  obtain ⟨G, rfl⟩ := isStrictlyLocal_iff_exists_subset.1 hS
   exact fun _ _ h ↦ (congrArg (· ⊆ G) h).to_iff
 
 theorem IsLocallyTestable.mem_iff (hS : L.IsLocallyTestable M k S)

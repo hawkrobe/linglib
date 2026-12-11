@@ -52,15 +52,15 @@ variable {L : FirstOrder.Language} {ι : Type*} {M : ι → Type*} [∀ i, L.Str
 
 variable (M) in
 /-- The language of a grammar, Definition 8: the members none of whose `k`-factors the grammar
-forbids. -/
+forbids, the lower polar of avoidance. -/
 def language (G : Set (L.Factor k)) : Set ι :=
-  {i | Disjoint (L.factors k (M i)) G}
+  lowerPolar (L.Avoids M k) G
 
 theorem mem_language_iff : i ∈ language M G ↔ ∀ g ∈ G, ¬ g.Occurs (M i) :=
-  Set.disjoint_right
+  .rfl
 
 theorem isStrictlyLocal_language (G : Set (L.Factor k)) : L.IsStrictlyLocal M k (language M G) :=
-  isStrictlyLocal_iff_exists_disjoint.2 ⟨G, rfl⟩
+  Order.isExtent_lowerPolar
 
 -- Criteria 1 and 2 of Definition 9: the language covers the sample and lies in every strictly
 -- local set that does.
@@ -81,14 +81,14 @@ def forbidden (D : Set ι) : Set (L.Factor k) :=
 theorem subset_forbidden (hG : G ⊆ ⋃ i, L.factors k (M i)) (hD : D ⊆ language M G) :
     G ⊆ forbidden L M k D := fun _ hg ↦ ⟨hG hg, fun h ↦
   let ⟨_, hd, hgd⟩ := Set.mem_iUnion₂.1 h
-  Set.disjoint_left.1 (hD hd) hgd hg⟩
-
-variable [L.IsRelational]
+  hD hd hg hgd⟩
 
 -- Proposition 3
 theorem language_upperClosure (G : Set (L.Factor k)) :
     language M (upperClosure G : Set (L.Factor k)) = language M G :=
-  Set.ext fun _ ↦ isLowerSet_factors.disjoint_upperClosure_right
+  Set.ext fun i ↦ by
+    simp only [language, lowerPolar_avoids, Set.mem_ofPred_eq,
+      isLowerSet_factors.disjoint_upperClosure_right]
 
 variable (L M k) in
 /-- The most general grammar of a sample: its minimal forbidden factors. -/
@@ -118,9 +118,9 @@ theorem language_mostGeneral [WellFoundedLT (L.Factor k)] (D : Set ι) :
   ext i
   rw [mem_strictlyLocalClosure]
   refine ⟨fun hi f hf ↦ by_contra fun hfD ↦ ?_,
-    fun h ↦ Set.disjoint_right.2 fun g hg hgi ↦ hg.prop.2 (h hgi)⟩
+    fun h g hg hgi ↦ hg.prop.2 (h hgi)⟩
   obtain ⟨g, hg, hgf⟩ := exists_mem_mostGeneral_le ⟨Set.mem_iUnion.2 ⟨i, hf⟩, hfD⟩
-  exact Set.disjoint_left.1 hi (isLowerSet_factors hgf hf) hg
+  exact hi hg (isLowerSet_factors hgf hf)
 
 /-- The minimal forbidden factors of a sample are adequate to it, which is what Theorem 1 asks of
 the grammar the learning algorithm returns. -/

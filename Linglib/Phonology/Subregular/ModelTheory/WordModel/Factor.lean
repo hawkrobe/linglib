@@ -13,9 +13,9 @@ public import Mathlib.Tactic.FinCases
 
 A homomorphism of word models carries the labels of each position and the orderings the signature
 names. Under precedence it picks out a subsequence carrying the labels position by position, and
-under successor an infix. A word's diagram occurs in a structure exactly when the word maps into
-it, so the subfactor order on words is the subsequence order under precedence and the infix order
-under successor, and under successor two words have the same factors exactly when they have the
+under successor an infix. A word of at most `k` symbols is itself a `k`-factor, its diagram, so
+the subfactor order on words is the subsequence order under precedence and the infix order under
+successor. Under successor two words have the same factors exactly when they have the
 same infixes of bounded length. In a feature-labelled model a symbol carries the values of
 its features, so that a position of a factor stands for a natural class.
 
@@ -94,21 +94,24 @@ theorem rel_hom (φ : WordModel ℓ u →[wordLanguage P S] WordModel ℓ u') (o
     {i j : WordModel ℓ u} (h : Rel o i j) : Rel o (φ i) (φ j) :=
   φ.map_rel (WordRel.ord o) ![i, j] h
 
-/-- An assignment moved along a map of the positions it uses, keeping their symbols and their
-order, realizes what it realized. -/
-theorem mem_realizers_of {n : ℕ} {T : Set ((wordLanguage P S).Atom (Fin n))}
-    {v : Fin n → WordModel ℓ u} {v' : Fin n → WordModel ℓ u'}
-    (hlabel : ∀ x, (v' x).label = (v x).label)
-    (hord : ∀ o ∈ S, ∀ x y, Rel o (v x) (v y) → Rel o (v' x) (v' y))
-    (hv : v ∈ Atom.realizers (WordModel ℓ u) T) : v' ∈ Atom.realizers (WordModel ℓ u') T := by
-  refine Atom.mem_realizers.2 fun ⟨r, args⟩ ha ↦ ?_
-  have h := Atom.mem_realizers.1 hv _ ha
-  cases r with
-  | label p =>
-    change p ∈ ℓ (v' (args 0)).label
-    rw [hlabel]
-    exact h
-  | ord o => exact hord o o.2 _ _ h
+/-- A homomorphism into a word model, moved along a map of the positions it uses that keeps their
+symbols and their order, is a homomorphism into the other word model. -/
+@[simps]
+def homOfHom {N : Type*} [(wordLanguage P S).Structure N]
+    (φ : N →[wordLanguage P S] WordModel ℓ u) (v : N → WordModel ℓ u')
+    (hlabel : ∀ x, (v x).label = (φ x).label)
+    (hord : ∀ o ∈ S, ∀ x y, Rel o (φ x) (φ y) → Rel o (v x) (v y)) :
+    N →[wordLanguage P S] WordModel ℓ u' where
+  toFun := v
+  map_fun' f := isEmptyElim f
+  map_rel' r x h := by
+    have h := φ.map_rel r x h
+    cases r with
+    | label p =>
+      change p ∈ ℓ (v (x 0)).label
+      rw [hlabel]
+      exact h
+    | ord o => exact hord o o.2 _ _ h
 
 /-! ### Precedence -/
 
@@ -144,13 +147,13 @@ theorem factors_subset_of_sublist {k : ℕ} (h : w <+ w') :
     (wordLanguage P {.prec}).factors k (WordModel ℓ w) ⊆
       (wordLanguage P {.prec}).factors k (WordModel ℓ w') :=
   let ⟨φ⟩ := nonempty_hom_lt_iff.2 ⟨w, h, List.forall₂_same.2 fun _ _ ↦ subset_rfl⟩
-  factors_mono φ
+  φ.factors_subset_factors
 
 theorem exists_sublist_of_occurs {k : ℕ} {f : (wordLanguage P {.prec}).Factor k}
     (hf : f.Occurs (WordModel ℓ w)) :
     ∃ s, s <+ w ∧ s.length ≤ k ∧ f.Occurs (WordModel ℓ s) := by
-  obtain ⟨v, hv⟩ := hf
-  let u (x : Fin f.n) : Fin w.length := v x
+  obtain ⟨φ⟩ := hf
+  let u (x : Fin f.n) : Fin w.length := φ x
   let I : Finset (Fin w.length) := Finset.univ.image u
   have hmem (x) : u x ∈ I := Finset.mem_image_of_mem _ (Finset.mem_univ x)
   have key (y : I) : I.orderEmbOfFin rfl ((I.orderIsoOfFin rfl).symm y) = y := by
@@ -162,36 +165,38 @@ theorem exists_sublist_of_occurs {k : ℕ} {f : (wordLanguage P {.prec}).Factor 
       ⟨OrderEmbedding.ofStrictMono (fun i ↦ I.orderEmbOfFin rfl (Fin.cast hlen i))
         fun i j h ↦ (I.orderEmbOfFin rfl).lt_iff_lt.2 h, fun i ↦ by simp; rfl⟩
   · exact hlen.le.trans ((Finset.card_image_le.trans (by simp)).trans f.n_le)
-  · refine ⟨fun x ↦ Fin.cast hlen.symm ((I.orderIsoOfFin rfl).symm ⟨u x, hmem x⟩),
-      mem_realizers_of (fun x ↦ ?_) (fun o ho x y h ↦ ?_) hv⟩
+  · refine ⟨homOfHom φ (fun x ↦ Fin.cast hlen.symm ((I.orderIsoOfFin rfl).symm ⟨u x, hmem x⟩))
+      (fun x ↦ ?_) fun o ho x y h ↦ ?_⟩
     · change List.get _ _ = w.get (u x)
       simp only [List.get_ofFn, Fin.cast_cast, Fin.cast_eq_self]
       rw [key]
     · obtain rfl := Set.eq_of_mem_singleton ho
       exact (I.orderIsoOfFin rfl).symm.lt_iff_lt.2 (Subtype.mk_lt_mk.2 h)
 
-/-- The positive diagram of a word of at most `k` symbols under precedence, as a `k`-factor of
-the labels `P`: every atom its positions satisfy. -/
+/-- Under precedence the positions of a word are connected. -/
+theorem gaifman_prec_preconnected (ℓ : β → Set P) (s : List β) :
+    ((wordLanguage P {.prec}).gaifman (WordModel ℓ s)).Preconnected := fun x y ↦ by
+  rcases lt_trichotomy x y with h | rfl | h
+  · exact SimpleGraph.Adj.reachable
+      ⟨h.ne, .inl ⟨2, .ord ⟨.prec, Set.mem_singleton _⟩, ![x, y], h, ⟨0, rfl⟩, ⟨1, rfl⟩⟩⟩
+  · rfl
+  · exact SimpleGraph.Adj.reachable
+      ⟨h.ne', .inr ⟨2, .ord ⟨.prec, Set.mem_singleton _⟩, ![y, x], h, ⟨0, rfl⟩, ⟨1, rfl⟩⟩⟩
+
+/-- A word of at most `k` symbols under precedence, as a `k`-factor of the labels `P`. -/
 def diagram (ℓ : β → Set P) (s : List β) {k : ℕ} (hs : s.length ≤ k) :
     (wordLanguage P {.prec}).Factor k where
   n := s.length
   n_le := hs
-  atoms := Atom.positiveDiagram (wordLanguage P {.prec}) (WordModel ℓ s)
-  preconnected x y := by
-    rcases lt_trichotomy x y with h | rfl | h
-    · exact SimpleGraph.Adj.reachable
-        ⟨h.ne, .inl ⟨⟨.ord ⟨.prec, Set.mem_singleton _⟩, ![x, y]⟩, by exact h, ⟨0, rfl⟩, ⟨1, rfl⟩⟩⟩
-    · rfl
-    · exact SimpleGraph.Adj.reachable
-        ⟨h.ne', .inr ⟨⟨.ord ⟨.prec, Set.mem_singleton _⟩, ![y, x]⟩, by exact h, ⟨0, rfl⟩, ⟨1, rfl⟩⟩⟩
+  str := inferInstanceAs ((wordLanguage P {.prec}).Structure (WordModel ℓ s))
+  preconnected := gaifman_prec_preconnected ℓ s
 
 /-- A word's diagram occurs in a structure exactly when the word maps homomorphically into
 it. -/
 theorem diagram_occurs_iff_nonempty_hom {s : List β} {k : ℕ} (hs : s.length ≤ k)
     {N : Type*} [(wordLanguage P {.prec}).Structure N] :
     (diagram ℓ s hs).Occurs N ↔ Nonempty (WordModel ℓ s →[wordLanguage P {.prec}] N) :=
-  Set.nonempty_coe_sort.symm.trans
-    (Atom.positiveDiagramHomEquiv (M := WordModel ℓ s)).nonempty_congr.symm
+  .rfl
 
 /-- The diagram of a word occurs exactly in the words with a subsequence whose positions carry
 its labels, position by position. -/
@@ -242,34 +247,35 @@ private theorem covBy_unit {m : ℕ} {a b : Fin m} (h : a ⋖ b) :
   rw [Fin.covBy_iff, Nat.covBy_iff_add_one_eq] at h
   omega
 
-theorem le_add_one_of_adj {n : ℕ} {T : Set ((wordLanguage P {.succ}).Atom (Fin n))}
-    {r : Fin n → WordModel ℓ u} (hr : r ∈ Atom.realizers (WordModel ℓ u) T)
-    {x y : Fin n} (h : (Atom.gaifman T).Adj x y) : ((r x).toFin : ℕ) ≤ (r y).toFin + 1 := by
+theorem le_add_one_of_adj {N : Type*} [(wordLanguage P {.succ}).Structure N]
+    (r : N →[wordLanguage P {.succ}] WordModel ℓ u) {x y : N}
+    (h : ((wordLanguage P {.succ}).gaifman N).Adj x y) : ((r x).toFin : ℕ) ≤ (r y).toFin + 1 := by
   obtain ⟨hne, hxy⟩ := h
-  have key : ∀ a ∈ T, x ∈ Set.range a.args → y ∈ Set.range a.args →
+  have key : ∀ (n : ℕ) (R : (wordLanguage P {.succ}).Relations n) (xs : Fin n → N),
+      Structure.RelMap R xs → x ∈ Set.range xs → y ∈ Set.range xs →
       ((r x).toFin : ℕ) ≤ (r y).toFin + 1 := by
-    rintro ⟨_ | ⟨o, ho⟩, args⟩ ha ⟨i, rfl⟩ ⟨j, rfl⟩
+    rintro _ (_ | ⟨o, ho⟩) args ha ⟨i, rfl⟩ ⟨j, rfl⟩
     · exact absurd (congrArg args (Subsingleton.elim i j)) hne
     · obtain rfl := Set.eq_of_mem_singleton ho
-      have hR' := covBy_unit (Atom.mem_realizers.1 hr _ ha)
+      have hR' := covBy_unit (r.map_rel _ _ ha)
       fin_cases i <;> fin_cases j
       · exact absurd rfl hne
       · exact hR'.1
       · exact hR'.2
       · exact absurd rfl hne
-  rcases hxy with ⟨a, ha, hx, hy⟩ | ⟨a, ha, hy, hx⟩ <;> exact key a ha hx hy
+  rcases hxy with ⟨n, R, xs, ha, hx, hy⟩ | ⟨n, R, xs, ha, hy, hx⟩ <;> exact key n R xs ha hx hy
 
 /-- Under successor an occurrence of a `k`-factor spans fewer than `k` steps. -/
 theorem le_add_of_occurs {k : ℕ} {f : (wordLanguage P {.succ}).Factor k}
-    {r : Fin f.n → WordModel ℓ u} (hr : r ∈ Atom.realizers (WordModel ℓ u) f.atoms)
+    (r : Fin f.n →[wordLanguage P {.succ}] WordModel ℓ u)
     (x y : Fin f.n) : ((r x).toFin : ℕ) ≤ (r y).toFin + (k - 1) := by
-  have walk : ∀ {a b : Fin f.n} (p : (Atom.gaifman f.atoms).Walk a b),
+  have walk : ∀ {a b : Fin f.n} (p : ((wordLanguage P {.succ}).gaifman (Fin f.n)).Walk a b),
       ((r a).toFin : ℕ) ≤ (r b).toFin + p.length := by
     intro a b p
     induction p with
     | nil => simp
     | cons h p ih =>
-      have := le_add_one_of_adj hr h
+      have := le_add_one_of_adj r h
       simp only [SimpleGraph.Walk.length_cons]
       omega
   obtain ⟨p⟩ := f.preconnected x y
@@ -339,11 +345,11 @@ theorem factors_subset_of_infix {k : ℕ} (h : c <:+: u) :
     (wordLanguage P {.succ}).factors k (WordModel ℓ c) ⊆
       (wordLanguage P {.succ}).factors k (WordModel ℓ u) :=
   let ⟨φ⟩ := nonempty_hom_covBy_iff.2 ⟨c, h, List.forall₂_same.2 fun _ _ ↦ subset_rfl⟩
-  factors_mono φ
+  φ.factors_subset_factors
 
-/-- A factor realized under successor within a window of a word occurs in the window. -/
+/-- A factor mapped under successor into a window of a word occurs in the window. -/
 theorem occurs_take_drop {k : ℕ} {f : (wordLanguage P {.succ}).Factor k}
-    {r : Fin f.n → WordModel ℓ u} (hr : r ∈ Atom.realizers (WordModel ℓ u) f.atoms)
+    (r : Fin f.n →[wordLanguage P {.succ}] WordModel ℓ u)
     {m l : ℕ} (hm : ∀ a, m ≤ ((r a).toFin : ℕ)) (hl : ∀ a, ((r a).toFin : ℕ) < m + l) :
     f.Occurs (WordModel ℓ ((u.drop m).take l)) := by
   have hlt (a) : ((r a).toFin : ℕ) - m < ((u.drop m).take l).length := by
@@ -352,8 +358,8 @@ theorem occurs_take_drop {k : ℕ} {f : (wordLanguage P {.succ}).Factor k}
     have := (r a).toFin.2
     simp only [List.length_take, List.length_drop]
     omega
-  refine ⟨fun a ↦ show WordModel ℓ ((u.drop m).take l) from ⟨(r a).toFin - m, hlt a⟩,
-    mem_realizers_of (fun a ↦ ?_) (fun o ho a b hab ↦ ?_) hr⟩
+  refine ⟨homOfHom r (fun a ↦ show WordModel ℓ ((u.drop m).take l) from ⟨(r a).toFin - m, hlt a⟩)
+    (fun a ↦ ?_) fun o ho a b hab ↦ ?_⟩
   · change ((u.drop m).take l)[((r a).toFin : ℕ) - m]'(hlt a) =
       u[((r a).toFin : ℕ)]'(r a).toFin.2
     simp only [List.getElem_take, List.getElem_drop]
@@ -371,18 +377,18 @@ theorem occurs_take_drop {k : ℕ} {f : (wordLanguage P {.succ}).Factor k}
 theorem exists_infix_of_occurs {k : ℕ} {f : (wordLanguage P {.succ}).Factor k}
     (hf : f.Occurs (WordModel ℓ u)) :
     ∃ c, c <:+: u ∧ c.length ≤ k ∧ f.Occurs (WordModel ℓ c) := by
-  obtain ⟨r, hr⟩ := hf
+  obtain ⟨r⟩ := hf
   have window (m : ℕ) (hm : ∀ a, m ≤ ((r a).toFin : ℕ)) (hl : ∀ a, ((r a).toFin : ℕ) < m + k) :
       ∃ c, c <:+: u ∧ c.length ≤ k ∧ f.Occurs (WordModel ℓ c) :=
     ⟨_, (List.take_prefix _ _).isInfix.trans (List.drop_suffix _ _).isInfix,
-      List.length_take_le _ _, occurs_take_drop hr hm hl⟩
+      List.length_take_le _ _, occurs_take_drop r hm hl⟩
   rcases Nat.eq_zero_or_pos f.n with h0 | hpos
   · exact window 0 (fun _ ↦ Nat.zero_le _) fun a ↦ absurd a.2 (by omega)
   have hne : (Finset.univ : Finset (Fin f.n)).Nonempty := ⟨⟨0, hpos⟩, Finset.mem_univ _⟩
   obtain ⟨a₀, -, ha₀⟩ := Finset.exists_mem_eq_inf' hne fun a ↦ ((r a).toFin : ℕ)
   have hk : 1 ≤ k := hpos.trans_le f.n_le
   refine window (r a₀).toFin (fun a ↦ ha₀ ▸ Finset.inf'_le _ (Finset.mem_univ a)) fun a ↦ ?_
-  have := le_add_of_occurs hr a a₀
+  have := le_add_of_occurs r a a₀
   omega
 
 /-- Under successor a `k`-factor of a word around `k - 1` or more symbols occurs on one side of
@@ -391,49 +397,53 @@ theorem factors_append_append_subset {k : ℕ} {a x b : List β} (hx : k ≤ x.l
     (wordLanguage P {.succ}).factors k (WordModel ℓ (a ++ x ++ b)) ⊆
       (wordLanguage P {.succ}).factors k (WordModel ℓ (a ++ x)) ∪
         (wordLanguage P {.succ}).factors k (WordModel ℓ (x ++ b)) := by
-  rintro f ⟨r, hr⟩
-  have hspan := le_add_of_occurs hr
+  rintro f ⟨r⟩
+  have hspan := le_add_of_occurs r
   by_cases hA : ∀ c, ((r c).toFin : ℕ) < a.length + x.length
-  · have := occurs_take_drop hr (m := 0) (fun _ ↦ Nat.zero_le _) (by simpa using hA)
+  · have := occurs_take_drop r (m := 0) (fun _ ↦ Nat.zero_le _) (by simpa using hA)
     rw [List.drop_zero, List.take_left' (by simp)] at this
     exact .inl this
   · obtain ⟨c₀, hc₀⟩ := by simpa only [not_forall, not_lt] using hA
-    have := occurs_take_drop hr (m := a.length) (l := x.length + b.length)
+    have := occurs_take_drop r (m := a.length) (l := x.length + b.length)
       (fun c ↦ by have := hspan c₀ c; omega)
       (fun c ↦ by have := (r c).toFin.2; simp only [List.length_append] at this; omega)
     rw [List.append_assoc, List.drop_left' rfl, List.take_of_length_le (by simp)] at this
     exact .inr this
 
-/-- The diagram of a word under successor, as a `k`-factor of the labels `P`: the path of its
-positions, each carrying the labels of its symbol. -/
+/-- Under successor the positions of a word are connected. -/
+theorem gaifman_succ_preconnected (ℓ : β → Set P) (c : List β) :
+    ((wordLanguage P {.succ}).gaifman (WordModel ℓ c)).Preconnected := fun x y ↦ by
+  have hpos : 0 < c.length := x.toFin.pos
+  have reach (i : ℕ) (hi : i < c.length) :
+      ((wordLanguage P {.succ}).gaifman (WordModel ℓ c)).Reachable
+        (show Fin c.length from ⟨0, hpos⟩) (show Fin c.length from ⟨i, hi⟩) := by
+    induction i with
+    | zero => rfl
+    | succ i ih =>
+      refine (ih (by omega)).trans <| SimpleGraph.Adj.reachable
+        ⟨Fin.ne_of_val_ne i.lt_succ_self.ne,
+          .inl ⟨2, .ord ⟨.succ, Set.mem_singleton _⟩,
+            ![(show Fin c.length from ⟨i, by omega⟩), (show Fin c.length from ⟨i + 1, hi⟩)], ?_,
+            ⟨0, rfl⟩, ⟨1, rfl⟩⟩⟩
+      change (⟨i, _⟩ : Fin c.length) ⋖ ⟨i + 1, hi⟩
+      simp [Fin.covBy_iff]
+  exact (reach x.toFin x.toFin.2).symm.trans (reach y.toFin y.toFin.2)
+
+/-- A word of at most `k` symbols under successor, as a `k`-factor of the labels `P`: the path
+of its positions, each carrying the labels of its symbol. -/
 def succDiagram (ℓ : β → Set P) (c : List β) {k : ℕ} (hc : c.length ≤ k) :
     (wordLanguage P {.succ}).Factor k where
   n := c.length
   n_le := hc
-  atoms := Atom.positiveDiagram (wordLanguage P {.succ}) (WordModel ℓ c)
-  preconnected x y := by
-    have hpos : 0 < c.length := x.pos
-    have reach (i : ℕ) (hi : i < c.length) :
-        (Atom.gaifman (Atom.positiveDiagram (wordLanguage P {.succ}) (WordModel ℓ c))).Reachable
-          ⟨0, hpos⟩ ⟨i, hi⟩ := by
-      induction i with
-      | zero => rfl
-      | succ i ih =>
-        refine (ih (by omega)).trans <| SimpleGraph.Adj.reachable
-          ⟨Fin.ne_of_val_ne i.lt_succ_self.ne,
-            .inl ⟨⟨.ord ⟨.succ, Set.mem_singleton _⟩, ![⟨i, by omega⟩, ⟨i + 1, hi⟩]⟩, ?_, ⟨0, rfl⟩,
-              ⟨1, rfl⟩⟩⟩
-        change (⟨i, _⟩ : Fin c.length) ⋖ ⟨i + 1, hi⟩
-        simp [Fin.covBy_iff]
-    exact (reach x x.2).symm.trans (reach y y.2)
+  str := inferInstanceAs ((wordLanguage P {.succ}).Structure (WordModel ℓ c))
+  preconnected := gaifman_succ_preconnected ℓ c
 
 /-- A word's successor diagram occurs in a structure exactly when the word maps homomorphically
 into it. -/
 theorem succDiagram_occurs_iff_nonempty_hom {k : ℕ} (hc : c.length ≤ k)
     {N : Type*} [(wordLanguage P {.succ}).Structure N] :
     (succDiagram ℓ c hc).Occurs N ↔ Nonempty (WordModel ℓ c →[wordLanguage P {.succ}] N) :=
-  Set.nonempty_coe_sort.symm.trans
-    (Atom.positiveDiagramHomEquiv (M := WordModel ℓ c)).nonempty_congr.symm
+  .rfl
 
 /-- The successor diagram of a word occurs exactly in the words with an infix whose positions
 carry its labels, position by position. -/
