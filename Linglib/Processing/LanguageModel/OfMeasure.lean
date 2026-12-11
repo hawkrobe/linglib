@@ -153,11 +153,6 @@ theorem stringMeasure_after_ofMeasure {c : List α} (hc : μ c.cylinder ≠ 0) :
   rw [← ofMeasure_continuation, stringMeasure_ofMeasure]
 
 variable (μ) in
-theorem isTight_ofMeasure : (ofMeasure μ).IsTight := by
-  rw [isTight_iff_isProbabilityMeasure, stringMeasure_ofMeasure]
-  infer_instance
-
-variable (μ) in
 theorem stringProb_ofMeasure (x : List α) : (ofMeasure μ).stringProb x = μ {x} := by
   rw [← stringMeasure_singleton, stringMeasure_ofMeasure]
 
