@@ -273,7 +273,8 @@ theorem eosHazard_le_one (n : ℕ) : M.eosHazard n ≤ 1 := by
   exact ENNReal.div_le_of_le_mul (by rw [one_mul]; exact M.stopProb_le_survival n)
 
 theorem survival_succ (n : ℕ) : M.survival (n + 1) = M.survival n * (1 - M.eosHazard n) := by
-  rw [survival_succ_eq_sub, eosHazard_eq_div, ENNReal.mul_sub fun _ _ ↦ M.survival_ne_top n, mul_one,
+  rw [survival_succ_eq_sub, eosHazard_eq_div, ENNReal.mul_sub fun _ _ ↦ M.survival_ne_top n,
+    mul_one,
     ENNReal.mul_div_cancel' (fun h ↦ nonpos_iff_eq_zero.1 (h ▸ M.stopProb_le_survival n))
       fun h ↦ absurd h (M.survival_ne_top n)]
 
@@ -339,7 +340,8 @@ theorem isTight_iff_of_next_none_eq {e : ℕ → ℝ≥0∞}
     (he : ∀ x : List α, M.next x {none} = e x.length) (he1 : ∀ n, e n ≤ 1) :
     M.IsTight ↔ (∃ n, e n = 1) ∨ ∑' n, e n = ∞ := by
   rw [isTight_iff_tendsto_survival, funext (M.survival_eq_prod_of_next_none_eq he),
-    ← (ENNReal.multipliable_of_le_one fun _ ↦ tsub_le_self).hasProd_iff_tendsto_nat, ENNReal.hasProd_one_sub_zero_iff]
+    ← (ENNReal.multipliable_of_le_one fun _ ↦ tsub_le_self).hasProd_iff_tendsto_nat,
+    ENNReal.hasProd_one_sub_zero_iff]
   simp_rw [(he1 _).ge_iff_eq]
 
 /-- An end probability of at least `c` after every prefix makes survival decay geometrically. -/
