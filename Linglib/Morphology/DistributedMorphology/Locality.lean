@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Morphology.DistributedMorphology.Basic
+public import Linglib.Syntax.Minimalist.Probe.Agree
 public import Linglib.Syntax.Spine.SplitBefore
 public import Mathlib.Data.Fintype.Card
 
@@ -35,7 +36,9 @@ other.
   a cyclic head is spelled out is the interior of the phase below it.
 * The last cycle is the highest stretch of the heads split before the cyclic heads,
   `Spine.splitBefore`, the construction that also gives the head chains of
-  `Syntax/Minimalist/HeadChain.lean`, there at the heads that do not share.
+  `Syntax/Minimalist/HeadChain.lean`, there at the heads that do not share. It is also what a
+  probe satisfied by the cyclic heads inspects from the top of the word, `Probe.inspected`, so
+  that a search confined to it is a search of the whole word that the cyclic heads halt.
 
 ## References
 
@@ -197,17 +200,6 @@ cyclic head and that head. -/
 def lastCycle : List H :=
   (((⟨s.heads⟩ : Spine H).splitBefore cyclic).getLast?.getD []).reverse
 
-variable (s cyclic) in
-/-- The last cycle is an initial stretch of the heads read from the top. -/
-theorem lastCycle_prefix : s.lastCycle cyclic <+: s.heads.reverse := by
-  rw [lastCycle, List.reverse_prefix]
-  rcases h : ((⟨s.heads⟩ : Spine H).splitBefore cyclic).getLast? with _ | b
-  · exact List.nil_suffix
-  · obtain ⟨d, hd⟩ := List.getLast?_eq_some_iff.1 h
-    have := Spine.flatten_splitBefore ⟨s.heads⟩ cyclic
-    rw [hd, List.flatten_append] at this
-    exact ⟨d.flatten, by simpa using this⟩
-
 /-- Merging a cyclic head closes the cycles below it and starts a new one. -/
 @[simp]
 theorem lastCycle_concat_of_cyclic {r : R} {hs : List H} {h : H} (hc : cyclic h) :
@@ -224,6 +216,22 @@ theorem lastCycle_concat_of_not_cyclic {r : R} {hs : List H} {h : H} (hc : ¬ cy
   rw [lastCycle, show (⟨hs ++ [h]⟩ : Spine H) = (⟨hs⟩ : Spine H).append [h] from rfl,
     Spine.splitBefore_append_singleton_of_neg _ hc]
   simp [lastCycle]
+
+variable (s cyclic) in
+/-- The last cycle is what a probe satisfied by the cyclic heads inspects from the top of the
+word. -/
+theorem lastCycle_eq_inspected :
+    s.lastCycle cyclic = (Minimalist.Probe.relativized cyclic).inspected s.heads.reverse := by
+  obtain ⟨r, hs⟩ := s
+  induction hs using List.reverseRecOn with
+  | nil => simp [lastCycle, Spine.splitBefore]
+  | append_singleton hs h ih =>
+    by_cases hc : cyclic h <;> simp_all [Minimalist.Probe.inspected_cons]
+
+variable (s cyclic) in
+/-- The last cycle is an initial stretch of the heads read from the top. -/
+theorem lastCycle_prefix : s.lastCycle cyclic <+: s.heads.reverse :=
+  lastCycle_eq_inspected s cyclic ▸ Minimalist.Probe.inspected_prefix _ _
 
 private theorem lastCycle_mk_eq_filter_zipIdx (r : R) (hs : List H) :
     (⟨r, hs⟩ : ComplexHead R H).lastCycle cyclic =
