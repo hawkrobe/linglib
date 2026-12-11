@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Order.Concept
 public import Mathlib.Basic.Finite.Prod
 public import Mathlib.Basic.Finite.Sigma
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
@@ -18,6 +19,10 @@ structure occurs in every structure it maps into. One factor is a subfactor of a
 occurs in it; this preorder is the subfactor order of Chandlee, Eyraud, Heinz, Jardine and Rawski,
 and the factors of a structure form a lower set in it.
 
+A member of a family of structures avoids a factor that does not occur in it. The extents of
+avoidance are the sets of members cut out by a set of forbidden factors, or equally by a set of
+permitted ones, and they grow with `k`.
+
 ## Main definitions
 
 * `FirstOrder.Language.gaifman`: the Gaifman graph of a structure.
@@ -25,6 +30,8 @@ and the factors of a structure form a lower set in it.
   subfactor relation.
 * `FirstOrder.Language.Factor.Occurs`, `FirstOrder.Language.factors`: occurrence, and the
   `k`-factors of a structure.
+* `FirstOrder.Language.Avoids`: a member of a family of structures avoids a factor that does not
+  occur in it.
 * `FirstOrder.Language.Factor.castLE`, `FirstOrder.Language.Factor.castLEOrderEmb`: a `k`-factor
   as a `k'`-factor for `k ≤ k'`, an embedding of the subfactor orders.
 
@@ -34,6 +41,8 @@ and the factors of a structure form a lower set in it.
   when it occurs in every structure the other occurs in.
 * `FirstOrder.Language.Hom.factors_subset_factors`: a homomorphism carries the factors of its
   domain to factors of its codomain.
+* `FirstOrder.Language.isExtent_avoids_iff`: a set of members of a family is an extent of
+  avoidance exactly when it contains every member whose factors all occur in its members.
 * `FirstOrder.Language.isLowerSet_factors`: the factors of a structure are closed under
   subfactors.
 
@@ -188,5 +197,58 @@ theorem Hom.factors_subset_factors {k : ℕ} {M : Type w} {N : Type x} [L.Struct
 /-- The factors of a structure are closed under subfactors. -/
 theorem isLowerSet_factors {k : ℕ} {M : Type w} [L.Structure M] : IsLowerSet (L.factors k M) :=
   fun _ _ h ↦ Factor.Occurs.of_le h
+
+/-! ### Avoidance -/
+
+section Avoids
+
+open Order Set
+
+variable {ι : Type*} (M : ι → Type w) [∀ i, L.Structure (M i)] (k : ℕ) {S : Set ι} {i : ι}
+
+variable (L) in
+/-- A member of a family of structures avoids a factor that does not occur in it. -/
+def Avoids (i : ι) (f : L.Factor k) : Prop :=
+  ¬ f.Occurs (M i)
+
+variable (L) in
+/-- The members avoiding every factor of a set are those whose factors are disjoint from it. -/
+theorem lowerPolar_avoids (F : Set (L.Factor k)) :
+    lowerPolar (L.Avoids M k) F = {i | Disjoint (L.factors k (M i)) F} :=
+  lowerPolar_not _ F
+
+variable (L) in
+/-- The factors every member of a set avoids are those occurring in none of them. -/
+theorem upperPolar_avoids (S : Set ι) :
+    upperPolar (L.Avoids M k) S = (⋃ j ∈ S, L.factors k (M j))ᶜ :=
+  upperPolar_not _ S
+
+variable {M k}
+
+/-- The least extent of avoidance containing a set consists of the members all of whose factors
+occur in its members. -/
+theorem mem_extentClosure_avoids :
+    i ∈ extentClosure (L.Avoids M k) S ↔ L.factors k (M i) ⊆ ⋃ j ∈ S, L.factors k (M j) :=
+  mem_extentClosure_not _
+
+/-- The extents of avoidance are the sets a set of permitted factors cuts out. -/
+theorem isExtent_avoids_iff_exists_subset :
+    IsExtent (L.Avoids M k) S ↔ ∃ G : Set (L.Factor k), S = {i | L.factors k (M i) ⊆ G} :=
+  isExtent_not_iff_exists_subset _
+
+/-- A set is an extent of avoidance exactly when it contains every member whose factors all occur
+in its members. -/
+theorem isExtent_avoids_iff :
+    IsExtent (L.Avoids M k) S ↔ ∀ i, L.factors k (M i) ⊆ ⋃ j ∈ S, L.factors k (M j) → i ∈ S :=
+  isExtent_not_iff _
+
+/-- An extent of avoidance of `k`-factors is one of `k'`-factors for `k ≤ k'`. -/
+theorem IsExtent.avoids_mono {k' : ℕ} (hS : IsExtent (L.Avoids M k) S) (h : k ≤ k') :
+    IsExtent (L.Avoids M k') S := by
+  obtain ⟨F, rfl⟩ := hS
+  exact ⟨Factor.castLE h '' F, by
+    simp only [lowerPolar_avoids, disjoint_image_right, preimage_castLE_factors]⟩
+
+end Avoids
 
 end FirstOrder.Language

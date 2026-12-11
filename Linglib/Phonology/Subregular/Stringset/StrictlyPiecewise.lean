@@ -7,8 +7,6 @@ module
 
 public import Linglib.Core.Computability.ShuffleIdeal
 public import Linglib.Core.Relation.SetRel
-public import Linglib.Phonology.Subregular.ModelTheory.Local
-public import Linglib.Phonology.Subregular.ModelTheory.WordModel.Factor
 
 /-!
 # Strictly piecewise languages (SP_k)
@@ -38,8 +36,6 @@ its short subsequences (`StrictlyPiecewiseGrammar.language_eq_core`), so a langu
   subsequence relation.
 * `Language.isStrictlyPiecewise_iff_language_image`: the canonical grammar, the short
   subsequences of the members, regenerates every strictly piecewise language.
-* `Language.isStrictlyPiecewise_iff_wordModel`: strict `k`-piecewiseness of a language is strict
-  `k`-locality of the set of word models of its words under precedence.
 * `Language.IsStrictlyPiecewise.isSublistClosed`: SP languages are sublist-closed.
 * `Language.IsStrictlyPiecewise.preimage_map`: SP languages are closed under inverse images of
   letter-to-letter maps.
@@ -161,22 +157,6 @@ theorem isStrictlyPiecewise_iff_language_self :
   rintro ⟨G, rfl⟩
   exact le_antisymm (fun w hw s hlen hs ↦ hw s hlen hs s hlen (Sublist.refl s))
     fun w hw s hlen hs ↦ G.isSublistClosed_language k hs hw
-
-/-- A language is strictly `k`-piecewise exactly when it is a strictly `k`-local set of the word
-models of its words under precedence. -/
-theorem isStrictlyPiecewise_iff_wordModel :
-    L.IsStrictlyPiecewise k ↔
-      FirstOrder.Language.IsStrictlyLocal (Subregular.wordLanguage α {.prec})
-        (fun w : List α ↦ Subregular.WordModel ({·}) w) k (L : Set (List α)) := by
-  refine isStrictlyPiecewise_iff_language_image.trans
-    (Iff.trans ⟨fun h w hw ↦ ?_, fun h ↦ ?_⟩ FirstOrder.Language.isStrictlyLocal_iff.symm)
-  · have hw := (Subregular.WordModel.factors_subset_iUnion₂_factors_iff_sublist (b := id)).1 hw
-    rw [← h]
-    exact fun s hs hsw ↦ (hw s hsw hs).imp fun z hz ↦ ⟨hz.1, hz.2, hs⟩
-  · exact Set.Subset.antisymm (fun w hw ↦ h w
-      ((Subregular.WordModel.factors_subset_iUnion₂_factors_iff_sublist (b := id)).2
-        fun c hc hck ↦ (hw c hck hc).imp fun z hz ↦ ⟨hz.1, hz.2.1⟩))
-      fun w hw s hs hsw ↦ ⟨w, hw, hsw, hs⟩
 
 theorem IsStrictlyPiecewise.language_self (h : L.IsStrictlyPiecewise k) :
     StrictlyPiecewiseGrammar.language k L = L :=

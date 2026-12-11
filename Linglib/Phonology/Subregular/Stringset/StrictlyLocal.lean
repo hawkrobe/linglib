@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Computability.Language
 public import Linglib.Phonology.Subregular.Stringset.Boundary
-public import Linglib.Phonology.Subregular.ModelTheory.Local
-public import Linglib.Phonology.Subregular.ModelTheory.WordModel.Factor
 public import Linglib.Core.Computability.LocallyTestable
 public import Linglib.Core.Order.GenerateCompleteBoolean
 public import Linglib.Core.Relation.SetRel
@@ -48,8 +46,6 @@ members regenerate it (`Language.isStrictlyLocal_iff_language_image`).
 * `StrictlyLocalGrammar.language_eq_core`: the language is `SetRel.core` of the factor relation.
 * `Language.isStrictlyLocal_iff_language_image`: the canonical grammar, the factors of the
   members, regenerates every strictly local language.
-* `Language.isStrictlyLocal_iff_wordModel`: for `k ≥ 2`, strict `k`-locality of a language is
-  strict `k`-locality of the set of word models of its padded words under successor.
 * `Language.isStrictlyLocal_iff_suffixSubstitutionClosed`: for `k ≥ 2`, strict
   `k`-locality is exactly closure under suffix substitution: the crossover's factors
   split into the two members' shared parts, and conversely a member is marched along a word
@@ -281,25 +277,6 @@ suffix substitution at `k`. -/
 theorem isStrictlyLocal_iff_suffixSubstitutionClosed {L : Language α} {k : ℕ}
     (hk : 2 ≤ k) : L.IsStrictlyLocal k ↔ L.SuffixSubstitutionClosed k :=
   ⟨IsStrictlyLocal.suffixSubstitutionClosed, fun hL ↦ hL.isStrictlyLocal hk⟩
-
-/-- From width two up, a language is strictly `k`-local exactly when it is a strictly `k`-local
-set of the word models of its padded words under successor. -/
-theorem isStrictlyLocal_iff_wordModel {L : Language α} {k : ℕ} (hk : 2 ≤ k) :
-    L.IsStrictlyLocal k ↔
-      FirstOrder.Language.IsStrictlyLocal (wordLanguage (Option α) {.succ})
-        (fun w : List α ↦ WordModel ({·}) (boundary k w)) k (L : Set (List α)) := by
-  have hlen (w : List α) : k ≤ (boundary k w).length := by rw [length_boundary]; omega
-  refine isStrictlyLocal_iff_language_image.trans
-    (Iff.trans ⟨fun h w hw ↦ ?_, fun h ↦ ?_⟩ FirstOrder.Language.isStrictlyLocal_iff.symm)
-  · have hw := (WordModel.factors_subset_iUnion₂_factors_iff_infix (b := boundary k)).1 hw
-    rw [← h]
-    exact fun f hf hfw ↦ (hw f hfw hf.le).imp fun z hz ↦ ⟨hz.1, hz.2, hf⟩
-  · refine Set.Subset.antisymm (fun w hw ↦ h w
-      ((WordModel.factors_subset_iUnion₂_factors_iff_infix (b := boundary k)).2 fun c hc hck ↦ ?_))
-      fun w hw f hf hfw ↦ ⟨w, hw, hfw, hf⟩
-    obtain ⟨d, hdw, hd, hcd⟩ := List.exists_infix_length_eq hc hck (hlen w)
-    obtain ⟨z, hz, hdz, -⟩ := hw d hd hdw
-    exact ⟨z, hz, hcd.trans hdz⟩
 
 /-! ### Local testability
 
