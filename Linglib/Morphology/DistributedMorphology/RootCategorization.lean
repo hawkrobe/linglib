@@ -20,7 +20,10 @@ condition the Root, and the two attachments give the Root the same profile. The 
 phrase does not change when the phrase is embedded, so the two profiles agree in every context,
 and every observable that is a function of the profile takes the same value on the two
 attachments. If the argument is instead the specifier of the categorizer, then the lowest phrase
-that contains the Root excludes the argument, and the profile differs from the other two.
+that contains the Root is the intermediate projection of the categorizer, which excludes the
+argument, whether the Root is the complement of the categorizer or its modifier. The nodes that
+may condition the Root therefore depend on where the argument is merged and not on how the Root
+is merged.
 
 Pronominalization reads whether a phrase lies between the Root and another node: a proform of
 some category strands a node from the Root iff the node may not condition the Root. Under either
@@ -44,8 +47,9 @@ complement attachment and with the categorizer under the modifier attachment.
 ## Main results
 
 * `mayCondition'_root`: under either attachment every node may condition the Root.
-* `mayCondition'_specifier_iff`: with the argument in the specifier, the nodes that may condition
-  the Root are those of the categorizer's intermediate projection.
+* `mayCondition'_specifier_iff`, `mayCondition'_modifierSpecifier_iff`: with the argument in the
+  specifier, the nodes that may condition the Root are those of the categorizer's intermediate
+  projection, under either attachment.
 * `profile_plug_complement_eq_modifier`: the two attachments give the Root one profile, in every
   context.
 * `not_strands_embed`, `strands_plug_complement_iff_modifier`: in every context no proform
@@ -63,7 +67,9 @@ complement attachment and with the categorizer under the modifier attachment.
   argument. Here the argument is the complement of the Root under the complement attachment and
   the complement of the categorizer under the modifier attachment.
 * The specifier configuration puts the Root in the categorizer's complement and the argument in
-  its specifier, as Embick's resultative participles do.
+  its specifier, as Embick's resultative participles do. With the Root a modifier and the
+  argument in the specifier, the complement of the categorizer is a secondary predicate, as in
+  Alexiadou and Lohndal's structure for *hammer flat*; it is a terminal of category a.
 * The linking hypotheses are that a proform stands for a phrase of its category
   (`DistributedMorphology.Replaceable`) and that a selection restriction relates a node to the head
   it is merged with (`selector`).
@@ -139,6 +145,14 @@ def specifier (L : Lexicon W) : Configuration W where
   root := ⟨[1, 0, 0]⟩
   arg := ⟨[0]⟩
 
+/-- The Root modifies the categorizer, whose complement is a secondary predicate of word `p` and
+whose specifier is the argument. -/
+def modifierSpecifier (L : Lexicon W) (p : W) : Configuration W where
+  tree := .node (.head L.x)
+    [.terminal (.head .D) L.arg, .node (.head L.x) [complexHead L, .terminal (.head .a) p]]
+  root := ⟨[1, 0, 0]⟩
+  arg := ⟨[0]⟩
+
 /-- A configuration within a context, which carries its positions along. -/
 def plug (k : Configuration W) (c : RoseTree.Context (Tree.Label Cat W)) : Configuration W where
   tree := c.plug k.tree
@@ -182,6 +196,9 @@ theorem isMarked_modifier (L : Lexicon W) : (modifier L).IsMarked := ⟨rfl, rfl
 
 theorem isMarked_specifier (L : Lexicon W) : (specifier L).IsMarked := ⟨rfl, rfl⟩
 
+theorem isMarked_modifierSpecifier (L : Lexicon W) (p : W) : (modifierSpecifier L p).IsMarked :=
+  ⟨rfl, rfl⟩
+
 /-- The profile of a configuration is the complex head containing its Root together with the
 labels that may condition the Root. -/
 def profile (k : Configuration W) : Option (Tree Cat W) × Set (Cat × W) :=
@@ -194,7 +211,7 @@ theorem profile_plug (k : Configuration W) (c : RoseTree.Context (Tree.Label Cat
 
 end Configuration
 
-open Configuration (complement modifier specifier)
+open Configuration (complement modifier specifier modifierSpecifier)
 
 /-- How the Root is merged with its categorizer. -/
 inductive Attachment
@@ -267,6 +284,12 @@ theorem mayCondition'_root (a : Attachment) (L : Lexicon W) (β : GornAddress) :
 categorizer's intermediate projection. -/
 theorem mayCondition'_specifier_iff (L : Lexicon W) (β : GornAddress) :
     MayCondition' (specifier L).tree (specifier L).root β ↔ ⟨[1]⟩ ≤ β :=
+  mayCondition'_iff_le (of_decide_eq_true rfl) (of_decide_eq_true rfl) (of_decide_eq_true rfl)
+
+/-- With the argument in the specifier and the Root a modifier, the nodes that may condition the
+Root are again those of the categorizer's intermediate projection. -/
+theorem mayCondition'_modifierSpecifier_iff (L : Lexicon W) (p : W) (β : GornAddress) :
+    MayCondition' (modifierSpecifier L p).tree (modifierSpecifier L p).root β ↔ ⟨[1]⟩ ≤ β :=
   mayCondition'_iff_le (of_decide_eq_true rfl) (of_decide_eq_true rfl) (of_decide_eq_true rfl)
 
 /-- In every context, under either attachment, no proform strands a node of the configuration
