@@ -54,6 +54,10 @@ complement attachment and with the categorizer under the modifier attachment.
 * The configurations are taken after head movement, as morphology receives them, with a trace
   in the base position of the Root. The argument is a terminal of category D, the label of a DP
   carrying the features that condition the Root.
+* The complex head is formed by raising the Root to the categorizer, so the lowest phrase that
+  contains the Root is a projection of the categorizer. If the categorizer instead lowers onto
+  the Root, that phrase is a projection of the Root, and the nodes that may condition the Root
+  are fewer.
 * The structures that Alexiadou and Lohndal give for the two attachments contain no internal
   argument. Here the argument is the complement of the Root under the complement attachment and
   the complement of the categorizer under the modifier attachment.
