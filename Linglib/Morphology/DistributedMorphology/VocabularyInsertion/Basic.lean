@@ -214,10 +214,10 @@ def subsetPrinciple (items : RuleSet (VocabularyItem F E)) (n : Neighborhood F) 
 theorem subsetPrinciple_winner_mem (h : subsetPrinciple items n = some e) :
     ∃ i ∈ items, i.exponent = e ∧ Applies i n := by
   obtain ⟨i, hi, rfl⟩ := Option.map_eq_some_iff.mp h
-  exact ⟨i, RuleSet.selectBy_mem hi, rfl, RuleSet.selectBy_applies hi⟩
+  exact ⟨i, RuleSet.selectMinimal_mem hi, rfl, RuleSet.selectMinimal_applies hi⟩
 
 theorem winner?_isSome_iff : (winner? items n).isSome ↔ ∃ i ∈ items, Applies i n :=
-  RuleSet.selectBy_isSome_iff
+  RuleSet.selectMinimal_isSome_iff
 
 /-- On a vocabulary listed by non-increasing specificity, the winner is the first applicable
 item. -/
@@ -236,7 +236,7 @@ theorem subsetPrinciple_eq_head?_applicable
 /-- A Vocabulary of context-free items inserts by the terminal alone. -/
 theorem subsetPrinciple_factorsThrough_focus (h : ∀ i ∈ items, i.IsContextFree) :
     (subsetPrinciple items).FactorsThrough Neighborhood.focus :=
-  RuleSet.realize_factorsThrough fun i hi _ _ hf ↦ (h i hi).applies_congr hf
+  RuleSet.realizeMinimal_factorsThrough fun i hi _ _ hf ↦ (h i hi).applies_congr hf
 
 /-- Contextual allomorphy needs a contextual item: where one terminal gets different exponents in
 two environments, some item's site mentions another terminal. -/
@@ -262,10 +262,10 @@ Impoverishment, can only make the winner weakly less specific, which is why impo
 syncretism with a more general exponent rather than a different specific one. -/
 theorem winner?_retreat (hsub : n' ⊆ n) (h' : winner? items n' = some i') :
     ∃ i, winner? items n = some i ∧ i'.specificity ≤ i.specificity := by
-  have hi' : Applies i' n := VocabularyItem.applies_mono (RuleSet.selectBy_applies h') hsub
+  have hi' : Applies i' n := VocabularyItem.applies_mono (RuleSet.selectMinimal_applies h') hsub
   obtain ⟨i, hi⟩ := Option.isSome_iff_exists.mp
-    (winner?_isSome_iff.mpr ⟨i', RuleSet.selectBy_mem h', hi'⟩)
-  exact ⟨i, hi, RuleSet.le_of_selectBy_eq_some hi (RuleSet.selectBy_mem h') hi'⟩
+    (winner?_isSome_iff.mpr ⟨i', RuleSet.selectMinimal_mem h', hi'⟩)
+  exact ⟨i, hi, RuleSet.le_of_selectBy_eq_some hi (RuleSet.selectMinimal_mem h') hi'⟩
 
 /-- An antihomophonous vocabulary realizes no ABA pattern over neighborhoods ordered by inclusion:
 an exponent inserted at two nested neighborhoods is inserted at every neighborhood between

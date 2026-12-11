@@ -91,10 +91,10 @@ variable [DecidableLE P] {α : Type*} [LinearOrder α]
 theorem realize_map_symm (v : RuleSet (SubsetRule Pᵒᵈ E)) (f : SupersetRule P E → α) (c : P) :
     RuleSet.realize (v.map equivSubsetRule.symm) f c =
       v.realize (f ∘ equivSubsetRule.symm) (.toDual c) := by
-  simp only [RuleSet.realize]
-  rw [RuleSet.selectBy_map (g := equivSubsetRule.symm) (f := f ∘ equivSubsetRule.symm) (f' := f)
-    (c := OrderDual.toDual c) (c' := c) (fun _ _ ↦ Iff.rfl) (fun _ _ _ _ ↦ Iff.rfl),
-    Option.map_map]
+  refine (congrArg (Option.map _) <| RuleSet.selectBy_map (g := equivSubsetRule.symm)
+    (f := f ∘ equivSubsetRule.symm) (f' := f) (c := OrderDual.toDual c) (c' := c)
+    (fun _ _ ↦ Iff.rfl) fun _ _ _ _ ↦ Iff.rfl).trans ?_
+  rw [Option.map_map]
   rfl
 
 end LE
@@ -132,7 +132,7 @@ theorem isContiguous_realize (hv : v.Antihomophonous) : IsContiguous (v.realize 
 /-- Gaps propagate upward, since an entry matching a structure matches the ones it contains,
 [dekier-2021]'s paradigm-gap monotonicity for indefinites. -/
 theorem realize_eq_none_of_le (h : v.realize f c = none) (hc : c ≤ c') : v.realize f c' = none :=
-  Option.map_eq_none_iff.mpr <| RuleSet.selectBy_eq_none_of_applies
+  Option.map_eq_none_iff.mpr <| RuleSet.selectMinimal_eq_none_of_applies
     (fun _ _ hs ↦ le_trans hc hs) (Option.map_eq_none_iff.mp h)
 
 end Preorder
@@ -185,8 +185,9 @@ theorem spellout_eq_some_of_filter_of_le (hv : v.Antihomophonous) {q : SupersetR
     spellout v c' = some φ := by
   obtain ⟨e, he, rfl⟩ := Option.map_eq_some_iff.mp h
   obtain ⟨e', he', hφ⟩ := Option.map_eq_some_iff.mp h'
-  obtain rfl := hv (List.mem_filter.mp (RuleSet.selectBy_mem he')).1 (RuleSet.selectBy_mem he) hφ
-  rw [spellout_eq_of_le_stored he hc (RuleSet.selectBy_applies he'), h]
+  obtain rfl := hv (List.mem_filter.mp (RuleSet.selectMinimal_mem he')).1
+    (RuleSet.selectMinimal_mem he) hφ
+  rw [spellout_eq_of_le_stored he hc (RuleSet.selectMinimal_applies he'), h]
 
 /-- A paradigm is *generable* when some lexicon of entries with distinct exponents spells it out in
 full. -/
