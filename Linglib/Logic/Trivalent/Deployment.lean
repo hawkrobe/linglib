@@ -222,6 +222,13 @@ theorem deploy₂_undefined_of_eq (h : g True = g False) :
     · exact h.symm
   simp [deploy₂, deploy₁, this, Part.bind_some]
 
+/-- A binary truth function that ignores its first argument is deployed on its second alone. -/
+theorem deploy₂_of_eq (h : g True = g False) : deploy₂ g x y = deploy₁ (g True) y := by
+  cases x
+  · rw [deploy₂_false, h]
+  · exact deploy₂_undefined_of_eq y h
+  · exact deploy₂_true y g
+
 /-- The deployment of a constant truth function is its constant value, whatever the argument. A
 false first conjunct therefore makes a deployed conjunction false even when the second is
 undefined. -/
@@ -410,6 +417,12 @@ theorem deployQuantifier_of_antitone (hQ : Antitone Q) (A : U → Trivalent) :
 @[simp] theorem deployQuantifier_ofProp (Q : Set U → Prop) (R : Set U) [DecidablePred (· ∈ R)]
     [Decidable (Q R)] : deployQuantifier Q (fun u ↦ ofProp (u ∈ R)) = ofProp (Q R) := by
   simp [deployQuantifier]
+
+/-- The deployment of the complement of a quantifier is the negation of its deployment. -/
+@[simp] theorem deployQuantifier_compl (Q : Set U → Prop) (A : U → Trivalent) :
+    deployQuantifier Qᶜ A = (deployQuantifier Q A)ᶜ := by
+  rw [deployQuantifier_eq_supervaluationOn, deployQuantifier_eq_supervaluationOn]
+  exact supervaluationOn_not (Trivalent.interval A).coe_nonempty
 
 /-- The deployment of the universal quantifier, which holds of the whole domain alone, is the
 Strong Kleene universal (Definition 16 of [george-2014]). -/

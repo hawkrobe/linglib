@@ -84,7 +84,7 @@ def UniversalAntiEntailment (Q : Quantifier α) : Prop :=
 /-- A quantifier has a universal presupposition when it has a universal entailment and a universal
 anti-entailment (Definition 22). -/
 def UniversalPresupposition (Q : Quantifier α) : Prop :=
-  UniversalEntailment Q ∧ UniversalAntiEntailment Q
+  Trivalent.UniversalPresupposition Set.univ (deployQuantifier Q)
 
 theorem universalEntailment_iff :
     UniversalEntailment Q ↔ ∀ B a, a ∉ B → ¬ (Q B ∧ Q (insert a B)) :=
