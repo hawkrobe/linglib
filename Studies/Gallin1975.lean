@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Composition.Sorts
-public import Linglib.Logic.Assignment
+public import Linglib.Semantics.Reference.Rigidity
 public import Mathlib.Data.Finset.Basic
 
 /-!
@@ -14,25 +14,28 @@ index under an assignment, a constant denoting at each index what its meaning gi
 Gallin translates IL into the two-sorted type theory Ty₂, where indices are the values of
 variables of type $s$: a constant becomes a constant of type $⟨s,α⟩$ applied to a distinguished
 index variable, `^A` the abstraction of the translate of `A` over that variable, and `ˇA` the
-application of the translate of `A` to it. [The translation preserves the
-semantics](##eval_toTy2): the value of a term at an index is the value of its translate with the
-index variable sent to that index, so [a formula is valid in IL exactly when its translate is valid
-in Ty₂](##valid_iff_valid_toTy2).
+application of the translate of `A` to it. The translation preserves the semantics: the value of a
+term at an index is the value of its translate with the index variable sent to that index. Every
+interpretation of the constants of the translates is the meaning of the constants of IL, so a set
+of formulas is satisfiable in IL exactly when its translates are in Ty₂, and likewise for
+consequence and validity.
 
 λ-conversion holds in Ty₂ wherever the argument is free for the variable, and in IL only where in
 addition the variable is free in no scope of `^` or the argument is modally closed. Since `^`
-translates to an abstraction over the index variable, and [a term is modally closed exactly when its
-translate does not read that variable](##modallyClosed_iff),
-[IL's law is Ty₂'s, pulled back along the translation](##value_app_lam).
+translates to an abstraction over the index variable, and a term is modally closed exactly when its
+translate does not read that variable, IL's law is Ty₂'s, pulled back along the translation. The
+intension of a modally closed term is rigid.
 
 ## Implementation notes
 
 The types of IL and of Ty₂ are the library's, of which the book's are those over individuals
 and indices, the intension type $⟨s,α⟩$ being `intens α`; a term of IL may here have any type of
-Ty₂, where the book's have `s` only as the argument of an intension. The models are the standard ones.
-Variables are typed by a typing of their indices. The index variable is the variable `0` of the
-translate, and the variables of the term being translated are shifted up by one, so the
-translation is defined on every term and captures no variable.
+Ty₂, where the book's have `s` only as the argument of an intension. The models are the standard
+ones. Variables are typed by a typing of their indices. The index variable is the variable `0` of
+the translate, and the variables of the term being translated are shifted up by one, so the
+translation is defined on every term and captures no variable. The translates are terms over the
+constants of type $⟨s,α⟩$ that name the intensions of the constants of IL, and their satisfiability
+is over every interpretation of those.
 
 ## References
 
@@ -288,18 +291,87 @@ theorem eval_toTy2 (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
     rfl
   | down a ih => simp only [IL.Term.toTy2, Ty2.Term.eval, ih]; rfl
 
-/-- Gallin's Theorem 8.2 (i): a formula is valid in IL, true in every model at every index under
-every assignment, exactly when its translate is valid in Ty₂. -/
-theorem valid_iff_valid_toTy2 (A : IL.Term Γ K .t) :
-    (∀ (E W : Type) [Nonempty E] [Nonempty W] (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
-      (g : ∀ n, Ty.Domain E W (Γ n)) (i : W), A.value m g i) ↔
-    ∀ (E W : Type) [Nonempty E] [Nonempty W] (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
-      (g : ∀ n, Ty.Domain E W (typing Γ n)), A.toTy2.eval (Constant.interp m) g := by
-  refine ⟨fun h E W _ _ m g ↦ ?_, fun h E W _ _ m g i ↦ ?_⟩
-  · rw [eval_toTy2]
-    exact h E W m _ _
-  · have := h E W m fun | 0 => i | n + 1 => g n
-    rwa [eval_toTy2] at this
+/-- The assignment to the translate's variables that sends the index variable to `i` and each
+shifted variable to its value under `g` (p. 62). -/
+def cons (i : W) (g : ∀ n, Ty.Domain E W (Γ n)) : ∀ n, Ty.Domain E W (typing Γ n)
+  | 0 => i
+  | n + 1 => g n
+
+theorem eval_toTy2_cons (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
+    (g : ∀ n, Ty.Domain E W (Γ n)) (i : W) {α : Ty} (A : IL.Term Γ K α) :
+    A.toTy2.eval (Constant.interp m) (cons i g) = A.value m g i :=
+  eval_toTy2 m (cons i g) A
+
+/-! ### Satisfiability, consequence and validity -/
+
+/-- A set of formulas of Ty₂ is satisfiable when some standard model and assignment make each of
+them true (p. 60). -/
+def Ty2.Satisfiable (S : Set (Ty2.Term Γ K .t)) : Prop :=
+  ∃ (E W : Type) (_ : Nonempty E) (_ : Nonempty W) (I : ∀ {α : Ty}, K α → Ty.Domain E W α)
+    (g : ∀ n, Ty.Domain E W (Γ n)), ∀ B ∈ S, B.eval I g
+
+/-- A formula of Ty₂ is a semantical consequence of a set of formulas when it is true in every
+standard model under every assignment that makes each of them true (p. 60). -/
+def Ty2.Entails (S : Set (Ty2.Term Γ K .t)) (A : Ty2.Term Γ K .t) : Prop :=
+  ∀ (E W : Type) [Nonempty E] [Nonempty W] (I : ∀ {α : Ty}, K α → Ty.Domain E W α)
+    (g : ∀ n, Ty.Domain E W (Γ n)), (∀ B ∈ S, B.eval I g) → A.eval I g
+
+/-- A formula of Ty₂ is valid when it is a semantical consequence of the empty set. -/
+def Ty2.Valid (A : Ty2.Term Γ K .t) : Prop := Ty2.Entails ∅ A
+
+/-- A set of formulas of IL is satisfiable when some model, index and assignment make each of them
+true (p. 15). -/
+def IL.Satisfiable (S : Set (IL.Term Γ K .t)) : Prop :=
+  ∃ (E W : Type) (_ : Nonempty E) (_ : Nonempty W) (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
+    (g : ∀ n, Ty.Domain E W (Γ n)) (i : W), ∀ B ∈ S, B.value m g i
+
+/-- A formula of IL is a semantical consequence of a set of formulas when it is true in every
+model at every index under every assignment that make each of them true (p. 15). -/
+def IL.Entails (S : Set (IL.Term Γ K .t)) (A : IL.Term Γ K .t) : Prop :=
+  ∀ (E W : Type) [Nonempty E] [Nonempty W] (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
+    (g : ∀ n, Ty.Domain E W (Γ n)) (i : W), (∀ B ∈ S, B.value m g i) → A.value m g i
+
+/-- A formula of IL is valid when it is a semantical consequence of the empty set (p. 15). -/
+def IL.Valid (A : IL.Term Γ K .t) : Prop := IL.Entails ∅ A
+
+/-- The interpretations of the constants of the translates are the meanings of the constants of
+IL. -/
+def Constant.interpEquiv : (∀ {α : Ty}, K α → W → Ty.Domain E W α) ≃
+    (∀ {α : Ty}, Constant K α → Ty.Domain E W α) where
+  toFun m := Constant.interp m
+  invFun I := fun c ↦ I (.intension c)
+  left_inv _ := rfl
+  right_inv I := by funext α c; cases c; rfl
+
+/-- The translates of a set of formulas. -/
+abbrev translates (S : Set (IL.Term Γ K .t)) : Set (Ty2.Term (typing Γ) (Constant K) .t) :=
+  (fun B ↦ B.toTy2) '' S
+
+/-- Gallin's Theorem 8.2 (iii): a set of formulas is satisfiable in IL exactly when its translates
+are satisfiable in Ty₂. -/
+theorem satisfiable_iff (S : Set (IL.Term Γ K .t)) :
+    IL.Satisfiable S ↔ Ty2.Satisfiable (translates S) := by
+  constructor
+  · rintro ⟨E, W, hE, hW, m, g, i, h⟩
+    exact ⟨E, W, hE, hW, Constant.interp m, cons i g,
+      Set.forall_mem_image.2 fun B hB ↦ (eval_toTy2_cons m g i B).mpr (h B hB)⟩
+  · rintro ⟨E, W, hE, hW, I, g, h⟩
+    obtain ⟨m, rfl⟩ := Constant.interpEquiv.surjective @I
+    exact ⟨E, W, hE, hW, m, _, g 0, fun B hB ↦ (eval_toTy2 m g B).mp (h _ ⟨B, hB, rfl⟩)⟩
+
+-- Theorem 8.2 (ii)
+theorem entails_iff (S : Set (IL.Term Γ K .t)) (A : IL.Term Γ K .t) :
+    IL.Entails S A ↔ Ty2.Entails (translates S) A.toTy2 := by
+  refine ⟨fun h E W _ _ I g hS ↦ ?_, fun h E W _ _ m g i hS ↦ ?_⟩
+  · obtain ⟨m, rfl⟩ := Constant.interpEquiv.surjective @I
+    exact (eval_toTy2 m g A).mpr
+      (h E W m _ _ fun B hB ↦ (eval_toTy2 m g B).mp (hS _ ⟨B, hB, rfl⟩))
+  · exact (eval_toTy2_cons m g i A).mp (h E W (Constant.interp m) (cons i g)
+      (Set.forall_mem_image.2 fun B hB ↦ (eval_toTy2_cons m g i B).mpr (hS B hB)))
+
+-- Theorem 8.2 (i)
+theorem valid_iff (A : IL.Term Γ K .t) : IL.Valid A ↔ Ty2.Valid A.toTy2 := by
+  rw [IL.Valid, entails_iff, translates, Set.image_empty, Ty2.Valid]
 
 /-! ### λ-conversion -/
 
@@ -369,12 +441,17 @@ theorem modallyClosed_iff {α : Ty} (A : IL.Term Γ K α) :
     A.ModallyClosed ↔ 0 ∉ A.toTy2.freeVars := by
   induction A <;> simp_all [IL.Term.ModallyClosed, IL.Term.toTy2, Ty2.Term.freeVars]
 
--- p. 14: the value of a modally closed term is independent of the index
-theorem value_eq_of_modallyClosed (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
-    (g : ∀ n, Ty.Domain E W (Γ n)) (i j : W) {α : Ty} {A : IL.Term Γ K α}
-    (h : A.ModallyClosed) : A.value m g i = A.value m g j := by
-  have e := fun v : W ↦ eval_toTy2 m (fun | 0 => v | n + 1 => g n) A
-  refine (e i).symm.trans (.trans ?_ (e j))
+/-- The intension of a term under an assignment: the function from each index to the value of the
+term there (p. 13). -/
+noncomputable def IL.Term.intension (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
+    (g : ∀ n, Ty.Domain E W (Γ n)) {α : Ty} (A : IL.Term Γ K α) : W → Ty.Domain E W α :=
+  fun i ↦ A.value m g i
+
+/-- The value of a modally closed term is independent of the index (p. 14). -/
+theorem IL.Term.ModallyClosed.isRigid_intension (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
+    (g : ∀ n, Ty.Domain E W (Γ n)) {α : Ty} {A : IL.Term Γ K α} (h : A.ModallyClosed) :
+    IsRigid (A.intension m g) := fun i j ↦ by
+  refine (eval_toTy2_cons m g i A).symm.trans (.trans ?_ (eval_toTy2_cons m g j A))
   refine Ty2.Term.eval_congr_of_agree _ _ fun n hn ↦ ?_
   cases n with
   | zero => exact absurd hn ((modallyClosed_iff A).1 h)
@@ -442,7 +519,7 @@ theorem update_replacement {x y : ℕ} (hy : y ≠ x + 1) (B : IL.Term Γ K (Γ 
   · simp [update_of_ne hy]
   · simp [update_of_ne hk]
 
-/-- Conditions (i), and (ii) or (ii'), of AS4 say that `B` is free for `x` in the translate. -/
+-- conditions (i), and (ii) or (ii'), of AS4 say that `B` is free for `x` in the translate
 theorem freeFor_toTy2 {x : ℕ} {B : IL.Term Γ K (Γ x)} {α : Ty} {A : IL.Term Γ K α}
     (h₁ : A.FreeFor x B) (h₂ : ¬ A.FreeInUp x ∨ B.ModallyClosed) :
     A.toTy2.FreeFor (replacement x B) := by
@@ -501,13 +578,12 @@ theorem value_app_lam (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
     {B : IL.Term Γ K (Γ x)} (h₁ : A.FreeFor x B) (h₂ : ¬ A.FreeInUp x ∨ B.ModallyClosed) :
     (IL.Term.app (.lam x A) B).value m g i =
       (A.subst (update (fun k ↦ .var k) x B)).value m g i := by
-  let g' : ∀ n, Ty.Domain E W (typing Γ n) := fun | 0 => i | n + 1 => g n
-  have e := Ty2.Term.eval_beta (Constant.interp m) (freeFor_toTy2 h₁ h₂) g'
-  have e₂ := eval_toTy2 m g' (A.subst (update (fun k ↦ .var k) x B))
+  have e := Ty2.Term.eval_beta (Constant.interp m) (freeFor_toTy2 h₁ h₂) (cons i g)
+  have e₂ := eval_toTy2_cons m g i (A.subst (update (fun k ↦ .var k) x B))
   rw [toTy2_subst, lift_update_var] at e₂
-  exact (eval_toTy2 m g' (.app (.lam x A) B)).symm.trans (e.trans e₂)
+  exact (eval_toTy2_cons m g i (.app (.lam x A) B)).symm.trans (e.trans e₂)
 
--- p. 16: unrestricted, the law fails: `(λx. ^x)(ˇc)` differs from `^ˇc` where `ˇc` is not rigid
+-- unrestricted, the law fails: `(λx. ^x)(ˇc)` differs from `^ˇc` where `ˇc` is not rigid
 theorem value_app_lam_ne :
     IL.Term.value (E := Bool) (fun | Concept.c => fun i _ ↦ i) (fun _ ↦ false) true
         (.app (.lam 0 (.up (.var 0))) (.down (.const Concept.c)) :
