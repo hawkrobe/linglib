@@ -17,7 +17,7 @@ at the root position.
 * `Template.Position.subterm`: the subterm at a position.
 * `Template.Position.actor`: the actor of the subterm at a position, the undergoer of the
   template for a position inside a caused subevent.
-* `Template.Realizes`: the relation between the eventuality of a realization of a template and
+* `Template.realization`: the relation between the eventuality of a realization of a template and
   the eventuality at a position in the same realization.
 * `Template.denoteAt`: the denotation of a template at a position.
 * `Template.Position.causedState`: the position of the result state in the causative of an
@@ -25,8 +25,10 @@ at the root position.
 
 ## Main results
 
-* `Template.exists_realizes_iff`: an eventuality satisfies the denotation of a template iff it is
+* `Template.dom_realization`: an eventuality satisfies the denotation of a template iff it is
   the root of a realization, whatever the position.
+* `Template.denote_eq_diamond_realization`: a template is possibility, along the realization
+  relation of a position, of the subterm at that position.
 * `Template.exists_denoteAt_iff`: the denotations at all positions agree under existential
   closure.
 * `Template.denoteAt_le_denote_subterm`: the denotation at a position entails the denotation of
@@ -39,7 +41,7 @@ at the root position.
 
 ## Implementation notes
 
-A realization of a template assigns an eventuality to every position. `Realizes` relates two of
+A realization of a template assigns an eventuality to every position. `realization` relates two of
 the eventualities of a realization, the root and the one at a position, and so avoids defining
 the type of realizations, whose definition would have to be given together with its root map.
 
@@ -110,35 +112,40 @@ end Position
 variable {Entity : Type*} {State Event : Type u} (M : Model State Event)
   (θ : Entity → Event → Prop) (P : Entity → State → Prop) (Q : Event → Prop)
 
-/-- `Realizes p y x r w` holds when some realization of the template has `r` as its eventuality
-and `w` as the eventuality at the position `p`. -/
-def Realizes : {σ τ : Eventuality} → {t : Template σ} → Position t τ → Entity → Entity →
-    σ.Carrier State Event → τ.Carrier State Event → Prop
-  | _, _, _, .here t, y, x, r, w => r = w ∧ t.denote M θ P Q y x r
-  | _, _, _, .become p, y, x, e, w => ∃ s, e ~[M.become] s ∧ Realizes p y x s w
-  | _, _, _, .causing (e := e) p, y, x, v, w =>
-      Realizes p y x v w ∧ ◇[M.causeInto _] (e.denote M θ P Q x x) v
-  | _, _, _, .caused (c := c) p, y, x, v, w =>
-      c.denote M θ P Q y x v ∧ ∃ u, v ~[M.causeInto _] u ∧ Realizes p x x u w
+/-- `realization M θ P Q p y x` relates the eventuality of a realization of the template to the
+eventuality at the position `p` in the same realization. It is built from the relations of the
+model by composition, restricted to the events of which the other subterms hold. -/
+def realization : {σ τ : Eventuality} → {t : Template σ} → Position t τ → Entity → Entity →
+    SetRel (σ.Carrier State Event) (τ.Carrier State Event)
+  | _, _, _, .here t, y, x => {(r, w) | r = w ∧ t.denote M θ P Q y x r}
+  | _, _, _, .become p, y, x => M.become ○ realization p y x
+  | _, _, _, .causing (e := e) p, y, x =>
+      {(v, w) | v ~[realization p y x] w ∧ ◇[M.causeInto _] (e.denote M θ P Q x x) v}
+  | _, _, _, .caused (c := c) p, y, x =>
+      {(v, w) | c.denote M θ P Q y x v ∧ v ~[M.causeInto _ ○ realization p x x] w}
 
 /-- The denotation of a template at a position holds of the eventuality at that position in some
 realization of the template. -/
 def denoteAt {σ τ : Eventuality} {t : Template σ} (p : Position t τ) (y x : Entity)
     (w : τ.Carrier State Event) : Prop :=
-  ∃ r, Realizes M θ P Q p y x r w
+  ∃ r, r ~[realization M θ P Q p y x] w
 
 variable {M θ P Q} {σ τ : Eventuality} {t : Template σ} {y x : Entity}
 
-theorem Realizes.denote (p : Position t τ) {r : σ.Carrier State Event}
-    {w : τ.Carrier State Event} (h : Realizes M θ P Q p y x r w) : t.denote M θ P Q y x r := by
+theorem realization_become {t : Template .state} (π : Position t τ) :
+    realization M θ P Q (.become π) y x = M.become ○ realization M θ P Q π y x := rfl
+
+theorem denote_of_realization (p : Position t τ) {r : σ.Carrier State Event}
+    {w : τ.Carrier State Event} (h : r ~[realization M θ P Q p y x] w) :
+    t.denote M θ P Q y x r := by
   induction p generalizing y x with
   | here t => exact h.2
   | become p ih => obtain ⟨s, hs, hp⟩ := h; exact ⟨s, hs, ih hp⟩
   | causing p ih => exact ⟨ih h.1, h.2⟩
   | caused p ih => obtain ⟨hc, u, hu, hp⟩ := h; exact ⟨hc, u, hu, ih hp⟩
 
-theorem Realizes.denote_subterm (p : Position t τ) {r : σ.Carrier State Event}
-    {w : τ.Carrier State Event} (h : Realizes M θ P Q p y x r w) :
+theorem denote_subterm_of_realization (p : Position t τ) {r : σ.Carrier State Event}
+    {w : τ.Carrier State Event} (h : r ~[realization M θ P Q p y x] w) :
     p.subterm.denote M θ P Q (p.actor y x) x w := by
   induction p generalizing y x with
   | here t => exact h.1 ▸ h.2
@@ -146,8 +153,8 @@ theorem Realizes.denote_subterm (p : Position t τ) {r : σ.Carrier State Event}
   | causing p ih => exact ih h.1
   | caused p ih => obtain ⟨_, _, _, hp⟩ := h; exact ih hp
 
-theorem exists_realizes (p : Position t τ) {r : σ.Carrier State Event}
-    (h : t.denote M θ P Q y x r) : ∃ w, Realizes M θ P Q p y x r w := by
+theorem exists_realization (p : Position t τ) {r : σ.Carrier State Event}
+    (h : t.denote M θ P Q y x r) : ∃ w, r ~[realization M θ P Q p y x] w := by
   induction p generalizing y x with
   | here t => exact ⟨r, rfl, h⟩
   | become p ih => obtain ⟨s, hs, hp⟩ := h; obtain ⟨w, hw⟩ := ih hp; exact ⟨w, s, hs, hw⟩
@@ -157,11 +164,20 @@ theorem exists_realizes (p : Position t τ) {r : σ.Carrier State Event}
     obtain ⟨w, hw⟩ := ih hp
     exact ⟨w, hc, u, hu, hw⟩
 
-/-- An eventuality satisfies the denotation of a template iff it is the root of a realization,
+/-- The eventualities that are the root of a realization are those of which the template holds,
 whatever the position. -/
-theorem exists_realizes_iff (p : Position t τ) {r : σ.Carrier State Event} :
-    (∃ w, Realizes M θ P Q p y x r w) ↔ t.denote M θ P Q y x r :=
-  ⟨fun ⟨_, h⟩ ↦ h.denote p, exists_realizes p⟩
+theorem dom_realization (p : Position t τ) :
+    (realization M θ P Q p y x).dom = {r | t.denote M θ P Q y x r} :=
+  Set.ext fun _ ↦ ⟨fun ⟨_, h⟩ ↦ denote_of_realization p h, exists_realization p⟩
+
+/-- A template holds of the eventualities whose realizations have, at a position, an eventuality
+of which the subterm there holds. -/
+theorem denote_eq_diamond_realization (p : Position t τ) :
+    t.denote M θ P Q y x =
+      ◇[realization M θ P Q p y x] (p.subterm.denote M θ P Q (p.actor y x) x) :=
+  funext fun _ ↦ propext
+    ⟨fun h ↦ let ⟨w, hw⟩ := exists_realization p h; ⟨w, hw, denote_subterm_of_realization p hw⟩,
+      fun ⟨_, hw, _⟩ ↦ denote_of_realization p hw⟩
 
 @[simp] theorem denoteAt_here {w : σ.Carrier State Event} :
     denoteAt M θ P Q (.here t) y x w ↔ t.denote M θ P Q y x w :=
@@ -170,13 +186,13 @@ theorem exists_realizes_iff (p : Position t τ) {r : σ.Carrier State Event} :
 /-- The denotations of a template at all its positions agree under existential closure. -/
 theorem exists_denoteAt_iff (p : Position t τ) :
     (∃ w, denoteAt M θ P Q p y x w) ↔ ∃ r, t.denote M θ P Q y x r :=
-  ⟨fun ⟨_, r, h⟩ ↦ ⟨r, h.denote p⟩,
-    fun ⟨r, h⟩ ↦ let ⟨w, hw⟩ := exists_realizes p h; ⟨w, r, hw⟩⟩
+  ⟨fun ⟨_, r, h⟩ ↦ ⟨r, denote_of_realization p h⟩,
+    fun ⟨r, h⟩ ↦ let ⟨w, hw⟩ := exists_realization p h; ⟨w, r, hw⟩⟩
 
 /-- The denotation of a template at a position entails the denotation of the subterm there. -/
 theorem denoteAt_le_denote_subterm (p : Position t τ) :
     denoteAt M θ P Q p y x ≤ p.subterm.denote M θ P Q (p.actor y x) x :=
-  fun _ ⟨_, h⟩ ↦ h.denote_subterm p
+  fun _ ⟨_, h⟩ ↦ denote_subterm_of_realization p h
 
 theorem denoteAt_become_le {t : Template .state} (π : Position t τ) :
     denoteAt M θ P Q (.become π) y x ≤ denoteAt M θ P Q π y x :=
