@@ -8,38 +8,40 @@ public import Linglib.Core.Data.Part.Pi
 /-!
 # Causal sufficiency and causal necessity
 
-Nadathur and Lauer draw on two relations of causal dependence for the meanings of periphrastic
-causatives, both over the strict development of an observation (`CausalModel.CausallyEntails`). A
-fact is causally sufficient for another relative to a background when the background does not
-settle the effect but, with the cause added, does. A fact is causally necessary for another when
-the background does not settle the effect, some supersituation of the background with the cause
-settles the effect, and every supersituation of the background that settles the effect settles
-the cause.
+This file defines the two relations of causal dependence that Nadathur and Lauer give for the
+meanings of periphrastic causatives. Both are stated over the strict development of a background
+situation `s`, written `s ⊨ e = y` below.
+
+A fact `c = x` is causally sufficient for `e = y` relative to `s` when `s ⊭ e = y` and
+`s + (c = x) ⊨ e = y`. It is causally necessary when `s ⊭ e = y`, some supersituation `s'` of
+`s + (c = x)` leaving `e` open has `s' ⊨ e = y`, and every supersituation `s'` of `s` leaving `e`
+open with `s' ⊨ e = y` has `s' ⊨ c = x`.
 
 ## Main definitions
 
-* `CausalModel.CausallySufficient`: Nadathur and Lauer's causal sufficiency
-* `CausalModel.CausallyNecessary`: Nadathur and Lauer's causal necessity, over a given relation of
-  supersituation
-* `CausalModel.IsExogenousSettlement`: an extension of an observation at exogenous variables
+* `CausalModel.CausallySufficient`: causal sufficiency of one fact for another
+* `CausalModel.CausallyNecessary`: causal necessity of one fact for another, over a given
+  relation of supersituation
 
 ## Main results
 
-* `CausalModel.CausallySufficient.reflTransGen`: a cause sufficient for an effect is its ancestor
-* `CausalModel.CausallySufficient.solve_eq`, `CausalModel.CausallyNecessary.solve_eq`: in every
-  context where the background holds, a sufficient cause brings its effect about, and an effect
-  needs its necessary cause
-* `CausalModel.CausallyEntails.of_isExogenousSettlement`: settling exogenous variables settles
-  no less
-* `CausalModel.isExogenousSettlement_update`, `CausalModel.IsExogenousSettlement.trans`
+* `CausalModel.CausallySufficient.reflTransGen`, `CausalModel.CausallyNecessary.reflTransGen`:
+  a cause sufficient or necessary for an effect is its ancestor
+* `CausalModel.CausallySufficient.entails`: a background with a sufficient cause added entails
+  the effect
+* `CausalModel.CausallyNecessary.solve_eq`: when only the roots read the context, an effect
+  occurs only with its necessary cause in every context where the background holds
+* `CausalModel.CausallyNecessary.solve_intervene_ne`: when only the roots read the context,
+  holding the background and a necessary cause at another value, the effect fails
 
 ## Implementation notes
 
-Necessity takes the supersituations it quantifies over as a parameter: every supersituation,
-`(· ≤ ·)`, for Nadathur and Lauer, and for the worked examples of [nadathur-2023-implicatives] the
-exogenous settlements, the extensions at the variables with no parents that the background leaves
-open. Over every supersituation, one settling a variable between cause and effect reaches the
-effect around the cause. In a finite model each relation is decided by iterating the strict
+Necessity takes the supersituations it quantifies over as a parameter. Nadathur and Lauer
+quantify over every supersituation, `(· ≤ ·)`, and Nadathur over the consistent ones,
+`CausalModel.IsConsistentSupersituation`. The result on contexts holds for any relation that
+contains the consistent supersituations, so for both. Adding a fact is `Function.update`, which
+overrides a value the background already settles; the sources add a fact only to a background
+that leaves its variable open. In a finite model each relation is decided by iterating the strict
 development.
 
 ## References
@@ -71,11 +73,6 @@ def CausallyNecessary (r : (∀ v, Part (α v)) → (∀ v, Part (α v)) → Pro
   (∃ s', r (Function.update s c (Part.some x)) s' ∧ s' e = ⊥ ∧ M.CausallyEntails s' e y) ∧
   ∀ s', r s s' → s' e = ⊥ → M.CausallyEntails s' e y → M.CausallyEntails s' c x
 
-/-- `s'` settles the observation `s` further at exogenous variables only, those with no parents
-that the strict development of `s` leaves open. -/
-def IsExogenousSettlement (s s' : ∀ v, Part (α v)) : Prop :=
-  s ≤ s' ∧ ∀ v, s v = ⊥ → s' v ≠ ⊥ → (∀ w, ¬ M.graph.Adj w v) ∧ ∀ x, ¬ M.CausallyEntails s v x
-
 variable {M}
 
 /-- A cause sufficient for an effect is an ancestor of it: without a path from the cause, adding
@@ -84,61 +81,27 @@ theorem CausallySufficient.reflTransGen {s : ∀ v, Part (α v)} {c : V} {x : α
     {y : α e} (h : M.CausallySufficient s c x e y) : Relation.ReflTransGen M.graph.Adj c e :=
   Classical.byContradiction fun hce ↦ h.1 ((causallyEntails_update_of_not_reflTransGen hce _).1 h.2)
 
-omit [DecidableEq V] in
-/-- Settling exogenous variables settles no less. What the strict development of an observation
-settles, that of any exogenous settlement of it settles too. -/
-theorem CausallyEntails.of_isExogenousSettlement {s s' : ∀ v, Part (α v)}
-    (hs : M.IsExogenousSettlement s s') {v : V} {x : α v} (h : M.CausallyEntails s v x) :
-    M.CausallyEntails s' v x := by
-  induction v using ‹M.IsAcyclic›.induction with
-  | _ v ih =>
-    rcases causallyEntails_iff.1 h with hv | ⟨hv, hpar, heq⟩
-    · exact causallyEntails_iff.2 (.inl (Part.some_le_iff.1 (hv ▸ hs.1 v)))
-    · have hv' : s' v = ⊥ := by
-        by_contra hne
-        exact (hs.2 v hv hne).2 x h
-      refine causallyEntails_iff.2 (.inr ⟨hv', fun w hw ↦ ?_, fun u y hy ↦ ?_⟩)
-      · obtain ⟨z, hz⟩ := hpar w hw
-        exact ⟨z, ih w hw hz⟩
-      · exact heq u y fun w hw z hz ↦ hy w hw z (ih w hw hz)
-
-/-- Settling an open exogenous variable is an exogenous settlement. -/
-theorem isExogenousSettlement_update {s : ∀ v, Part (α v)} {p : V}
-    (hroot : ∀ w, ¬ M.graph.Adj w p) (hopen : ∀ x, ¬ M.CausallyEntails s p x) (x : α p) :
-    M.IsExogenousSettlement s (Function.update s p (Part.some x)) := by
-  have hsp : s p = ⊥ := by
-    by_contra h
-    obtain ⟨y, hy⟩ := Part.ne_bot_iff_exists.1 h
-    exact hopen y (causallyEntails_iff.2 (.inl hy))
-  refine ⟨fun v ↦ ?_, fun v hv hne ↦ ?_⟩
-  · by_cases hvp : v = p
-    · subst hvp; rw [hsp]; exact bot_le
-    · rw [Function.update_of_ne hvp]
-  · by_cases hvp : v = p
-    · subst hvp; exact ⟨hroot, hopen⟩
-    · rw [Function.update_of_ne hvp] at hne; exact absurd hv hne
-
-omit [DecidableEq V] in
-/-- Every observation is an exogenous settlement of itself. -/
-theorem IsExogenousSettlement.refl (s : ∀ v, Part (α v)) : M.IsExogenousSettlement s s :=
-  ⟨le_rfl, fun _ hv hne ↦ absurd hv hne⟩
-
-omit [DecidableEq V] in
-theorem IsExogenousSettlement.eq_bot {s s' : ∀ v, Part (α v)} (h : M.IsExogenousSettlement s s')
-    {v : V} (hv : s v = ⊥) (hpar : ∃ w, M.graph.Adj w v) : s' v = ⊥ := by
-  by_contra hne
-  obtain ⟨w, hw⟩ := hpar
-  exact (h.2 v hv hne).1 w hw
-
-omit [DecidableEq V] in
-/-- Exogenous settlements compose. -/
-theorem IsExogenousSettlement.trans {s s' s'' : ∀ v, Part (α v)}
-    (h₁ : M.IsExogenousSettlement s s') (h₂ : M.IsExogenousSettlement s' s'') :
-    M.IsExogenousSettlement s s'' := by
-  refine ⟨h₁.1.trans h₂.1, fun v hv hne ↦ ?_⟩
-  by_cases hv' : s' v = ⊥
-  · exact ⟨(h₂.2 v hv' hne).1, fun x hx ↦ (h₂.2 v hv' hne).2 x (hx.of_isExogenousSettlement h₁)⟩
-  · exact h₁.2 v hv hv'
+/-- A cause necessary for an effect over every supersituation is an ancestor of it, when the
+background leaves the cause open and the cause has another value: without a path from the cause, a
+supersituation reaching the effect reaches it with the cause at the other value. -/
+theorem CausallyNecessary.reflTransGen {s : ∀ v, Part (α v)} {c : V} {x : α c} {e : V}
+    {y : α e} (h : M.CausallyNecessary (· ≤ ·) s c x e y) (hc : s c = ⊥) (hx : ∃ x', x' ≠ x) :
+    Relation.ReflTransGen M.graph.Adj c e := by
+  by_contra hce
+  obtain ⟨-, ⟨s', hs', hs'e, hent⟩, hall⟩ := h
+  obtain ⟨x', hx'⟩ := hx
+  have hec : e ≠ c := fun hec ↦ hce (hec ▸ .refl)
+  have hle : s ≤ Function.update s' c (Part.some x') := fun v ↦ by
+    by_cases hv : v = c
+    · subst hv; rw [hc]; exact bot_le
+    · rw [Function.update_of_ne hv]
+      exact (Function.update_of_ne hv (Part.some x) s) ▸ hs' v
+  rcases causallyEntails_iff.1 (hall _ hle (by rwa [Function.update_of_ne hec])
+    ((causallyEntails_update_of_not_reflTransGen hce _).2 hent)) with h | ⟨h, -⟩
+  · rw [Function.update_self] at h
+    exact hx' (Part.some_injective h)
+  · rw [Function.update_self] at h
+    exact Part.some_ne_bot h
 
 section Contexts
 
@@ -150,33 +113,36 @@ context where the background holds. -/
 variable [∀ v, Nonempty (α v)] {s : ∀ v, Part (α v)} {c : V} {x : α c} {e : V} {y : α e}
   {u : U}
 
-/-- A cause sufficient for an effect relative to a background brings the effect about in every
-context where the background and the cause hold. -/
-theorem CausallySufficient.solve_eq (h : M.CausallySufficient s c x e y) (hu : u ∈ M.contexts s)
-    (hc : M.solve u c = x) : M.solve u e = y :=
-  h.2.solve_eq (mem_contexts_update hu hc)
+/-- A background with a cause sufficient for an effect added entails the effect: the effect
+occurs in every context where the background and the cause hold. -/
+theorem CausallySufficient.entails (h : M.CausallySufficient s c x e y) :
+    M.Entails (Function.update s c (Part.some x)) e y :=
+  h.2.entails
 
-/-- When the context reaches the model only at its roots, a cause necessary for an effect over the
-exogenous settlements of a background holds in every context where the background and the effect
-hold. Settling every open and unsettled root at its value in the context develops to the
+/-- When the context reaches the model only at its roots, a cause necessary for an effect, over
+supersituations that include the consistent ones, holds in every context where the background and
+the effect hold. Settling every open and unsettled root at its value in the context develops to the
 context's actual world, so it settles the effect, and necessity makes it settle the cause. -/
 theorem CausallyNecessary.solve_eq [M.ContextAtRoots]
-    (h : M.CausallyNecessary M.IsExogenousSettlement s c x e y) (hu : u ∈ M.contexts s)
-    (he : M.solve u e = y) : M.solve u c = x := by
+    {r : (∀ v, Part (α v)) → (∀ v, Part (α v)) → Prop}
+    (hr : ∀ t, M.IsConsistentSupersituation s t → r s t) (h : M.CausallyNecessary r s c x e y)
+    (hu : u ∈ M.contexts s) (he : M.solve u e = y) : M.solve u c = x := by
   classical
   obtain ⟨hne, ⟨s', -, hs'e, hent'⟩, hall⟩ := h
   -- settle every open and unsettled root at its value in `u`
   set t : ∀ v, Part (α v) := fun v ↦
     if s v = ⊥ ∧ (∀ w, ¬ M.graph.Adj w v) ∧ ∀ z, ¬ M.CausallyEntails s v z then
       Part.some (M.solve u v) else s v with ht
-  have hset : M.IsExogenousSettlement s t := by
-    refine ⟨fun v ↦ ?_, fun v hv hne ↦ ?_⟩
+  have hset : M.IsConsistentSupersituation s t := by
+    refine ⟨fun v ↦ ?_, fun v z hz ↦ ?_⟩
     · simp only [ht]; split_ifs with hcond
       · rw [hcond.1]; exact bot_le
       · exact le_rfl
-    · simp only [ht] at hne; split_ifs at hne with hcond
-      · exact hcond.2
-      · exact absurd hv hne
+    · simp only [ht]; split_ifs with hcond
+      · exact absurd hz (hcond.2.2 z)
+      · rcases causallyEntails_iff.1 hz with hz | ⟨hz, -⟩
+        · exact hz.le
+        · rw [hz]; exact bot_le
   have hut : u ∈ M.contexts t := fun v ↦ by
     simp only [ht]; split_ifs
     · exact le_rfl
@@ -198,10 +164,73 @@ theorem CausallyNecessary.solve_eq [M.ContextAtRoots]
     · rcases eq_or_ne (s v) ⊥ with hsv | hsv
       · obtain ⟨z, hz⟩ : ∃ z, M.CausallyEntails s v z := by
           by_contra hz; exact hcond ⟨hsv, hv, not_exists.1 hz⟩
-        exact ⟨z, hz.of_isExogenousSettlement hset⟩
+        exact ⟨z, hz.mono hset⟩
       · obtain ⟨z, hz⟩ := Part.ne_bot_iff_exists.1 hsv
-        exact ⟨z, (causallyEntails_iff.2 (.inl hz)).of_isExogenousSettlement hset⟩
-  exact (hall t hset hte (he ▸ causallyEntails_solve hroot hut e)).solve_eq hut
+        exact ⟨z, (causallyEntails_iff.2 (.inl hz)).mono hset⟩
+  exact (hall t (hr t hset) hte (he ▸ causallyEntails_solve hroot hut e)).solve_eq hut
+
+/-- When the context reaches the model only at its roots, an effect does not occur without a
+cause necessary for it over every supersituation: holding the background, and the cause at another
+value, the effect fails in every context. -/
+theorem CausallyNecessary.solve_intervene_ne [M.ContextAtRoots] [∀ v, Decidable (s v).Dom]
+    (h : M.CausallyNecessary (· ≤ ·) s c x e y) (hc : s c = ⊥) {x' : α c} (hx' : x' ≠ x) (u : U) :
+    (M.intervene (Function.update s c (Part.some x'))).solve u e ≠ y := by
+  classical
+  intro he
+  obtain ⟨hne, ⟨s', hs', hs'e, hent'⟩, hall⟩ := h
+  have hec : e ≠ c := fun hec ↦ by
+    subst hec
+    exact Part.some_ne_bot (le_bot_iff.1 (hs'e ▸ (Function.update_self e (Part.some x) s ▸ hs' e)))
+  have hse : s e = ⊥ :=
+    le_bot_iff.1 (hs'e ▸ (Function.update_of_ne hec (Part.some x) s ▸ hs' e))
+  have hpar : ∃ w, M.graph.Adj w e := by
+    by_contra hroot
+    exact hne ((causallyEntails_root_iff (not_exists.1 hroot) hse).2
+      ((causallyEntails_root_iff (not_exists.1 hroot) hs'e).1 hent'))
+  set s₁ : ∀ v, Part (α v) := Function.update s c (Part.some x') with hs₁
+  -- settle every root the intervention leaves open at its value in the intervened world
+  set t : ∀ v, Part (α v) := fun v ↦
+    if s₁ v = ⊥ ∧ ∀ w, ¬ M.graph.Adj w v then Part.some ((M.intervene s₁).solve u v) else s₁ v
+    with ht
+  have hs₁e : s₁ e = ⊥ := by rw [hs₁, Function.update_of_ne hec]; exact hse
+  have hs₁c : s₁ c = Part.some x' := by rw [hs₁, Function.update_self]
+  have hss : s ≤ s₁ := fun v ↦ by
+    by_cases hv : v = c
+    · subst hv; rw [hc]; exact bot_le
+    · rw [hs₁, Function.update_of_ne hv]
+  have hte : t e = ⊥ := by
+    simp only [ht]; split_ifs with hcond
+    · exact (hpar.elim fun w hw ↦ hcond.2 w hw).elim
+    · exact hs₁e
+  have htc : t c = Part.some x' := by
+    simp only [ht]; split_ifs with hcond
+    · exact absurd (hs₁c.symm.trans hcond.1) Part.some_ne_bot
+    · exact hs₁c
+  have hle : s ≤ t := fun v ↦ by
+    simp only [ht]; split_ifs with hcond
+    · exact (hss v).trans (hcond.1.le.trans bot_le)
+    · exact hss v
+  have hdev := causallyEntails_solve_intervene (M := M) (t := t) (s' := s₁) (u := u)
+    (fun v ↦ by
+      simp only [ht]; split_ifs
+      · exact le_rfl
+      · rcases Part.eq_none_or_eq_some (s₁ v) with h0 | ⟨a, ha⟩
+        · rw [h0]; exact bot_le
+        · rw [ha, solve_intervene_of_eq_some ha])
+    (fun v hv ↦ by
+      have htv : t v ≠ ⊥ := by
+        simp only [ht]; split_ifs with hcond
+        · exact Part.some_ne_bot
+        · exact fun h0 ↦ hcond ⟨h0, hv⟩
+      obtain ⟨a, ha⟩ := Part.ne_bot_iff_exists.1 htv
+      exact ⟨a, causallyEntails_iff.2 (.inl ha)⟩)
+    (fun v hv ↦ by
+      simp only [ht] at hv; split_ifs at hv with hcond
+      · exact absurd hv Part.some_ne_bot
+      · exact hv) e
+  rcases causallyEntails_iff.1 (hall t hle hte (he ▸ hdev)) with h | ⟨h, -⟩
+  · exact hx' (Part.some_injective (htc.symm.trans h))
+  · exact Part.some_ne_bot (htc.symm.trans h)
 
 end Contexts
 
@@ -212,12 +241,6 @@ variable [Fintype U] [Inhabited U] [∀ v, Inhabited (α v)] [∀ v, DecidableEq
 
 instance (s : ∀ v, Part (α v)) [∀ v, Decidable (s v).Dom] (c : V) (x : α c) (e : V) (y : α e) :
     Decidable (M.CausallySufficient s c x e y) :=
-  inferInstanceAs (Decidable (_ ∧ _))
-
-instance (s s' : ∀ v, Part (α v)) [∀ v, Decidable (s v).Dom] [∀ v, Decidable (s' v).Dom] :
-    Decidable (M.IsExogenousSettlement s s') :=
-  haveI : ∀ v, Decidable (s v = ⊥ → s' v ≠ ⊥ →
-      (∀ w, ¬ M.graph.Adj w v) ∧ ∀ x, ¬ M.CausallyEntails s v x) := fun _ ↦ inferInstance
   inferInstanceAs (Decidable (_ ∧ _))
 
 /-- Necessity quantifies over supersituations, which are decided through the families of options

@@ -29,6 +29,8 @@ an intervention settles, in every context under that intervention
 * `CausalModel.ForcedBy`: the value of an equation in Kleene's strong three-valued reading
 * `CausalModel.Forced`: the Kleene development of an observation
 * `CausalModel.CausallyEntails`: the strict development of an observation
+* `CausalModel.IsConsistentSupersituation`: an extension of an observation that settles no
+  variable against its strict development
 * `CausalModel.development`: the Kleene development as a map on situations
 * `CausalModel.IsConsistent`: an observation that does not contradict its own development
 * `CausalModel.developmentClosure`: the Kleene development as a closure operator on the
@@ -52,10 +54,13 @@ an intervention settles, in every context under that intervention
   consistent
 * `CausalModel.causallyEntails_congr`: the strict development of a variable reads the
   observation only at its ancestors
+* `CausalModel.CausallyEntails.mono`, `CausalModel.isConsistentSupersituation_iff`: the
+  consistent supersituations are the extensions along which the strict development is monotone
 * `CausalModel.CausallyEntails.parent_eq`: a settled variable settles each parent to the value
   its equation needs
-* `CausalModel.causallyEntails_solve`: when only the roots read the context, an observation
-  whose development settles every root develops to the actual world of its contexts
+* `CausalModel.causallyEntails_solve_intervene`, `CausalModel.causallyEntails_solve`: when only
+  the roots read the context, a situation whose development settles every root develops to the
+  world an intervention it includes brings about, and so to the actual world of its contexts
 * `CausalModel.forced_iff_iterate_card`, `CausalModel.causallyEntails_iff_iterate_card`: in a
   finite model each development is its round iterated once per variable, so that `decide`
   evaluates it
@@ -72,6 +77,11 @@ which is extensive and idempotent but monotone only into a consistent observatio
 settles no variable against the value its own development forces, since an observation may
 otherwise contradict what a smaller one forces. It is therefore a `ClosureOperator` on the
 subtype of consistent observations and not on all situations.
+
+The strict development is not monotone either, and Nadathur's consistent supersituations are the
+extensions along which it is. Her condition is asked of the inner variables, the background
+variables of her dynamics having no equation to settle them; here a variable without parents may
+have a constant equation, and the condition is asked of every variable.
 
 Soundness has no converse. With `b := ¬ a` and `v := a ∧ b`, `v` is false in every context, but
 neither development settles it while `a` is unknown, since each looks only at what is settled
@@ -212,6 +222,36 @@ theorem causallyEntails_update_of_not_reflTransGen [DecidableEq V] {c : V}
     M.CausallyEntails (Function.update s c y) v x ↔ M.CausallyEntails s v x :=
   causallyEntails_congr fun w hw ↦ Function.update_of_ne (fun hwc : w = c ↦ h (hwc ▸ hw)) y s
 
+variable (M) in
+/-- `M.IsConsistentSupersituation s s'` says that `s'` is a consistent supersituation of `s` in
+the sense of Nadathur: it extends `s`, and it settles no variable against the value that the
+strict development of `s` settles it to. -/
+def IsConsistentSupersituation (s s' : ∀ v, Part (α v)) : Prop :=
+  s ≤ s' ∧ ∀ v x, M.CausallyEntails s v x → s' v ≤ Part.some x
+
+/-- The strict development is monotone along consistent supersituations. -/
+theorem CausallyEntails.mono {t : ∀ v, Part (α v)} (hst : M.IsConsistentSupersituation s t)
+    (h : M.CausallyEntails s v x) : M.CausallyEntails t v x := by
+  induction v using hM.induction with
+  | _ v ih =>
+    rcases causallyEntails_iff.1 h with hs | ⟨-, hpar, hf⟩
+    · exact causallyEntails_iff.2 (.inl (Part.eq_some_of_pi_le hst.1 hs))
+    · rcases Part.eq_none_or_eq_some (t v) with h0 | ⟨z, hz⟩
+      · exact causallyEntails_iff.2 (.inr ⟨h0, fun w hw ↦ (hpar w hw).imp fun _ ↦ ih w hw,
+          hf.mono fun w hw _ ↦ ih w hw⟩)
+      · obtain rfl := Part.some_le_some.1 (hz ▸ hst.2 v x h)
+        exact causallyEntails_iff.2 (.inl hz)
+
+/-- The consistent supersituations of an observation are its extensions whose strict development
+settles everything that its own does. -/
+theorem isConsistentSupersituation_iff {t : ∀ v, Part (α v)} :
+    M.IsConsistentSupersituation s t ↔
+      s ≤ t ∧ ∀ v x, M.CausallyEntails s v x → M.CausallyEntails t v x :=
+  ⟨fun h ↦ ⟨h.1, fun _ _ hx ↦ hx.mono h⟩, fun h ↦ ⟨h.1, fun v x hx ↦ by
+    rcases causallyEntails_iff.1 (h.2 v x hx) with ht | ⟨ht, -⟩
+    · exact ht.le
+    · rw [ht]; exact bot_le⟩⟩
+
 theorem forced_iff_iterate_card [Fintype V] :
     M.Forced s v x ↔ (M.forcedStep s)^[Fintype.card V] ⊥ v x :=
   Iff.of_eq (congrFun (congrFun (WellFounded.fixedPoint_eq_iterate_card
@@ -243,6 +283,9 @@ theorem CausallyEntails.solve_eq (h : M.CausallyEntails s v x) {u : U}
     (hu : u ∈ M.contexts s) : M.solve u v = x :=
   (Forced.of_causallyEntails h).solve_eq hu
 
+theorem CausallyEntails.entails (h : M.CausallyEntails s v x) : M.Entails s v x :=
+  fun _ hu ↦ h.solve_eq hu
+
 section Intervention
 
 variable [∀ v, Decidable (s v).Dom]
@@ -265,25 +308,41 @@ theorem CausallyEntails.solve_intervene_eq (h : M.CausallyEntails s v x) (u : U)
 
 end Intervention
 
+/-- When the context reaches the model only at its roots, a situation that settles what an
+intervention holds, and whose development settles every root, develops to the world the
+intervention brings about in a context whose world it is part of. -/
+theorem causallyEntails_solve_intervene [M.ContextAtRoots] {t s' : ∀ v, Part (α v)}
+    [∀ v, Decidable (s' v).Dom] {u : U}
+    (ht : t ≤ fun v ↦ Part.some ((M.intervene s').solve u v))
+    (hroot : ∀ v, (∀ w, ¬ M.graph.Adj w v) → ∃ z, M.CausallyEntails t v z)
+    (hs : ∀ v, t v = ⊥ → s' v = ⊥) (v : V) :
+    M.CausallyEntails t v ((M.intervene s').solve u v) := by
+  induction v using hM.induction with
+  | _ v ih =>
+    rcases eq_or_ne (t v) ⊥ with htv | htv
+    · by_cases hpar : ∃ w, M.graph.Adj w v
+      · refine causallyEntails_iff.2 (.inr ⟨htv, fun w hw ↦ ⟨_, ih w hw⟩, fun u' y hy ↦ ?_⟩)
+        obtain ⟨w, hw⟩ := hpar
+        rw [M.dependsOn_eqn v u' fun w (hw : M.graph.Adj w v) ↦ hy w hw _ (ih w hw),
+          ContextAtRoots.eqn_eq_of_adj hw u' u]
+        exact (solve_intervene_of_eq_bot (hs v htv)).symm
+      · obtain ⟨z, hz⟩ := hroot v (not_exists.1 hpar)
+        rw [solve_intervene_of_eq_bot (hs v htv),
+          (causallyEntails_root_iff (not_exists.1 hpar) htv).1 hz]
+        exact hz
+    · obtain ⟨a, ha⟩ := Part.ne_bot_iff_exists.1 htv
+      exact Part.some_le_some.1 (ha ▸ ht v) ▸ causallyEntails_iff.2 (.inl ha)
+
 /-- When the context reaches the model only at its roots, an observation whose development settles
 every root develops, in a context where it holds, to that context's actual world. -/
 theorem causallyEntails_solve [M.ContextAtRoots] {u : U}
     (hs : ∀ v, (∀ w, ¬ M.graph.Adj w v) → ∃ z, M.CausallyEntails s v z)
-    (hu : u ∈ M.contexts s) : ∀ v, M.CausallyEntails s v (M.solve u v) := by
-  intro v
-  induction v using hM.induction with
-  | _ v ih =>
-    by_cases hpar : ∃ w, M.graph.Adj w v
-    · rcases eq_or_ne (s v) ⊥ with hsv | hsv
-      · refine causallyEntails_iff.2 (.inr ⟨hsv, fun w hw ↦ ⟨_, ih w hw⟩, fun u' y hy ↦ ?_⟩)
-        obtain ⟨w, hw⟩ := hpar
-        rw [M.dependsOn_eqn v u' fun w (hw : M.graph.Adj w v) ↦ hy w hw _ (ih w hw),
-          ContextAtRoots.eqn_eq_of_adj hw u' u]
-        exact (solve_apply u _).symm
-      · obtain ⟨a, ha⟩ := Part.ne_bot_iff_exists.1 hsv
-        exact (causallyEntails_iff.2 (.inl ha)).solve_eq hu ▸ causallyEntails_iff.2 (.inl ha)
-    · obtain ⟨z, hz⟩ := hs v (not_exists.1 hpar)
-      exact hz.solve_eq hu ▸ hz
+    (hu : u ∈ M.contexts s) (v : V) : M.CausallyEntails s v (M.solve u v) := by
+  classical
+  have hb : (M.intervene ⊥).solve u = M.solve u := solve_intervene_eq_iff.2 bot_le
+  have h := causallyEntails_solve_intervene (s' := ⊥) (u := u) (by rw [hb]; exact hu) hs
+    (fun _ _ ↦ rfl) v
+  rwa [hb] at h
 
 theorem Forced.unique [Nonempty U] {y : α v} (hx : M.Forced s v x) (hy : M.Forced s v y) :
     x = y := by

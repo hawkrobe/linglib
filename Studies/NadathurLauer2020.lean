@@ -78,7 +78,27 @@ variable {M}
 /-- *Make* entails that the effect occurs (footnote 20). -/
 theorem Make.solve_eq {s : ∀ v, Part (α v)} {u : U} {c : V} {x : α c} {e : V} {y : α e}
     (h : Make M s u c x e y) (hu : u ∈ M.contexts s) : M.solve u e = y :=
-  h.1.solve_eq (contexts_anti (update_le_self_iff.2 bot_le) hu) h.2
+  h.1.entails (mem_contexts_update (contexts_anti (update_le_self_iff.2 bot_le) hu) h.2)
+
+/-- Where only the roots of the dynamics read the context, *cause* holds exactly when the cause is
+necessary and the effect occurs: the occurrence of the cause follows, as the occurrence of the
+effect does for *make*. -/
+theorem cause_iff [M.ContextAtRoots] {s : ∀ v, Part (α v)} {u : U} {c : V} {x : α c} {e : V}
+    {y : α e} (hu : u ∈ M.contexts s) :
+    Cause M s u c x e y ↔
+      M.CausallyNecessary (· ≤ ·) (Function.update s c ⊥) c x e y ∧ M.solve u e = y :=
+  ⟨fun h ↦ ⟨h.1, h.2.2⟩, fun h ↦ ⟨h.1, h.1.solve_eq (fun _ ht ↦ ht.1)
+    (contexts_anti (update_le_self_iff.2 bot_le) hu) h.2, h.2⟩⟩
+
+/-- Where only the roots of the dynamics read the context, *cause* entails that the effect would
+not have occurred without the cause: holding the background, and the cause at another value, the
+effect fails in every context. -/
+theorem Cause.solve_intervene_ne [M.ContextAtRoots] {s : ∀ v, Part (α v)}
+    [∀ v, Decidable (s v).Dom] {u : U} {c : V} {x : α c} {e : V} {y : α e}
+    (h : Cause M s u c x e y) {x' : α c} (hx' : x' ≠ x) (u' : U) :
+    (M.intervene (Function.update s c (Part.some x'))).solve u' e ≠ y := by
+  simpa only [Function.update_idem] using
+    h.1.solve_intervene_ne (Function.update_self c ⊥ s) hx' u'
 
 variable [Fintype U] [Inhabited U] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)] [Fintype V]
   [DecidableRel M.graph.Adj] [∀ v, Fintype (α v)]
@@ -152,6 +172,8 @@ instance : DecidableRel circuit.graph.Adj := fun w v ↦
 
 instance : circuit.IsAcyclic := Finite.wellFounded_of_irrefl_transGen (by decide)
 
+instance : circuit.ContextAtRoots := ⟨by decide⟩
+
 /-- In the situation (20b) switch 1 is down and switch 2 is up. -/
 def actual : Context := ⟨false, true⟩
 
@@ -197,6 +219,8 @@ instance : DecidableRel fireModel.graph.Adj := fun w v ↦
 
 instance : fireModel.IsAcyclic := Finite.wellFounded_of_irrefl_transGen (by decide)
 
+instance : fireModel.ContextAtRoots := ⟨by decide⟩
+
 /-- In the scenario the power was restored in a drought, and the line was down. -/
 def actual : Context := ⟨true, true, true⟩
 
@@ -216,8 +240,14 @@ theorem not_make : ¬ Make fireModel s_b actual .P true .F true := by decide
 
 -- (31b)
 theorem cause : Cause fireModel s_b actual .P true .F true :=
-  ⟨⟨by decide, ⟨[.D ← true, .G ← true, .P ← true, .L ← true], by decide, by decide, by decide⟩,
-    fun _ _ ↦ power_of_fire⟩, by decide, by decide⟩
+  (cause_iff (by decide)).2 ⟨⟨by decide,
+    ⟨[.D ← true, .G ← true, .P ← true, .L ← true], by decide, by decide, by decide⟩,
+    fun _ _ ↦ power_of_fire⟩, by decide⟩
+
+/-- Had the power not been restored, the field would not have burned. -/
+theorem not_fire_of_not_power (u : Context) :
+    (fireModel.intervene (Function.update s_b .P (Part.some false))).solve u .F ≠ true :=
+  cause.solve_intervene_ne (by decide) u
 
 theorem make_of_line_down : Make fireModel s_b1 actual .P true .F true := by decide
 
@@ -260,6 +290,8 @@ instance : DecidableRel busModel.graph.Adj := fun w v ↦
   inferInstanceAs (Decidable ((w, v) ∈ edges))
 
 instance : busModel.IsAcyclic := Finite.wellFounded_of_irrefl_transGen (by decide)
+
+instance : busModel.ContextAtRoots := ⟨by decide⟩
 
 /-- In the scenario Ava is visiting and training, and rain is forecast. -/
 def actual : Context := ⟨true, true, true⟩
@@ -305,6 +337,8 @@ instance : DecidableRel lighthouseModel.graph.Adj := fun w v ↦
   inferInstanceAs (Decidable ((w, v) ∈ edges))
 
 instance : lighthouseModel.IsAcyclic := Finite.wellFounded_of_irrefl_transGen (by decide)
+
+instance : lighthouseModel.ContextAtRoots := ⟨by decide⟩
 
 /-- In the scenario both the earthquake and the storms happened. -/
 def actual : Context := ⟨true, true⟩
@@ -452,6 +486,13 @@ theorem make_persuasion : Make persuasion ⊥ ⟨true⟩ .G true .D true := by d
 theorem volitionalActionConstraint_persuasion :
     VolitionalActionConstraint persuasion ⊥ .G .D .WD := by
   decide
+
+/-- In the persuasion dynamics the song is not causally necessary for the dancing relative to the
+empty background: the supersituation settling the wish to dance reaches the dancing and leaves the
+song open. -/
+theorem not_causallyNecessary_persuasion :
+    ¬ persuasion.CausallyNecessary (· ≤ ·) ⊥ .G true .D true := fun h ↦
+  absurd (h.2.2 [.WD ← true] (by decide) (by decide) (by decide)) (by decide)
 
 /-! #### The coercive implication (39)
 
