@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Aggregation.Rules
+public import Linglib.Logic.Aggregation.Rules
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Syntax.Category.Adjective.Basic
 public import Linglib.Data.Examples.Sassoon2013

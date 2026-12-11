@@ -5,7 +5,7 @@ public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Tactic.Linarith
-public import Linglib.Semantics.Aggregation.Basic
+public import Linglib.Logic.Aggregation.Basic
 
 /-!
 # Arrow's theorem

@@ -5,7 +5,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Order.Comparable
 public import Linglib.Core.LinearAlgebra.Matrix.DotProduct
-public import Linglib.Semantics.Aggregation.Basic
+public import Linglib.Logic.Aggregation.Basic
 
 /-!
 # Classical aggregation rules
