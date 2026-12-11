@@ -142,9 +142,9 @@ one index says of every past time that the second clause holds at it if the firs
 theorem always_past_iff (hn : n ≠ 0) :
     (∀ t, Λ[n] (fun g ↦ ∀ s ∈ Past n g w, P s w → ∀ s' ∈ Past n g w, Q s' w) g t) ↔
       □[IntervalAlgebra.toSetRel .precedes] (fun t ↦ P t w → Q t w) (g 0) := by
-  simp only [Box, mem_pronoun, Function.update_self, Function.update_of_ne hn.symm, and_imp,
-    forall_apply_eq_imp_iff, IntervalAlgebra.mem_toSetRel_precedes]
-  exact forall_congr' fun t ↦ ⟨fun h hR hP ↦ h hR hP hR, fun h hR hP _ ↦ h hR hP⟩
+  rw [← forall_pronoun_iff_box (W := W) (w := w) hn]
+  exact forall_congr' fun t ↦ ⟨fun h s hs hP ↦ h s hs hP s hs,
+    fun h s hs hP s' hs' ↦ Part.mem_unique hs hs' ▸ h s hs hP⟩
 
 /-! ### Pro-forms
 
