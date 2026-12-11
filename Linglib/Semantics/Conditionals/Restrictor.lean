@@ -30,7 +30,6 @@ open scoped PremiseOrdering
 
 namespace Conditional.Restrictor
 
-open Modality
 
 variable {W : Type*} (f g : ConversationalBackground W) (α β : Set W)
 

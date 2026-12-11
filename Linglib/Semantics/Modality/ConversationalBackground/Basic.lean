@@ -47,8 +47,6 @@ modal base at `w` fix the worlds accessible from `w`, and those of an ordering s
 
 open scoped PremiseOrdering
 
-namespace Modality
-
 variable {W : Type*}
 
 /-- A conversational background assigns each world a premise set. -/
@@ -117,13 +115,13 @@ section Accessible
 variable {g : ConversationalBackground W} {w b v : W}
 
 /-- A world verifying every premise of an ordering source is at least as good as every world. -/
-theorem le_of_mem_accessibleWorlds (hb : b ∈ g.accessibleWorlds w) (v : W) : b ≤[g w] v :=
+theorem ConversationalBackground.le_of_mem_accessibleWorlds (hb : b ∈ g.accessibleWorlds w) (v : W) : b ≤[g w] v :=
   (Preorder.ofLowerSets_le_iff _ _ _).2 fun _ hr _ ↦ ConversationalBackground.mem_accessibleWorlds.1
       hb _ hr
 
 /-- The worlds verifying every premise of an ordering source are those at least as good as one of
 them. -/
-theorem mem_accessibleWorlds_iff_le (hb : b ∈ g.accessibleWorlds w) :
+theorem ConversationalBackground.mem_accessibleWorlds_iff_le (hb : b ∈ g.accessibleWorlds w) :
     v ∈ g.accessibleWorlds w ↔ (v ≤[g w] b) :=
   ⟨fun hv ↦ le_of_mem_accessibleWorlds hv b, fun hvb ↦
       ConversationalBackground.mem_accessibleWorlds.2
@@ -181,5 +179,3 @@ theorem ConversationalBackground.mem_bestWorlds_of_subset {f f' g : Conversation
     (h : f'.accessibleWorlds w ⊆ f.accessibleWorlds w) (hu : u ∈ f.bestWorlds g w)
     (hu' : u ∈ f'.accessibleWorlds w) : u ∈ f'.bestWorlds g w :=
   Preorder.mem_minimals_of_subset h hu hu'
-
-end Modality

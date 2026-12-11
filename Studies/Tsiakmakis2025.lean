@@ -31,7 +31,7 @@ spells out the negator of its class](##Tsiakmakis2025.greek_negators).
   ordering source, are [the worlds accessible under it as a
   background](##Tsiakmakis2025.Negator.expletive_neg2_accessible_iff), serial when the ordering
   source is consistent; Kratzer's best worlds are the relation
-  `Modality.ConversationalBackground.bestAccessible`. The
+  `ConversationalBackground.bestAccessible`. The
   flavour of the modality varies by host and language, epistemic for Greek *min* and deontic for
   French fear-predicate *ne*, and is not fixed.
 * The paper says that canonical negative markers license negative concord items and that
@@ -61,7 +61,7 @@ spells out the negator of its class](##Tsiakmakis2025.greek_negators).
 
 namespace Tsiakmakis2025
 
-open Modality ModalLogic PolarityItem
+open ModalLogic PolarityItem
 
 /-- The two sentential negators, which Greek tells apart morphologically: NEG₁ is standard
 negation, and NEG₂ is the modal negation that a nonveridical operator licenses. -/

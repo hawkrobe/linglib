@@ -51,7 +51,6 @@ open scoped PremiseOrdering
 
 namespace Kratzer1977
 
-open Modality
 
 /-! ### Definitions 7 and 8 -/
 

@@ -37,7 +37,6 @@ requires an actual event of the type, and the inference from progressive to perf
 namespace Aspect
 
 open Event (runTimes runTimes_τ)
-open Modality
 
 variable {E W T : Type*} [PartialOrder E] [LinearOrder T] {τ : E → NonemptyInterval T}
 

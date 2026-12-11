@@ -70,7 +70,6 @@ the partitive.
 
 namespace Grano2026
 
-open Modality
 
 /-! ### Forces as standards -/
 

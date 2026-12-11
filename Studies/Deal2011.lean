@@ -49,7 +49,7 @@ flexible](##flexible_iff) in upward-entailing contexts only, as [*o'qa* is](##oq
 
 namespace Deal2011
 
-open Modality QuantificationalForce Exhaustification Filter
+open QuantificationalForce Exhaustification Filter
 
 /-! ### Claims -/
 

@@ -73,8 +73,6 @@ stated relative to backgrounds here.
 
 open scoped PremiseOrdering
 
-namespace Modality
-
 open Filter ModalLogic SetRel
 
 variable {W : Type*}
@@ -380,13 +378,13 @@ theorem ConversationalBackground.mem_simpleNecessity_sup_of_goodPossibility (h :
     s ∈ (f ⊔ g).simpleNecessity w := fun v hv ↦
   let ⟨u, _, hp⟩ := h
   let hv := (ConversationalBackground.accessibleWorlds_sup f g w).subset hv
-  hp v hv.1 (le_of_mem_accessibleWorlds hv.2 u)
+  hp v hv.1 (ConversationalBackground.le_of_mem_accessibleWorlds hv.2 u)
 
 private theorem mem_simpleNecessity_sup_iff {b : W} (hb : b ∈ g.accessibleWorlds w) :
     s ∈ (f ⊔ g).simpleNecessity w ↔ ∀ v ∈ f.accessibleWorlds w, (v ≤[g w] b) → v ∈ s := by
   simp only [ConversationalBackground.mem_simpleNecessity,
       ConversationalBackground.accessibleWorlds_sup, Set.subset_def,
-    Set.mem_inter_iff, and_imp, mem_accessibleWorlds_iff_le hb]
+    Set.mem_inter_iff, and_imp, ConversationalBackground.mem_accessibleWorlds_iff_le hb]
 
 section
 
@@ -400,7 +398,7 @@ theorem ConversationalBackground.goodPossibility_iff_mem_simpleNecessity_sup :
   let ⟨b, hb⟩ := h
   let hb := (ConversationalBackground.accessibleWorlds_sup f g w).subset hb
   (mem_simpleNecessity_sup_iff hb.2).trans ⟨fun hs ↦ ⟨b, hb.1, hs⟩, fun ⟨u, _, hp⟩ v hv hvb ↦
-    hp v hv ((≤[g w]).le_trans _ _ _ hvb (le_of_mem_accessibleWorlds hb.2 u))⟩
+    hp v hv ((≤[g w]).le_trans _ _ _ hvb (ConversationalBackground.le_of_mem_accessibleWorlds hb.2 u))⟩
     |>.symm
 
 /-- When the ordering source is consistent with the modal base, the necessities are the
@@ -411,7 +409,7 @@ theorem ConversationalBackground.necessity_eq_simpleNecessity_sup :
   let ⟨_, hb⟩ := h
   let hb := (ConversationalBackground.accessibleWorlds_sup f g w).subset hb
   Filter.ext fun _ ↦ (mem_atBotOn_iff_of_least hb.1
-    fun v _ ↦ le_of_mem_accessibleWorlds hb.2 v).trans (mem_simpleNecessity_sup_iff hb.2).symm
+    fun v _ ↦ ConversationalBackground.le_of_mem_accessibleWorlds hb.2 v).trans (mem_simpleNecessity_sup_iff hb.2).symm
 
 theorem ConversationalBackground.goodPossibility_iff_mem_necessity :
     f.goodPossibility g w s ↔ s ∈ f.necessity g w := by
@@ -419,5 +417,3 @@ theorem ConversationalBackground.goodPossibility_iff_mem_necessity :
     ConversationalBackground.necessity_eq_simpleNecessity_sup h]
 
 end
-
-end Modality

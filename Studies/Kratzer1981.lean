@@ -69,7 +69,6 @@ open scoped PremiseOrdering
 
 namespace Kratzer1981
 
-open Modality
 
 /-! ### Grades of possibility -/
 

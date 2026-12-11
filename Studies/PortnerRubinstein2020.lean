@@ -52,7 +52,7 @@ open scoped PremiseOrdering
 
 namespace PortnerRubinstein2020
 
-open Modality Mood
+open Mood
 
 variable {W : Type*}
 

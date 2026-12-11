@@ -111,7 +111,7 @@ def might : Set (Set W) := {φ | φᶜ ∉ must p R {φ} θ}
 
 /-- `ofForce p R alts θ f` is the paper's entry for a modal of force `f`: (6) for necessity, (17)
 for weak necessity and (59) for possibility. -/
-def ofForce : Modality.ModalForce → Set (Set W)
+def ofForce : ModalForce → Set (Set W)
   | .necessity => must p R alts θ
   | .weakNecessity => ought p R alts θ
   | .possibility => might p R θ
@@ -464,7 +464,6 @@ theorem expectedValue_univ_lt_blockNeither (s : Shaft) :
     expectedValue_cond .of_discrete .univ, inter_univ, expectedValue_prior_inShaft]
   norm_num [saved]
 
-open Modality in
 -- (16)
 theorem not_bestWorlds_subset {V : Type*} (f g : ConversationalBackground V) (w : V) {inA inB bA bB
     bN : Set V}
@@ -498,14 +497,14 @@ noncomputable def priorOf : Option Examples.Antecedent → Measure World
   | some .minersInA => prior[|inShaft .A]
   | some .minersInB => prior[|inShaft .B]
 
-theorem exists_mem_ofForce_blockNeither {f : Modality.ModalForce} (hf : f ≠ .possibility) :
+theorem exists_mem_ofForce_blockNeither {f : ModalForce} (hf : f ≠ .possibility) :
     ∃ θ, act .blockNeither ∈ ofForce prior ideals (others .blockNeither) θ f := by
   obtain _ | _ | _ := f
   · exact ⟨7, (mem_must_blockNeither prior_cond).2 ⟨by norm_num, by norm_num⟩⟩
   · exact ⟨7, (mem_ought_blockNeither prior_cond).2 (by norm_num)⟩
   · exact absurd rfl hf
 
-theorem exists_mem_ofForce_block (s : Shaft) {f : Modality.ModalForce} (hf : f ≠ .possibility) :
+theorem exists_mem_ofForce_block (s : Shaft) {f : ModalForce} (hf : f ≠ .possibility) :
     ∃ θ, act (.block s) ∈ ofForce prior[|inShaft s] ideals (others (.block s)) θ f := by
   obtain _ | _ | _ := f
   · exact ⟨9, (mem_must_block prior_cond s).2 ⟨le_rfl, by norm_num⟩⟩
@@ -562,7 +561,6 @@ theorem modal_conjunction_fallacy
 
 end Linda
 
-open Modality in
 -- Table 2: Kratzer's necessity is closed under consequence
 theorem mem_necessity_of_subset {f g : ConversationalBackground W} {w : W} {φ ψ : Set W} (h : φ ⊆ ψ)
     (hφ : φ ∈ f.necessity g w) : ψ ∈ f.necessity g w :=

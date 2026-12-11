@@ -67,7 +67,7 @@ open scoped PremiseOrdering
 
 namespace Yalcin2010
 
-open ComparativeProbability ComparativePossibility Modality MeasureTheory ProbabilityTheory
+open ComparativeProbability ComparativePossibility MeasureTheory ProbabilityTheory
 
 /-! ### §3: the relative likelihood approach
 

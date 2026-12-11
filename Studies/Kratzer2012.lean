@@ -69,7 +69,6 @@ open scoped PremiseOrdering
 
 namespace Kratzer2012
 
-open Modality
 
 /-- A world records whether Roger was elected chief and whether the rumor that he was exists. -/
 abbrev World := Bool × Bool

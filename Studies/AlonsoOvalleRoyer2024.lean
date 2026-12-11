@@ -35,7 +35,7 @@ models](##context_rows), and with the sums it [mispredicts four](##sums_mispredi
 * An individual is a nonempty set of items, an item or a sum of items, and a world records the
   items the agent took; a sum was taken when each of its members was. A singular noun denotes
   the `atoms`, a number-neutral one the `sums`, Link's closure of the atoms (`mem_sums_iff`).
-* The anchors are `Modality.EventBinder`'s. The speech event is the assertion of a declarative
+* The anchors are `EventRelativity.Binder`'s. The speech event is the assertion of a declarative
   and the order of an imperative; an order projects the worlds where the decision leading to it
   is fulfilled. Under an imperative the claim is evaluated at one permitted world.
 * (59)'s condition that the possible event be similar to the actual one (fn. 14) is left out,
@@ -79,7 +79,7 @@ models](##context_rows), and with the sums it [mispredicts four](##sums_mispredi
 namespace AlonsoOvalleRoyer2024
 
 open Finset ModalLogic SpeechAct
-open Modality (EventBinder)
+open EventRelativity (Binder)
 
 /-! ### The schema (59) -/
 
@@ -156,22 +156,22 @@ def scenario (decision : Option (Finset (Finset ι))) (speech : Finset (Finset �
 
 /-- `s.worlds e` is the set of worlds the anchor `e` projects in `s`, empty where it projects
 none. -/
-def Scenario.worlds (s : Scenario ι) : EventBinder → Finset (Finset ι)
+def Scenario.worlds (s : Scenario ι) : Binder → Finset (Finset ι)
   | .vpEvent => s.decision.getD ∅
   | .speechAct => s.speech
   | .attitude => s.attitude.getD ∅
 
 /-- The domain-fixing function `f` of (59), as the relation from each anchor to the worlds it
 projects. -/
-def Scenario.projection (s : Scenario ι) : SetRel EventBinder (Finset ι) :=
+def Scenario.projection (s : Scenario ι) : SetRel Binder (Finset ι) :=
   .cgraph fun e ↦ ↑(s.worlds e)
 
 /-- `Claim D s e w` is the claim of a *yalnhej* DP whose noun has extension `D`, anchored to
 `e`. -/
-def Claim (D : Finset (Finset ι)) (s : Scenario ι) (e : EventBinder) (w : Finset ι) : Prop :=
+def Claim (D : Finset (Finset ι)) (s : Scenario ι) (e : Binder) (w : Finset ι) : Prop :=
   ModalExists s.projection D Took e w
 
-variable {D : Finset (Finset ι)} {s : Scenario ι} {e : EventBinder} {w : Finset ι}
+variable {D : Finset (Finset ι)} {s : Scenario ι} {e : Binder} {w : Finset ι}
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem claim_iff : Claim D s e w ↔ (∃ y ∈ D, y ⊆ w) ∧ ∀ y ∈ D, ∃ v ∈ s.worlds e, y ⊆ v := by
@@ -229,9 +229,9 @@ inductive Site | external | internal | adjunct
 c-commands the DP, to the anchor of an attitude embedding the DP (91), and to the speech event:
 the assertion when left free (71), fn. 17, and the order when coindexed with the imperative's
 anchor (87). -/
-def binders (site : Site) (s : Scenario ι) : List EventBinder :=
+def binders (site : Site) (s : Scenario ι) : List Binder :=
   (if site = .external then [] else [.vpEvent]) ++
-    (s.attitude.map fun _ ↦ EventBinder.attitude).toList ++ [.speechAct]
+    (s.attitude.map fun _ ↦ Binder.attitude).toList ++ [.speechAct]
 
 /-! ### Items (§§4, 6.2) -/
 
@@ -243,7 +243,7 @@ structure ModalIndefinite where
   /-- The extension of the item's noun. -/
   domain : Finset (Finset ι)
   /-- `Admits s e` holds when the item admits the anchor `e` in `s`. -/
-  Admits : Scenario ι → EventBinder → Prop
+  Admits : Scenario ι → Binder → Prop
   [decAdmits : ∀ s e, Decidable (Admits s e)]
   /-- `Bound w` bounds the witnesses in `w`. -/
   Bound : Finset ι → Prop
@@ -253,7 +253,7 @@ attribute [instance] ModalIndefinite.decAdmits ModalIndefinite.decBound
 
 /-- The item's denotation anchored to `e` is defined when the item admits the anchor and true
 when the claim holds within the bound. -/
-def ModalIndefinite.denotation (i : ModalIndefinite ι) (s : Scenario ι) (e : EventBinder) :
+def ModalIndefinite.denotation (i : ModalIndefinite ι) (s : Scenario ι) (e : Binder) :
     Finset ι → Trivalent :=
   fun w ↦ if i.Admits s e then Trivalent.ofProp (Claim i.domain s e w ∧ i.Bound w) else .undefined
 
@@ -263,7 +263,7 @@ def ModalIndefinite.atomic (i : ModalIndefinite ι) : ModalIndefinite ι := { i 
 /-- The decision behind a volitional event and an order have normative conditions; an assertion
 and a belief state do not, having informational content (p. 35, after
 [alonso-ovalle-menendez-benito-2018] pp. 29, 31). -/
-def Scenario.Normative (s : Scenario ι) : EventBinder → Prop
+def Scenario.Normative (s : Scenario ι) : Binder → Prop
   | .vpEvent => s.decision.isSome
   | .speechAct => s.force = .directive
   | .attitude => False
@@ -490,13 +490,13 @@ def Context.gate (row : Datum) (c : Context) : Context :=
 /-- `ReadsFrom s e r` holds when the reading `r` the paper names projects from the anchor `e`:
 random choice from the VP event (§4.1), an epistemic reading from an assertion (§4.2), and a
 harmonic one from the anchor of an external modal, an order or an attitude (§4.3). -/
-def ReadsFrom (s : Scenario Item) (e : EventBinder) (r : String) : Prop :=
+def ReadsFrom (s : Scenario Item) (e : Binder) (r : String) : Prop :=
   if r = "random choice" then e = .vpEvent
   else if r = "epistemic" then e = .speechAct ∧ s.force = .assertion
   else if r = "harmonic" then e = .attitude ∨ e = .speechAct ∧ s.force = .directive
   else False
 
-instance (s : Scenario Item) (e : EventBinder) (r : String) : Decidable (ReadsFrom s e r) := by
+instance (s : Scenario Item) (e : Binder) (r : String) : Decidable (ReadsFrom s e r) := by
   unfold ReadsFrom; infer_instance
 
 /-- In the context `c`, the item `i` gives the reading `r` at `site` when an anchor the reading

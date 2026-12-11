@@ -119,7 +119,7 @@ semi-obligatory control.
 
 namespace Chierchia1984
 
-open Modality ArgumentStructure Filter Function
+open ArgumentStructure Filter Function
 
 variable {E W X Y : Type*}
 

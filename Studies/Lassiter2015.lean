@@ -51,7 +51,7 @@ open scoped PremiseOrdering
 
 namespace Lassiter2015
 
-open ComparativeProbability ComparativePossibility Modality MeasureTheory ProbabilityTheory
+open ComparativeProbability ComparativePossibility MeasureTheory ProbabilityTheory
 open scoped Function
 
 variable {W : Type*}

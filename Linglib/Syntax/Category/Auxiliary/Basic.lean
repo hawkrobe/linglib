@@ -78,7 +78,6 @@ evidential sense is a lexical means, neither an evidential nor a strategy.
 @[expose] public section
 
 open Word (Features)
-open Modality (ModalItem)
 open Tense.Form (Nonfinite)
 
 /-- The features of a finite form in a tense, and in a mood where the language marks one. -/

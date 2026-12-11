@@ -22,24 +22,24 @@ claims necessity by a further measure, under which more is necessary.
 
 ## Main definitions
 
-* `Modality.QuantificationalForce`, existential or universal, with its dual and the action of
-  `Polarity`; `Modality.ModalForce.quantificational` reads a force's.
-* `Modality.ModalForce`, with the strength order `possibility < weakNecessity < necessity`.
-* `Modality.ModalFlavor` and the pair type `Modality.ForceFlavor`.
-* `Modality.QuantificationalForce.claim N p q`: the set of worlds `w` at which a modal of force
+* `QuantificationalForce`, existential or universal, with its dual and the action of
+  `Polarity`; `ModalForce.quantificational` reads a force's.
+* `ModalForce`, with the strength order `possibility < weakNecessity < necessity`.
+* `ModalFlavor` and the pair type `ForceFlavor`.
+* `QuantificationalForce.claim N p q`: the set of worlds `w` at which a modal of force
   `q` holds of the proposition `p`, where `N w` is the filter of necessities at `w`.
-* `Modality.ModalForce.claim N N' p f`: the same for the three forces, weak necessity being
+* `ModalForce.claim N N' p f`: the same for the three forces, weak necessity being
   necessity under the further measure `N'`.
-* `Modality.ForceFlavor.claim N N' p r`: the claim of a force-flavor pair, over necessities given
+* `ForceFlavor.claim N N' p r`: the claim of a force-flavor pair, over necessities given
   for each flavor.
 
 ## Main statements
 
-* `Modality.QuantificationalForce.antitone_claim`: over consistent necessities, the universal
+* `QuantificationalForce.antitone_claim`: over consistent necessities, the universal
   claim entails the existential one.
-* `Modality.QuantificationalForce.compl_claim`: the negation of a claim is the dual claim about
+* `QuantificationalForce.compl_claim`: the negation of a claim is the dual claim about
   the negated prejacent.
-* `Modality.ModalForce.antitone_claim`: when the further measure adds necessities and stays
+* `ModalForce.antitone_claim`: when the further measure adds necessities and stays
   consistent, a stronger force makes a stronger claim.
 
 ## Implementation notes
@@ -63,8 +63,6 @@ fixed; here that is a second filter with more members.
 -/
 
 @[expose] public section
-
-namespace Modality
 
 /-! ### Modal force -/
 
@@ -261,5 +259,3 @@ def ForceFlavor.claim (N N' : ModalFlavor → W → Filter W) (p : Set W) (r : F
   r.force.claim (N r.flavor) (N' r.flavor) p
 
 end Claim
-
-end Modality

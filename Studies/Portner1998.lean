@@ -54,7 +54,7 @@ open scoped PremiseOrdering
 
 namespace Portner1998
 
-open Modality Event Aspect
+open Event Aspect
 
 open Dowty1979 (iv)
 

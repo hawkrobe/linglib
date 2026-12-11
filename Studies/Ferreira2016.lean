@@ -35,7 +35,7 @@ the run time of an actual event.
 
 * The number parameter is an operator on predicates of events: the singular is
   `Mereology.atomize`, the minimal elements, and the plural is `PL`, (12).
-* The modal base and ordering source are `Modality.ConversationalBackground`s projected from the
+* The modal base and ordering source are `ConversationalBackground`s projected from the
   description and the reference interval, as in (53), and the progressive's event-relative form is
   `Aspect.InProgress`.
 * Ongoingness is inclusion, `i ⊆ τ(e)`, the relation of `Aspect.imperfective`; over the world of
@@ -63,7 +63,7 @@ open scoped PremiseOrdering
 
 namespace Ferreira2016
 
-open Modality Event Mereology
+open Event Mereology
 
 /-! ### The mereological ingredients -/
 

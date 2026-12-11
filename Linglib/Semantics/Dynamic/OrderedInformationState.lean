@@ -226,7 +226,6 @@ world-indexed family of ordered information states. -/
 
 section ConversationalBackground
 
-open Modality
 
 variable (f g : ConversationalBackground W) (w : W)
 

@@ -44,7 +44,7 @@ open scoped PremiseOrdering
 
 namespace Rudin2025a
 
-open DynamicSemantics DomainSemantics Sentence Modality ModalLogic SetRel
+open DynamicSemantics DomainSemantics Sentence ModalLogic SetRel
 
 variable {W : Type*}
 

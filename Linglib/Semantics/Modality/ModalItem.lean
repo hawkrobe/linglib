@@ -12,7 +12,7 @@ scale when they differ in quantificational force and share a flavor.
 
 ## Main definitions
 
-* `Modality.ModalItem`, with its domain and variation predicates, its classical reading
+* `ModalItem`, with its domain and variation predicates, its classical reading
   `ModalItem.quantificationalMeaning`, and the Horn scales it forms, `ModalItem.Scalemates`,
   with the forces of its scalemates, `ModalItem.scalemateForces`.
 * `ModalItem.claims`: the claims an item can make about a proposition, one for each of its
@@ -26,8 +26,6 @@ scale when they differ in quantificational force and share a flavor.
 -/
 
 @[expose] public section
-
-namespace Modality
 
 /-! ### Modal items -/
 
@@ -152,5 +150,3 @@ theorem mem_claims {m : ModalItem} {N N' : ModalFlavor → W → Filter W} {p s 
   simp [claims]
 
 end ModalItem
-
-end Modality

@@ -32,7 +32,6 @@ being epistemic.
 
 namespace NezPerce
 
-open Modality (ModalItem)
 
 /-! ### Nonepistemic modals -/
 

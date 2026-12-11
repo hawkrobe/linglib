@@ -63,7 +63,6 @@ open scoped PremiseOrdering
 
 namespace Desire.BestWorlds
 
-open Modality
 
 variable {W : Type*}
 
@@ -177,7 +176,7 @@ worlds can fail at a larger argument, so `isStrawsonUE_glad` is the Strawson for
 
 namespace Desire.BestWorlds
 
-open Modality Presupposition Trivalent
+open Presupposition Trivalent
 
 variable {W : Type*} (dox base : W → Set W) (g : W → Set (Set W))
 
