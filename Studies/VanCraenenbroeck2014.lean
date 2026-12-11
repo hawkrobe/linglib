@@ -46,7 +46,7 @@ nominalizing suffix, so [no domain fits them](##not_checks_strijdbijl_ijs).
 namespace VanCraenenbroeck2014
 
 open PhraseStructure DistributedMorphology
-open DistributedMorphology.RootCategorization (Lexicon Configuration selector not_strands_arg)
+open DistributedMorphology.RootCategorization (Lexicon Configuration selector not_strands_embed)
 open Harley2014 (Dependent withAdjunct)
 
 /-! ### Pronominalization and selection -/
@@ -56,7 +56,6 @@ argument as its specifier. -/
 def fP : Configuration Unit where
   tree := .node .f [.terminal (.head .D) (), .node .f [.terminal .f (), .terminal .root ()]]
   root := ⟨[1, 1]⟩
-  head := ⟨[1, 0]⟩
   arg := ⟨[0]⟩
 
 /-- The root takes the argument as its complement, as in (12), or the argument is severed from
@@ -101,7 +100,7 @@ instance (a : Analysis) (L : Lexicon Unit) (X : Cat) (d : Dependent) :
 strands the argument, whatever the categorizer. -/
 theorem not_strands_complement (L : Lexicon Unit) (X : Cat) :
     ¬ Analysis.complement.Licenses L X .argument .stranded :=
-  not_strands_arg _ .complement L X
+  not_strands_embed _ .complement L X (Configuration.complement L).arg
 
 /-- A root categorized as a verb. -/
 def verb : Lexicon Unit := { x := .v, root := (), head := (), arg := () }

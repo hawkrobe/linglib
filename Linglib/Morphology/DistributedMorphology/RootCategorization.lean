@@ -9,52 +9,59 @@ public import Linglib.Morphology.DistributedMorphology.PhrasalLocality
 A Root is categorized by a functional head, and the configurations proposed for it differ in how
 the Root and its internal argument are merged. The Root may be the complement of the categorizer
 and take the argument as its own complement, or it may be merged with the categorizer as a
-modifier, the argument then the categorizer's complement. Head movement brings the Root into the
-categorizer's complex head in the first configuration, where Direct Merge puts it in the second,
-so morphology meets the two in one shape.
+modifier, with the argument as the complement of the categorizer. Head movement brings the Root
+into the complex head of the categorizer in the first configuration, and Direct Merge puts it
+there in the second configuration.
 
-This file proves that no observable that sees only the complex head containing the Root and the
-labels local to it can tell the two configurations apart, and that whether the Root labels a
-phrase of its own is the only further information that can. An observable is invariant across
-the configurations exactly when it factors through that profile, and every observable factors
-through the profile together with that one bit. The invariance holds wherever the configured
-phrase is embedded. An argument in the specifier of the categorizer, by contrast, is not local to
-the Root, so locality does separate that configuration from the other two.
+We define the profile of a configuration as the complex head that contains the Root together
+with the labels of the terminals that may condition the Root. Under either attachment the lowest
+phrase that contains the Root is the phrase of the categorizer, so every node of that phrase may
+condition the Root, and the two attachments give the Root the same profile. The profile of a
+phrase does not change when the phrase is embedded, so the two profiles agree in every context,
+and every observable that is a function of the profile takes the same value on the two
+attachments. If the argument is instead the specifier of the categorizer, then the lowest phrase
+that contains the Root excludes the argument, and the profile differs from the other two.
 
-Pronominalization reads what locality reads, whether a phrase separates the Root from its
-argument, since a proform of some category strands the argument exactly when the argument may
-not condition the Root. Neither attachment separates them, so pronominalization cannot decide
-between the attachments, in any context. Selection reads the further bit, if a selection
-restriction relates an argument to the head it is merged with: the argument is merged with the
-Root under the complement attachment and with the categorizer under the modifier attachment.
+Pronominalization reads whether a phrase lies between the Root and another node: a proform of
+some category strands a node from the Root iff the node may not condition the Root. Under either
+attachment no proform strands a node of the configuration from the Root, and in every context a
+proform strands a node from the Root under one attachment iff it does under the other attachment.
+Selection distinguishes the attachments if a selection restriction relates an argument to the
+head it is merged with: in every context the argument is merged with the Root under the
+complement attachment and with the categorizer under the modifier attachment.
 
 ## Main definitions
 
 * `DistributedMorphology.RootCategorization.Configuration`: a phrase with the positions of its
-  Root, head and argument, and `Configuration.plug`, the configuration within a context.
+  Root and argument, and `Configuration.plug`, the configuration within a context.
 * `DistributedMorphology.RootCategorization.Attachment`: the Root merged as a complement or as a
   modifier.
 * `DistributedMorphology.RootCategorization.Configuration.profile`: the complex head containing
   the Root with the labels local to it.
-* `DistributedMorphology.RootCategorization.rootProjects`: the Root labels a phrase.
+* `DistributedMorphology.RootCategorization.selector`: the category of the head a node is merged
+  with.
 
-## Main statements
+## Main results
 
+* `mayCondition'_root`: under either attachment every node may condition the Root.
+* `mayCondition'_specifier_iff`: with the argument in the specifier, the nodes that may condition
+  the Root are those of the categorizer's intermediate projection.
 * `profile_plug_complement_eq_modifier`: the two attachments give the Root one profile, in every
   context.
-* `invariant_iff_factorsThrough`: an observable is invariant across the attachments exactly when it
-  factors through the profile.
-* `injective_profile_rootProjects`: the profile and whether the Root projects determine the
-  configuration, so every observable factors through them.
-* `not_strands_arg`, `strands_plug_complement_iff_modifier`: in every context no proform strands
-  the argument from the Root, and a proform strands from the Root under one attachment whatever
-  it strands under the other.
+* `not_strands_embed`, `strands_plug_complement_iff_modifier`: in every context no proform
+  strands a node of the configuration from the Root, and a proform strands a node from the Root
+  under one attachment iff it does under the other.
+* `selector_plug_arg_eq_root_iff`: in every context the argument is merged with the Root exactly
+  under the complement attachment.
 
 ## Implementation notes
 
-* The configurations are taken after head movement, as morphology receives them, the Root's
-  base position marked by a trace. The argument is a terminal of category D, the label of a DP
+* The configurations are taken after head movement, as morphology receives them, with a trace
+  in the base position of the Root. The argument is a terminal of category D, the label of a DP
   carrying the features that condition the Root.
+* The structures that Alexiadou and Lohndal give for the two attachments contain no internal
+  argument. Here the argument is the complement of the Root under the complement attachment and
+  the complement of the categorizer under the modifier attachment.
 * The specifier configuration puts the Root in the categorizer's complement and the argument in
   its specifier, as Embick's resultative participles do.
 * The linking hypotheses are that a proform stands for a phrase of its category
@@ -101,15 +108,12 @@ def complexHead (L : Lexicon W) : Tree Cat W :=
 
 /-! ### Configurations -/
 
-/-- A phrase with the positions of a Root, of the head that categorizes or introduces it, and of
-its internal argument. -/
+/-- A phrase with the positions of a Root and of its internal argument. -/
 structure Configuration (W : Type*) where
   /-- The phrase. -/
   tree : Tree Cat W
   /-- The position of the Root. -/
   root : GornAddress
-  /-- The position of the head. -/
-  head : GornAddress
   /-- The position of the internal argument. -/
   arg : GornAddress
 
@@ -120,14 +124,12 @@ def complement (L : Lexicon W) : Configuration W where
   tree := .node (.head L.x)
     [complexHead L, .node .root [.trace 0 .root, .terminal (.head .D) L.arg]]
   root := ⟨[0, 0]⟩
-  head := ⟨[0, 1]⟩
   arg := ⟨[1, 1]⟩
 
 /-- The Root modifies the categorizer, whose complement the argument is. -/
 def modifier (L : Lexicon W) : Configuration W where
   tree := .node (.head L.x) [complexHead L, .terminal (.head .D) L.arg]
   root := ⟨[0, 0]⟩
-  head := ⟨[0, 1]⟩
   arg := ⟨[1]⟩
 
 /-- The Root is the categorizer's complement and the argument its specifier. -/
@@ -135,14 +137,12 @@ def specifier (L : Lexicon W) : Configuration W where
   tree := .node (.head L.x)
     [.terminal (.head .D) L.arg, .node (.head L.x) [complexHead L, .trace 0 .root]]
   root := ⟨[1, 0, 0]⟩
-  head := ⟨[1, 0, 1]⟩
   arg := ⟨[0]⟩
 
 /-- A configuration within a context, which carries its positions along. -/
 def plug (k : Configuration W) (c : RoseTree.Context (Tree.Label Cat W)) : Configuration W where
   tree := c.plug k.tree
   root := c.embed k.root
-  head := c.embed k.head
   arg := c.embed k.arg
 
 @[simp] theorem plug_nil (k : Configuration W) : k.plug [] = k := rfl
@@ -209,10 +209,6 @@ def Attachment.configuration (L : Lexicon W) : Attachment → Configuration W
   | .complement => Configuration.complement L
   | .modifier => Configuration.modifier L
 
-/-- The Root labels a phrase. -/
-def rootProjects (t : Tree Cat W) : Bool :=
-  t.subtrees.any fun s ↦ match s.value with | .phrase .root .projection => true | _ => false
-
 theorem localLabels_configuration (a : Attachment) (L : Lexicon W) :
     localLabels (a.configuration L).tree (a.configuration L).root =
       [(.root, L.root), (.head L.x, L.head), (.head .D, L.arg)] := by
@@ -236,7 +232,7 @@ theorem profile_complement_eq_modifier (L : Lexicon W) :
     (complement L).profile = (modifier L).profile :=
   (profile_configuration .complement L).trans (profile_configuration .modifier L).symm
 
-/-- **In every context the two attachments give the Root one profile.** -/
+/-- In every context the two attachments give the Root one profile. -/
 theorem profile_plug_complement_eq_modifier (c : RoseTree.Context (Tree.Label Cat W))
     (L : Lexicon W) :
     ((complement L).plug c).profile = ((modifier L).plug c).profile := by
@@ -254,77 +250,35 @@ theorem profile_specifier_ne (a : Attachment) (L : Lexicon W) :
   simp [Configuration.profile, mem_localSet_iff, hl] at hmem
   exact L.x_ne_D hmem.1.symm
 
-/-! ### Invariance and completeness -/
-
-theorem lexicon_eq_of_profile_eq {a a' : Attachment} {L L' : Lexicon W}
-    (h : (a.configuration L).profile = (a'.configuration L').profile) : L = L' := by
-  rw [profile_configuration, profile_configuration, Prod.mk.injEq, Option.some.injEq] at h
-  obtain ⟨h1, h2⟩ := h
-  obtain ⟨x, r, hd, ar, hx⟩ := L
-  obtain ⟨x', r', hd', ar', hx'⟩ := L'
-  simp only [complexHead, RoseTree.node.injEq, Tree.Label.phrase.injEq, Cat.head.injEq,
-    List.cons.injEq, Tree.Label.terminal.injEq, and_true, true_and] at h1
-  obtain ⟨rfl, rfl, -, rfl⟩ := h1
-  have hm : (Cat.head .D, ar) ∈
-      {l | l ∈ [(Cat.root, r), (Cat.head x, hd), (Cat.head .D, ar')]} := by
-    rw [← h2]; simp
-  simp at hm
-  rcases hm with ⟨hD, -⟩ | rfl
-  · exact absurd hD.symm (Lexicon.x_ne_D ⟨x, r, hd, ar, hx⟩)
-  · rfl
-
-/-- **Invariance.** An observable takes one value on the two attachments of every Root exactly
-when it factors through the profile. -/
-theorem invariant_iff_factorsThrough {X : Type*} (O : Configuration W → X) :
-    (∀ L, O (complement L) = O (modifier L)) ↔
-      Function.FactorsThrough (fun p : Attachment × Lexicon W ↦ O (p.1.configuration p.2))
-        (fun p ↦ (p.1.configuration p.2).profile) := by
-  constructor
-  · rintro h ⟨a, L⟩ ⟨a', L'⟩ hp
-    obtain rfl := lexicon_eq_of_profile_eq hp
-    cases a <;> cases a' <;> simp [Attachment.configuration, h]
-  · exact fun hf L ↦ @hf (.complement, L) (.modifier, L) (profile_complement_eq_modifier L)
-
-theorem rootProjects_complement (L : Lexicon W) : rootProjects (complement L).tree = true := rfl
-
-theorem rootProjects_modifier (L : Lexicon W) : rootProjects (modifier L).tree = false := rfl
-
-/-- **Completeness.** The profile and whether the Root labels a phrase determine the
-configuration. -/
-theorem injective_profile_rootProjects :
-    Function.Injective fun p : Attachment × Lexicon W ↦
-      ((p.1.configuration p.2).profile, rootProjects (p.1.configuration p.2).tree) := by
-  rintro ⟨a, L⟩ ⟨a', L'⟩ h
-  obtain ⟨hp, hb⟩ := Prod.mk.inj h
-  obtain rfl := lexicon_eq_of_profile_eq hp
-  cases a <;> cases a' <;>
-    simp_all [Attachment.configuration, rootProjects_complement, rootProjects_modifier]
-
-theorem factorsThrough_profile_rootProjects {X : Type*} (O : Configuration W → X) :
-    Function.FactorsThrough (fun p : Attachment × Lexicon W ↦ O (p.1.configuration p.2))
-      (fun p ↦ ((p.1.configuration p.2).profile, rootProjects (p.1.configuration p.2).tree)) :=
-  injective_profile_rootProjects.factorsThrough _
-
 /-! ### Diagnostics
 
 A diagnostic reads a judgment off an observable through a linking hypothesis. Pronominalization
-reads whether a phrase separates the Root from its argument and cannot decide between the
-attachments; selection reads the head the argument is merged with, and can. -/
+reads whether a phrase lies between the Root and another node, and selection reads the head that
+the argument is merged with. -/
 
-theorem mayCondition'_arg (a : Attachment) (L : Lexicon W) :
-    MayCondition' (a.configuration L).tree (a.configuration L).root (a.configuration L).arg := by
-  cases a <;> exact of_decide_eq_true rfl
+/-- Under either attachment the lowest phrase containing the Root is the whole configuration, so
+every node may condition the Root. -/
+theorem mayCondition'_root (a : Attachment) (L : Lexicon W) (β : GornAddress) :
+    MayCondition' (a.configuration L).tree (a.configuration L).root β := by
+  cases a <;>
+    exact (mayCondition'_iff_le bot_le (of_decide_eq_true rfl) (of_decide_eq_true rfl)).mpr bot_le
 
-/-- **No phrase separates the Root from its argument.** In every context, under either
-attachment, a proform of no category strands the argument from the Root. -/
-theorem not_strands_arg (c : RoseTree.Context (Tree.Label Cat W)) (a : Attachment)
-    (L : Lexicon W) (X : Cat) :
+/-- With the argument in the specifier, the nodes that may condition the Root are those of the
+categorizer's intermediate projection. -/
+theorem mayCondition'_specifier_iff (L : Lexicon W) (β : GornAddress) :
+    MayCondition' (specifier L).tree (specifier L).root β ↔ ⟨[1]⟩ ≤ β :=
+  mayCondition'_iff_le (of_decide_eq_true rfl) (of_decide_eq_true rfl) (of_decide_eq_true rfl)
+
+/-- In every context, under either attachment, no proform strands a node of the configuration
+from the Root. -/
+theorem not_strands_embed (c : RoseTree.Context (Tree.Label Cat W)) (a : Attachment)
+    (L : Lexicon W) (X : Cat) (β : GornAddress) :
     ¬ Strands X ((a.configuration L).plug c).tree ((a.configuration L).plug c).root
-      ((a.configuration L).plug c).arg := fun h ↦
-  mayCondition'_iff_forall_not_strands.mp (mayCondition'_arg a L) X ((strands_plug c _ _).mp h)
+      (c.embed β) := fun h ↦
+  mayCondition'_iff_forall_not_strands.mp (mayCondition'_root a L β) X ((strands_plug c _ _).mp h)
 
-/-- **Pronominalization cannot decide.** In every context a proform strands from the Root under
-one attachment whatever it strands under the other. -/
+/-- In every context a proform strands a node from the Root under one attachment iff it does under
+the other. -/
 theorem strands_plug_complement_iff_modifier (c : RoseTree.Context (Tree.Label Cat W))
     (L : Lexicon W) (X : Cat) (β : GornAddress) :
     Strands X ((complement L).plug c).tree ((complement L).plug c).root β ↔
@@ -355,9 +309,14 @@ theorem selector_plug (c : RoseTree.Context (Tree.Label Cat W)) (t : Tree Cat W)
     GornAddress.mulLeft_apply, GornAddress.parent_mul _ hβ]
   exact congrArg _ (c.getElem?_plug_embed t β.parent)
 
-theorem selector_arg_eq_root_iff (a : Attachment) (L : Lexicon W) :
-    selector (a.configuration L).tree (a.configuration L).arg = some .root ↔
+/-- In every context the argument is merged with the Root exactly under the complement
+attachment. -/
+theorem selector_plug_arg_eq_root_iff (c : RoseTree.Context (Tree.Label Cat W)) (a : Attachment)
+    (L : Lexicon W) :
+    selector ((a.configuration L).plug c).tree ((a.configuration L).plug c).arg = some .root ↔
       a = .complement := by
+  have h : (a.configuration L).arg ≠ ⊥ := by cases a <;> rintro ⟨⟩
+  rw [Configuration.plug, selector_plug c _ h]
   cases a
   · exact iff_of_true rfl rfl
   · exact iff_of_false (fun h ↦ by cases h) (by simp)

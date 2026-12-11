@@ -39,6 +39,8 @@ into a context, which carries its positions along.
 
 * `DistributedMorphology.mayCondition'_of_isHeadAt`: within a complex head everything may
   condition everything under the refined formulation.
+* `DistributedMorphology.mayCondition'_iff_le`: under the refined formulation a head is conditioned
+  from within its lowest phrasal ancestor and from nowhere else.
 * `DistributedMorphology.mayCondition'_iff_forall_not_strands`: a trigger may condition a head
   under the refined formulation exactly when no proform strands it from the head.
 * `DistributedMorphology.localSet_plug`, `DistributedMorphology.x0At_plug`: embedding a phrase
@@ -109,6 +111,14 @@ theorem mayCondition'_of_isHeadAt {t : Tree C W} {h α β : GornAddress} (hh : I
   mayCondition'_iff.mpr fun _ hp hpβ ↦
     (IsForestOrder.le_total_of_le_of_le hp hα).elim (fun hph ↦ absurd (hph.trans hβ) hpβ)
       hh.mono
+
+/-- Under the refined formulation the triggers that may condition a head are the nodes that its
+lowest phrasal ancestor dominates. -/
+theorem mayCondition'_iff_le {t : Tree C W} {α β m : GornAddress} (hm : m ≤ α)
+    (hh : ¬ IsHeadAt t m) (hc : MayCondition' t α m) : MayCondition' t α β ↔ m ≤ β := by
+  rw [mayCondition'_iff]
+  exact ⟨fun h ↦ by_contra fun hβ ↦ hh (h m hm hβ), fun hmβ p hp hpβ ↦
+    hc p (mem_crossed.mpr ⟨hp, fun hpm ↦ hpβ (hpm.trans hmβ)⟩)⟩
 
 /-! ### Pronominal stranding -/
 
