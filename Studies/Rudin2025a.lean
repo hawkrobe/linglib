@@ -3,7 +3,7 @@ module
 public import Linglib.Logic.Modal.Basic
 public import Linglib.Semantics.Dynamic.OrderedInformationState
 public import Linglib.Semantics.Modality.Background
-public import Linglib.Semantics.Modality.DomainSemantics
+public import Linglib.Semantics.Dynamic.DomainSemantics
 public import Studies.Khoo2015
 
 /-!
@@ -157,12 +157,19 @@ theorem IsAssertiveUpdate.informationalConsequence (hf : IsAssertiveUpdate s f)
 /-- The assertive update exists exactly when the meta-intensionalization is closed under unions. -/
 theorem exists_isAssertiveUpdate_iff :
     (∃ f, IsAssertiveUpdate s f) ↔ ∀ F ⊆ MI id s, ⋃₀ F ∈ MI id s := by
-  refine ⟨fun ⟨f, hf⟩ F hF ↦ ?_, fun h ↦ ⟨fun c ↦ ⋃₀ (Set.Iic c ∩ MI id s), fun c ↦ ?_⟩⟩
-  · have hle : ⋃₀ F ⊆ f (⋃₀ F) := Set.sUnion_subset fun A hA ↦
-      (hf _).2 ⟨Set.subset_sUnion_of_mem hA, hF hA⟩
-    exact hle.antisymm (hf _).1.1 ▸ (hf _).1.2
-  · exact ⟨⟨Set.sUnion_subset fun _ h ↦ h.1, h _ Set.inter_subset_right⟩,
-      fun _ h ↦ Set.subset_sUnion_of_mem h⟩
+  refine ⟨fun ⟨f, hf⟩ F hF ↦ ?_, fun h ↦ ?_⟩
+  · let c : ClosureOperator (Set W)ᵒᵈ := .ofPred f (· ∈ MI id s) (fun x ↦ (hf x).1.1)
+      (fun x ↦ (hf x).1.2) fun x _ hxy hy ↦ (hf x).2 ⟨hxy, hy⟩
+    exact ClosureOperator.sInf_isClosed (c := c) hF
+  · let c : ClosureOperator (Set W)ᵒᵈ := .ofCompletePred (· ∈ MI id s) fun F hF ↦ h F hF
+    exact ⟨c, fun x ↦ ⟨⟨c.le_closure x, c.isClosed_closure x⟩, fun _ hy ↦ c.closure_min hy.1 hy.2⟩⟩
+
+theorem isAssertiveUpdate_gfp (h : Monotone s.update) :
+    IsAssertiveUpdate s fun c ↦ ((⟨s.update, h⟩ : Set W →o Set W) ⊓ OrderHom.const _ c).gfp :=
+  fun c ↦ by
+    have := isGreatest_gfp_inf_const ⟨s.update, h⟩ s.update_le c
+    rw [OrderHom.coe_mk, s.fixedPoints_update] at this
+    exact this
 
 theorem not_exists_isAssertiveUpdate_must_sup (hp : p.Nonempty) (hp' : pᶜ.Nonempty) :
     ¬ ∃ f, IsAssertiveUpdate ((ofProp p).must ⊔ (ofProp pᶜ).must) f := by
