@@ -11,93 +11,65 @@ public import Mathlib.Order.MinMax
 public import Mathlib.Order.Prod.Lex.Basic
 
 /-!
-# `List.argmax` under `filter` and `map`
+# The first maximizer of a list
 
-`Mathlib/Data/List/MinMax.lean` characterizes `argmax` (`List.argmax_eq_some_iff`) but has no
-lemma relating it to `filter` or `map`. The maximizer stays the maximizer of any filter that keeps
-it, the choice-consistency property of selection by a score; `argmax` commutes with `map`; and it
-depends only on how the scores order the list, and on a list sorted by decreasing score it is
-the head. Scoring a list of indexed elements lexicographically, by score and then by earlier
-index, leaves the maximizer where it was, since `argmax` already takes the first of several.
-[UPSTREAM] candidates for that file.
+`List.argmax f l` is the first element of `l` at which `f` is greatest.
+`Mathlib/Data/List/MinMax.lean` characterizes it by `List.idxOf`, which asks for decidable
+equality on the elements. Here it is characterized by position: `argmax f l = some m` exactly
+when `l = l₁ ++ m :: l₂` with `f` strictly smaller than `f m` on `l₁` and at most `f m` on `l₂`.
+So the maximizer depends only on how `f` compares each element with the later ones, and two
+scores that agree on those comparisons have the same maximizer. Every statement has its dual for
+`List.argmin`. [UPSTREAM] candidates for that file.
 
 ## Main results
 
+* `List.argmax_map`: `argmax` commutes with `map`.
+* `List.argmax_eq_find?`: the maximizer is the first element whose score no element exceeds.
+* `List.argmax_eq_some_iff_append`: the maximizer splits the list into strictly smaller elements
+  before it and elements at most as large after it.
 * `List.argmax_filter_of_mem`: the maximizer of `l` is the maximizer of any filter of `l` that
   keeps it.
-* `List.argmax_map`: `argmax` commutes with `map`.
-* `List.argmax_congr`: scores that order `l` the same way have the same maximizer.
 * `List.argmax_eq_head?`: on a list sorted by decreasing score the maximizer is the head.
-* `List.argmax_eq_find?`: the maximizer is the first element whose score no element exceeds.
+* `List.argmax_eq_argmax_of_pairwise`: a score that keeps the comparison of each element with the
+  later ones has the same maximizer.
+* `List.argmax_congr`: scores that order `l` the same way have the same maximizer.
+* `List.argmax_toLex`: breaking ties by a second score that does not increase along the list does
+  not change the maximizer.
 * `List.maximum_map_of_monotone`: `maximum` commutes with a monotone `map`.
-* `List.argmax_toLex_toDual_snd`: on a list with increasing indices, breaking ties in favour of
-  the smaller index does not change the maximizer.
 -/
 
 public section
 
 namespace List
 
-variable {α β γ : Type*} [LinearOrder β] [LinearOrder γ] {f : α → β} {l : List α} {m : α}
+variable {α β γ δ : Type*}
 
-/-- The maximizer of a list is the maximizer of any filter that keeps it. -/
-theorem argmax_filter_of_mem {p : α → Bool} (h : m ∈ argmax f l) (hp : p m) :
-    m ∈ argmax f (l.filter p) := by
-  induction l generalizing m with
-  | nil => simp at h
-  | cons a t ih =>
-    rw [argmax_cons] at h
-    rcases ht : argmax f t with - | c
-    · obtain rfl : a = m := by simpa [ht] using h
-      simp [argmax_eq_none.mp ht, hp]
-    · simp only [ht] at h
-      split_ifs at h with hac
-      · obtain rfl := Option.some.inj h
-        rw [filter_cons]
-        split_ifs
-        · simp [argmax_cons, Option.mem_def.mp (ih ht hp), hac]
-        · exact ih ht hp
-      · obtain rfl := Option.some.inj h
-        rw [filter_cons_of_pos hp, argmax_cons]
-        rcases hft : argmax f (t.filter p) with - | d
-        · rfl
-        · have hd := le_of_mem_argmax (mem_of_mem_filter (argmax_mem hft)) ht
-          simp [not_lt.mpr (hd.trans (not_lt.mp hac))]
+section Preorder
 
-theorem argmax_map {δ : Type*} (g : δ → α) (l : List δ) :
-    argmax f (l.map g) = (argmax (f ∘ g) l).map g := by
-  induction l with
+variable [Preorder β] [DecidableLT β] {f : α → β}
+
+@[to_dual]
+theorem argmax_map (g : δ → α) (l : List δ) : argmax f (l.map g) = (argmax (f ∘ g) l).map g := by
+  suffices ∀ o : Option δ, foldl (argAux fun b c ↦ f c < f b) (o.map g) (l.map g) =
+      (foldl (argAux fun b c ↦ (f ∘ g) c < (f ∘ g) b) o l).map g from this none
+  intro o
+  induction l generalizing o with
   | nil => rfl
   | cons a t ih =>
-    rw [map_cons, argmax_cons, argmax_cons, ih]
-    rcases argmax (f ∘ g) t with - | c
-    · rfl
-    · simp only [Option.map_some, Function.comp]
-      split_ifs <;> rfl
+    rw [map_cons, foldl_cons, foldl_cons, ← ih]
+    congr 1
+    cases o with
+    | none => rfl
+    | some b => simp only [argAux, Option.map_some, Function.comp]; split_ifs <;> rfl
 
-/-- Scores that order `l` the same way have the same `argmax`. -/
-theorem argmax_congr {g : α → γ} (h : ∀ a ∈ l, ∀ b ∈ l, f a ≤ f b ↔ g a ≤ g b) :
-    argmax f l = argmax g l := by
-  induction l with
-  | nil => rfl
-  | cons a t ih =>
-    rw [argmax_cons, argmax_cons,
-      ih fun x hx y hy ↦ h x (mem_cons_of_mem _ hx) y (mem_cons_of_mem _ hy)]
-    rcases hc : argmax g t with - | c
-    · rfl
-    · simp only [← not_le, h c (mem_cons_of_mem _ (argmax_mem hc)) a mem_cons_self]
+end Preorder
 
-/-- On a list sorted by decreasing score, `argmax` is the head. -/
-theorem argmax_eq_head? (h : l.Pairwise fun a b ↦ f b ≤ f a) : argmax f l = l.head? := by
-  induction l with
-  | nil => rfl
-  | cons a t ih =>
-    rw [argmax_cons, ih (pairwise_cons.mp h).2]
-    rcases t with - | ⟨b, t⟩
-    · rfl
-    · simp [not_lt.mpr ((pairwise_cons.mp h).1 b mem_cons_self)]
+section LinearOrder
+
+variable [LinearOrder β] [LinearOrder γ] {f : α → β} {g : α → γ} {l : List α} {m : α}
 
 /-- The maximizer of a list is its first element whose score no element exceeds. -/
+@[to_dual /-- The minimizer of a list is its first element whose score exceeds no element's. -/]
 theorem argmax_eq_find? (f : α → β) (l : List α) :
     argmax f l = l.find? fun a ↦ l.all fun b ↦ decide (f b ≤ f a) := by
   induction l with
@@ -122,20 +94,80 @@ theorem argmax_eq_find? (f : α → β) (l : List α) :
         · simpa [hac.le] using fun b hb ↦ le_of_mem_argmax hb hc
         · simp only [all_cons, Bool.and_eq_true] at hx; exact hx.2
 
-/-- On a list of indexed elements with increasing indices, breaking ties of `f` in favour of the
-smaller index does not change `argmax`. -/
-theorem argmax_toLex_toDual_snd {l : List (α × ℕ)} (h : l.Pairwise fun a b ↦ a.2 < b.2) :
-    argmax (fun p ↦ toLex (f p.1, OrderDual.toDual p.2)) l = argmax (fun p ↦ f p.1) l := by
+/-- The maximizer of a list is the element with strictly smaller scores before it and scores at
+most as large after it. -/
+@[to_dual /-- The minimizer of a list is the element with strictly larger scores before it and
+scores at least as large after it. -/]
+theorem argmax_eq_some_iff_append : argmax f l = some m ↔
+    ∃ l₁ l₂, l = l₁ ++ m :: l₂ ∧ (∀ a ∈ l₁, f a < f m) ∧ ∀ a ∈ l₂, f a ≤ f m := by
+  rw [argmax_eq_find?, find?_eq_some_iff_append]
+  constructor
+  · rintro ⟨hm, l₁, l₂, rfl, h₁⟩
+    simp only [all_eq_true, decide_eq_true_eq, Bool.not_eq_true', ← Bool.not_eq_true, not_forall,
+      not_le] at hm h₁
+    exact ⟨l₁, l₂, rfl, fun a ha ↦ let ⟨b, hb, hab⟩ := h₁ a ha; hab.trans_le (hm b hb),
+      fun a ha ↦ hm a (by simp [ha])⟩
+  · rintro ⟨l₁, l₂, rfl, h₁, h₂⟩
+    refine ⟨?_, l₁, l₂, rfl, fun a ha ↦ ?_⟩
+    · simpa using ⟨fun a ha ↦ (h₁ a ha).le, h₂⟩
+    · simpa using .inr (.inl (h₁ a ha))
+
+/-- The maximizer of a list is the maximizer of any filter that keeps it. -/
+@[to_dual /-- The minimizer of a list is the minimizer of any filter that keeps it. -/]
+theorem argmax_filter_of_mem {p : α → Bool} (h : m ∈ argmax f l) (hp : p m) :
+    m ∈ argmax f (l.filter p) := by
+  obtain ⟨l₁, l₂, rfl, h₁, h₂⟩ := argmax_eq_some_iff_append.1 h
+  exact argmax_eq_some_iff_append.2 ⟨l₁.filter p, l₂.filter p, by simp [hp],
+    fun a ha ↦ h₁ a (mem_of_mem_filter ha), fun a ha ↦ h₂ a (mem_of_mem_filter ha)⟩
+
+/-- On a list sorted by decreasing score, `argmax` is the head. -/
+@[to_dual /-- On a list sorted by increasing score, `argmin` is the head. -/]
+theorem argmax_eq_head? (h : l.Pairwise fun a b ↦ f b ≤ f a) : argmax f l = l.head? := by
+  cases l with
+  | nil => rfl
+  | cons a t => exact argmax_eq_some_iff_append.2 ⟨[], t, rfl, by simp, (pairwise_cons.1 h).1⟩
+
+/-- A score that keeps the comparison of each element with the later ones has the same
+`argmax`. -/
+@[to_dual /-- A score that keeps the comparison of each element with the later ones has the same
+`argmin`. -/]
+theorem argmax_eq_argmax_of_pairwise
+    (h : l.Pairwise fun a b ↦ (f a < f b → g a < g b) ∧ (f b ≤ f a → g b ≤ g a)) :
+    argmax g l = argmax f l := by
   induction l with
   | nil => rfl
   | cons a t ih =>
     rw [argmax_cons, argmax_cons, ih (pairwise_cons.mp h).2]
-    rcases hc : argmax (fun p ↦ f p.1) t with - | c
-    · rw [hc]
-    · have hlt : a.2 < c.2 := (pairwise_cons.mp h).1 c (argmax_mem hc)
-      simp only [hc, Prod.Lex.toLex_lt_toLex, OrderDual.toDual_lt_toDual, Nat.lt_asymm hlt,
-        and_false, or_false]
+    rcases hc : argmax f t with - | c
+    · rfl
+    · have := (pairwise_cons.mp h).1 c (argmax_mem hc)
+      by_cases hac : f a < f c
+      · simp [hac, this.1 hac]
+      · simp [hac, not_lt.2 (this.2 (not_lt.1 hac))]
 
+/-- Scores that order `l` the same way have the same `argmax`. -/
+@[to_dual /-- Scores that order `l` the same way have the same `argmin`. -/]
+theorem argmax_congr (h : ∀ a ∈ l, ∀ b ∈ l, f a ≤ f b ↔ g a ≤ g b) : argmax f l = argmax g l :=
+  .symm <| argmax_eq_argmax_of_pairwise <| pairwise_of_forall_mem_list fun a ha b hb ↦
+    ⟨fun hab ↦ lt_of_not_ge fun hba ↦ hab.not_ge ((h b hb a ha).2 hba), (h b hb a ha).1⟩
+
+/-- Breaking ties of `f` by a score that does not increase along the list does not change
+`argmax`. -/
+theorem argmax_toLex (h : l.Pairwise fun a b ↦ g b ≤ g a) :
+    argmax (fun a ↦ toLex (f a, g a)) l = argmax f l :=
+  argmax_eq_argmax_of_pairwise <| h.imp fun hba ↦
+    ⟨fun hab ↦ Prod.Lex.toLex_lt_toLex.2 (.inl hab), fun hfba ↦
+      Prod.Lex.toLex_le_toLex.2 (hfba.lt_or_eq.imp_right fun he ↦ ⟨he, hba⟩)⟩
+
+/-- Breaking ties of `f` by a score that does not decrease along the list does not change
+`argmin`. -/
+theorem argmin_toLex (h : l.Pairwise fun a b ↦ g a ≤ g b) :
+    argmin (fun a ↦ toLex (f a, g a)) l = argmin f l :=
+  argmin_eq_argmin_of_pairwise <| h.imp fun hab ↦
+    ⟨fun hba ↦ Prod.Lex.toLex_lt_toLex.2 (.inl hba), fun hfab ↦
+      Prod.Lex.toLex_le_toLex.2 (hfab.lt_or_eq.imp_right fun he ↦ ⟨he, hab⟩)⟩
+
+@[to_dual]
 theorem maximum_map_of_monotone {g : β → γ} (hg : Monotone g) (l : List β) :
     (l.map g).maximum = l.maximum.map g := by
   induction l with
@@ -144,10 +176,10 @@ theorem maximum_map_of_monotone {g : β → γ} (hg : Monotone g) (l : List β) 
     rw [map_cons, maximum_cons, maximum_cons, ih,
       Monotone.map_max (WithBot.monotone_map_iff.mpr hg), WithBot.map_coe]
 
+end LinearOrder
+
 theorem pairwise_snd_lt_zipIdx (l : List α) (k : ℕ) :
-    (l.zipIdx k).Pairwise fun a b ↦ a.2 < b.2 := by
-  induction l generalizing k with
-  | nil => exact Pairwise.nil
-  | cons a t ih => exact pairwise_cons.mpr ⟨fun p hp ↦ le_snd_of_mem_zipIdx hp, ih (k + 1)⟩
+    (l.zipIdx k).Pairwise fun a b ↦ a.2 < b.2 :=
+  pairwise_map.1 <| by simpa using pairwise_lt_range'
 
 end List
