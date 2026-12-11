@@ -3,6 +3,7 @@ module
 public import Linglib.Core.ModelTheory.Factor
 public import Linglib.Phonology.Subregular.ModelTheory.WordModel.Basic
 public import Mathlib.Basic.Finite.Sum
+public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.List.NodupEquivFin
 public import Mathlib.Tactic.FinCases
@@ -175,7 +176,7 @@ def diagram (ℓ : β → Set P) (s : List β) {k : ℕ} (hs : s.length ≤ k) :
     (wordLanguage P {.prec}).Factor k where
   n := s.length
   n_le := hs
-  atoms := Atom.diagram (WordModel ℓ s)
+  atoms := Atom.positiveDiagram (wordLanguage P {.prec}) (WordModel ℓ s)
   preconnected x y := by
     rcases lt_trichotomy x y with h | rfl | h
     · exact SimpleGraph.Adj.reachable
@@ -189,7 +190,8 @@ it. -/
 theorem diagram_occurs_iff_nonempty_hom {s : List β} {k : ℕ} (hs : s.length ≤ k)
     {N : Type*} [(wordLanguage P {.prec}).Structure N] :
     (diagram ℓ s hs).Occurs N ↔ Nonempty (WordModel ℓ s →[wordLanguage P {.prec}] N) :=
-  ⟨fun ⟨v, hv⟩ ↦ ⟨Atom.diagramHomEquiv.symm ⟨v, hv⟩⟩, fun ⟨φ⟩ ↦ ⟨_, (Atom.diagramHomEquiv φ).2⟩⟩
+  Set.nonempty_coe_sort.symm.trans
+    (Atom.positiveDiagramHomEquiv (M := WordModel ℓ s)).nonempty_congr.symm
 
 /-- The diagram of a word occurs exactly in the words with a subsequence whose positions carry
 its labels, position by position. -/
@@ -408,11 +410,11 @@ def succDiagram (ℓ : β → Set P) (c : List β) {k : ℕ} (hc : c.length ≤ 
     (wordLanguage P {.succ}).Factor k where
   n := c.length
   n_le := hc
-  atoms := Atom.diagram (WordModel ℓ c)
+  atoms := Atom.positiveDiagram (wordLanguage P {.succ}) (WordModel ℓ c)
   preconnected x y := by
     have hpos : 0 < c.length := x.pos
     have reach (i : ℕ) (hi : i < c.length) :
-        (Atom.gaifman (L := wordLanguage P {.succ}) (Atom.diagram (WordModel ℓ c))).Reachable
+        (Atom.gaifman (Atom.positiveDiagram (wordLanguage P {.succ}) (WordModel ℓ c))).Reachable
           ⟨0, hpos⟩ ⟨i, hi⟩ := by
       induction i with
       | zero => rfl
@@ -430,7 +432,8 @@ into it. -/
 theorem succDiagram_occurs_iff_nonempty_hom {k : ℕ} (hc : c.length ≤ k)
     {N : Type*} [(wordLanguage P {.succ}).Structure N] :
     (succDiagram ℓ c hc).Occurs N ↔ Nonempty (WordModel ℓ c →[wordLanguage P {.succ}] N) :=
-  ⟨fun ⟨v, hv⟩ ↦ ⟨Atom.diagramHomEquiv.symm ⟨v, hv⟩⟩, fun ⟨φ⟩ ↦ ⟨_, (Atom.diagramHomEquiv φ).2⟩⟩
+  Set.nonempty_coe_sort.symm.trans
+    (Atom.positiveDiagramHomEquiv (M := WordModel ℓ c)).nonempty_congr.symm
 
 /-- The successor diagram of a word occurs exactly in the words with an infix whose positions
 carry its labels, position by position. -/

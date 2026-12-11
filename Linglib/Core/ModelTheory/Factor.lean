@@ -33,6 +33,8 @@ form a lower set in it.
   structure maps homomorphically into the structure.
 * `FirstOrder.Language.factors_mono`: a homomorphism carries the factors of its domain to
   factors of its codomain.
+* `FirstOrder.Language.Factor.le_iff_forall_occurs`: one factor is a subfactor of another exactly
+  when it occurs in every structure the other occurs in.
 * `FirstOrder.Language.isLowerSet_factors`: the factors of a structure are closed under
   subfactors.
 
@@ -107,6 +109,12 @@ theorem Occurs.of_le (h : f ≤ g) (hg : g.Occurs M) : f.Occurs M :=
   let ⟨φ⟩ := h
   let ⟨ψ⟩ := occurs_iff_nonempty_hom.1 hg
   occurs_iff_nonempty_hom.2 ⟨ψ.comp φ⟩
+
+/-- One factor is a subfactor of another exactly when it occurs in every structure the other
+occurs in. -/
+theorem le_iff_forall_occurs :
+    f ≤ g ↔ ∀ (M : Type) [L.Structure M], g.Occurs M → f.Occurs M :=
+  ⟨fun h _ _ ↦ .of_le h, fun h ↦ le_iff_occurs.2 (h _ (le_iff_occurs.1 le_rfl))⟩
 
 end Order
 
