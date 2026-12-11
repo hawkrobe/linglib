@@ -29,8 +29,8 @@ root at its insertion site by the Subset Principle over the Hiaki vocabulary. Th
 off the clause, as the root's own features with those of its sisters below: the internal argument
 is merged as the root's sister and the external argument as the specifier of Voice, so the site
 holds the root's index and the number of the internal argument alone.
-`run_isProperlySuppletive` and `cahoot_interp_gap` are the two flanks. Since [a root's form depends on its internal argument
-alone](##dependsOn_spellout), [suppletion is conditioned ergatively](##isErgative_conditions), an
+`run_isProperlySuppletive` and `cahoot_interp_gap` are the two flanks. Since [a root's form
+depends on its internal argument alone](##dependsOn_spellout), [suppletion is conditioned ergatively](##isErgative_conditions), an
 ergative–absolutive pattern in a nominative–accusative language that
 [agreement does not follow](##suppletion_not_agreement), and [the suppletive intransitives are
 unaccusative](##eq_internal_of_spellout_ne).
