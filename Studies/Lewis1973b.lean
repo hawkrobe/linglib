@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Modality.ComparativePossibility
+public import Linglib.Logic.Modal.ComparativePossibility
 public import Linglib.Core.Order.Filter.Ultrafilter
 public import Linglib.Core.Order.OfLowerSets.Lattice
 public import Studies.Stalnaker1968

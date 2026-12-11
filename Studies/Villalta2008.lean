@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Embedding.Preference.Conditional
-public import Linglib.Semantics.Modality.ComparativePossibility
+public import Linglib.Logic.Modal.ComparativePossibility
 public import Linglib.Semantics.Degree.Cresswell
 public import Linglib.Semantics.Degree.Superlative
 public import Linglib.Logic.Trivalent.Proposition

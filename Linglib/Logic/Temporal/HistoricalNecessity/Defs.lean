@@ -8,7 +8,7 @@ module
 public import Mathlib.Order.Setoid.Basic
 public import Mathlib.Order.Monotone.Defs
 public import Linglib.Logic.Modal.Basic
-public import Linglib.Logic.Modal.Index
+public import Linglib.Logic.Modal.Index.Basic
 
 /-!
 # Tense and historical necessity: frames, language and satisfaction

@@ -3,7 +3,7 @@ module
 public import Linglib.Logic.ComparativeProbability.Patterns
 public import Linglib.Logic.ComparativeProbability.Induced
 public import Linglib.Logic.Nonmonotonic.Plausibility
-public import Linglib.Semantics.Modality.ComparativePossibility
+public import Linglib.Logic.Modal.ComparativePossibility
 public import Mathlib.Data.Fintype.Pigeonhole
 public import Mathlib.Data.Set.Card
 public import Mathlib.Data.Set.Finite.Basic

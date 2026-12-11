@@ -7,7 +7,7 @@ public import Linglib.Languages.English.Nouns
 public import Linglib.Morphology.Inflection.Paradigm.Morphome
 public import Linglib.Morphology.Word.Agree
 public import Linglib.Morphology.Word.Features
-public import Linglib.Semantics.Modality.Typology
+public import Linglib.Semantics.Modality.ModalItem
 public import Linglib.Syntax.Agreement.Target
 public import Linglib.Syntax.Category.Auxiliary.Basic
 public import Linglib.Syntax.Feature.Number.Basic

@@ -9,7 +9,7 @@ public import Mathlib.Data.List.Sublists
 public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Morphology.Word.Features
 public import Linglib.Semantics.Evidentiality.Term
-public import Linglib.Semantics.Modality.Typology
+public import Linglib.Semantics.Modality.ModalItem
 public import Linglib.Syntax.Category.Verb.Tense
 
 /-!

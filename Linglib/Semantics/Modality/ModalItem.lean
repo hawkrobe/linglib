@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Modality.QuantificationalForce
+public import Linglib.Semantics.Modality.ForceFlavor
 
 /-!
 # Modal items

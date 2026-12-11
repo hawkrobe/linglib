@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Modal.Definability
-public import Linglib.Logic.Modal.Index
+public import Linglib.Logic.Modal.Index.Basic
 public import Linglib.Semantics.Aspect.Viewpoint.Basic
 public import Linglib.Semantics.Modality.ForceFlavor
 public import Linglib.Semantics.Reference.Context.Basic
