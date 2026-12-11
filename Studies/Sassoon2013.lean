@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Aggregation.Rules
+public import Linglib.Logic.Aggregation.Rules
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Syntax.Category.Adjective.Basic
 public import Linglib.Data.Examples.Sassoon2013
@@ -186,8 +186,9 @@ variable [Field K] [IsStrictOrderedRing K]
 -- p. 369: *healthier on average* is weaker than *healthier in every respect*
 theorem comparative_every_le_utilitarian [Nonempty ι] :
     (comparative Det.every .univ : Rule ι O K) ≤ fun v ↦ AsymmRel (utilitarian 1 v) :=
-  fun v x y h ↦ utilitarian_weakPareto 1 (fun _ ↦ zero_le_one) ⟨Classical.arbitrary ι, one_pos⟩
-    v x y fun i ↦ h (Set.mem_univ i)
+  fun v x y h ↦ utilitarian_weakPareto 1
+    (Pi.lt_def.2 ⟨fun _ ↦ zero_le_one, Classical.arbitrary ι, one_pos⟩) v x y
+    fun i ↦ h (Set.mem_univ i)
 
 -- p. 369: *worse on average* is stronger than *worse in some respect*
 theorem utilitarian_le_comparative_some :

@@ -5,22 +5,40 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Order.Comparable
 public import Linglib.Core.LinearAlgebra.Matrix.DotProduct
-public import Linglib.Semantics.Aggregation.Basic
+public import Linglib.Logic.Aggregation.Basic
 
 /-!
 # Classical aggregation rules
 
-This file defines six classical aggregation rules, each ranking objects by a relation on their
-vectors of values, and the conditions they meet or fail. Majority rule, after May, meets every
-Arrow condition except weak-ordering outputs. The Pareto rule, after Weymark, is a quasi-ordering
-that leaves every trade-off incomparable, and Sen's Pareto extension rule makes those
-incomparabilities indifferences. The utilitarian rule and the maximin rule each meet Arrow's
-conditions once values are comparable across individuals, the first [with a common
-unit](##Aggregation.utilitarian_arrovian_cardinalUnit) and the second [with a common ordinal
-scale](##Aggregation.maximin_arrovian_ordinalLevel); the Cobb–Douglas rule, after Tsui and
-Weymark, is ratio-scale invariant on non-negative profiles. The Pareto rule is [the infimum of the
-utilitarian rules with positive weights](##Aggregation.paretoRule_eq_iInf_utilitarian) and the
-Pareto extension rule their supremum, by the self-duality of the nonnegative orthant.
+This file defines six classical aggregation rules and proves which conditions each one meets.
+Each rule ranks objects by a relation on their vectors of values, so each condition is checked
+on that relation. Majority rule compares the number of individuals on either side. The Pareto rule
+is the product order `v y ≤ v x`, and Sen's Pareto extension rule `¬ v x < v y` makes its
+incomparabilities indifferences. The utilitarian rule compares weighted sums `c ⬝ᵥ v x`, the
+maximin rule lowest values, and the Cobb–Douglas rule weighted geometric products.
+
+## Main definitions
+
+* `Aggregation.majority`: majority rule.
+* `Aggregation.paretoRule`, `Aggregation.paretoExtension`: the Pareto rule and Sen's Pareto
+  extension rule.
+* `Aggregation.utilitarian`: the utilitarian rule with weights `c`.
+* `Aggregation.maximin`: the maximin rule.
+* `Aggregation.cobbDouglas`: the Cobb–Douglas rule with exponents `c`.
+
+## Main results
+
+* `Aggregation.weakPareto_utilitarian_iff`, `Aggregation.isDictator_utilitarian_iff`: the
+  utilitarian rule satisfies weak Pareto exactly when `0 < c`, and `i` is its dictator exactly when
+  `i` alone has weight.
+* `Aggregation.ratioInvariant_utilitarian_iff`: the utilitarian rule is invariant under a change
+  of unit for each individual exactly when at most one individual has weight.
+* `Aggregation.utilitarian_arrovian_cardinalUnit`, `Aggregation.maximin_arrovian_ordinalLevel`:
+  the utilitarian rule meets Arrow's conditions with a common unit, and the maximin rule with a
+  common ordinal scale.
+* `Aggregation.paretoRule_eq_iInf_utilitarian`, `Aggregation.paretoExtension_eq_iSup_utilitarian`:
+  the Pareto rule is the infimum of the utilitarian rules with positive weights and the Pareto
+  extension rule their supremum.
 
 ## References
 
@@ -71,41 +89,17 @@ theorem majority_paretoIndifferent : ParetoIndifferent (majority : Rule ι α K)
   paretoIndifferent_ofRel fun _ ↦ le_rfl
 
 theorem majority_ordinalInvariant : Invariant (ordinal ι K) (majority : Rule ι α K) :=
-  invariant_ofRel fun f _ ↦ by
-    funext p q
-    simp only [Order.Preimage, Pi.smul_apply', RelEmbedding.smul_def, OrderEmbedding.le_iff_le]
+  invariant_ofRel fun f _ p q ↦ by
+    simp only [Pi.smul_apply', RelEmbedding.smul_def, OrderEmbedding.le_iff_le]
 
 theorem majority_anonymous : Anonymous (majority : Rule ι α K) :=
-  anonymous_ofRel fun σ ↦ funext₂ fun p q ↦ by
-    have h : ∀ p q : ι → K, #{i | p (σ i) ≤ q (σ i)} = #{i | p i ≤ q i} :=
-      fun p q ↦ card_equiv σ (by simp)
-    simp only [Order.Preimage, comp_apply, h]
+  anonymous_ofRel fun σ p q ↦ by
+    have h (p q : ι → K) : #{i | p (σ i) ≤ q (σ i)} = #{i | p i ≤ q i} := card_equiv σ (by simp)
+    simp only [comp_apply, h]
 
 theorem majority_nonDictatorial [Nontrivial ι] [Nontrivial α] [Nontrivial K] :
-    NonDictatorial (majority : Rule ι α K) := by
-  intro i hi
-  obtain ⟨j, hj⟩ := exists_ne i
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne α
-  obtain ⟨k, k', hk⟩ : ∃ k k' : K, k < k' := by
-    obtain ⟨k, k', h⟩ := exists_pair_ne K
-    exact h.lt_or_gt.elim (fun h ↦ ⟨k, k', h⟩) (fun h ↦ ⟨k', k, h⟩)
-  classical
-  let v : Profile ι α K := fun z l ↦ if (z = x ∧ l = i) ∨ (z = y ∧ l = j) then k' else k
-  have hv : v y i < v x i := by simp [v, hxy.symm, hj.symm, hk]
-  have e₁ : ({l | v x l ≤ v y l} : Finset ι) = univ.erase i := by
-    rw [← filter_ne']
-    refine filter_congr fun l _ ↦ ?_
-    by_cases hl : l = i <;> by_cases hl' : l = j <;>
-      simp [v, hl, hl', hxy, hxy.symm, hj, hj.symm, hk.le, hk.not_ge]
-  have e₂ : ({l | v y l ≤ v x l} : Finset ι) = univ.erase j := by
-    rw [← filter_ne']
-    refine filter_congr fun l _ ↦ ?_
-    by_cases hl : l = i <;> by_cases hl' : l = j <;>
-      simp [v, hl, hl', hxy, hxy.symm, hj, hj.symm, hk.le, hk.not_ge]
-  have hcard : #(univ.erase i) = #(univ.erase j) := by
-    rw [card_erase_of_mem (mem_univ _), card_erase_of_mem (mem_univ _)]
-  have := hi v x y hv
-  simp only [AsymmRel, majority_apply, e₁, e₂, hcard, le_refl, not_true, and_false] at this
+    NonDictatorial (majority : Rule ι α K) :=
+  majority_anonymous.nonDictatorial
 
 end Majority
 
@@ -150,8 +144,7 @@ theorem paretoRule_independent : Independent (paretoRule : Rule ι α K) :=
   independent_ofRel _
 
 theorem paretoRule_anonymous : Anonymous (paretoRule : Rule ι α K) :=
-  anonymous_ofRel fun σ ↦ funext₂ fun p q ↦ propext
-    ⟨fun h i ↦ by simpa using h (σ.symm i), fun h i ↦ h _⟩
+  anonymous_ofRel fun σ _ _ ↦ ⟨fun h i ↦ by simpa using h (σ.symm i), fun h i ↦ h _⟩
 
 theorem paretoRule_incomparable {i j : ι} (hi : v y i < v x i) (hj : v x j < v y j) :
     IncompRel (paretoRule v) x y :=
@@ -164,9 +157,8 @@ section Linear
 variable [LinearOrder K]
 
 theorem paretoRule_ordinalInvariant : Invariant (ordinal ι K) (paretoRule : Rule ι α K) :=
-  invariant_ofRel fun f _ ↦ by
-    funext p q
-    simp only [Order.Preimage, ge_iff_le, Pi.le_def, Pi.smul_apply', RelEmbedding.smul_def,
+  invariant_ofRel fun f _ p q ↦ by
+    simp only [ge_iff_le, Pi.le_def, Pi.smul_apply', RelEmbedding.smul_def,
       OrderEmbedding.le_iff_le]
 
 variable [Nontrivial ι] [Nontrivial K]
@@ -189,10 +181,8 @@ theorem not_completeValued_paretoRule : ¬ CompleteValued (paretoRule : Rule ι 
   let ⟨v, _, hv⟩ := exists_incompRel_paretoRule (K := K) hxy (Classical.arbitrary ι)
   hv.1 (((h v).total x y).resolve_right hv.2)
 
-theorem paretoRule_nonDictatorial : NonDictatorial (paretoRule : Rule ι α K) := fun i hi ↦
-  let ⟨x, y, hxy⟩ := exists_pair_ne α
-  let ⟨v, hv, h⟩ := exists_incompRel_paretoRule (K := K) hxy i
-  h.1 (hi v x y hv).1
+theorem paretoRule_nonDictatorial : NonDictatorial (paretoRule : Rule ι α K) :=
+  paretoRule_anonymous.nonDictatorial
 
 end Linear
 
@@ -219,97 +209,112 @@ theorem utilitarian_paretoIndifferent : ParetoIndifferent (utilitarian c : Rule 
 theorem utilitarian_independent : Independent (utilitarian c : Rule ι α K) :=
   independent_ofRel _
 
-/-- Weighting a single individual makes it a dictator. -/
-theorem isDictator_utilitarian_single [DecidableEq ι] (i : ι) :
-    IsDictator (utilitarian (Pi.single i 1) : Rule ι α K) i := fun v x y h ↦ by
-  simp only [AsymmRel, utilitarian_apply, single_dotProduct, one_mul]
-  exact ⟨h.le, h.not_ge⟩
-
 variable [IsStrictOrderedRing K]
 
-theorem utilitarian_weakPareto (hc : ∀ i, 0 ≤ c i) (hpos : ∃ i, 0 < c i) :
-    WeakPareto (utilitarian c : Rule ι α K) := by
+theorem utilitarian_weakPareto (hc : 0 < c) : WeakPareto (utilitarian c : Rule ι α K) := by
   intro v x y h
-  obtain ⟨i, hi⟩ := hpos
+  obtain ⟨hc, i, hi⟩ := Pi.lt_def.1 hc
   have := dotProduct_lt_dotProduct_of_nonneg_left (fun j ↦ (h j).le) hc ⟨i, hi, h i⟩
   exact ⟨this.le, this.not_ge⟩
 
 theorem utilitarian_cardinalUnitInvariant :
     Invariant (cardinalUnit ι K) (utilitarian c : Rule ι α K) := by
   refine invariant_ofRel ?_
-  rintro f ⟨s, hs, b, hf⟩
-  have key : ∀ p : ι → K, f • p = s • p + b := fun p ↦ funext fun i ↦ by simp [hf]
-  funext p q
+  rintro f ⟨s, hs, b, hf⟩ p q
+  have key (p : ι → K) : f • p = s • p + b := funext fun i ↦ by simp [hf]
   simp only [Order.Preimage, ge_iff_le, key, dotProduct_add, dotProduct_smul, smul_eq_mul,
     add_le_add_iff_right, mul_le_mul_iff_of_pos_left hs]
 
-theorem utilitarian_nonDictatorial [Nontrivial α] (h₂ : ∀ i, ∃ j, j ≠ i ∧ 0 < c j) :
-    NonDictatorial (utilitarian c : Rule ι α K) := by
-  intro i hi
-  obtain ⟨j, hji, hj⟩ := h₂ i
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne α
+section Nontrivial
+
+variable [Nontrivial α]
+
+/-- The utilitarian rule satisfies weak Pareto exactly when its weights are nonnegative and not
+all zero. -/
+theorem weakPareto_utilitarian_iff : WeakPareto (utilitarian c : Rule ι α K) ↔ 0 < c := by
+  refine ⟨fun h ↦ ?_, utilitarian_weakPareto c⟩
+  rw [utilitarian, weakPareto_ofRel_iff] at h
+  have key (w : ι → K) (hw : ∀ i, 0 < w i) : 0 < w ⬝ᵥ c := by
+    simpa [dotProduct_comm c] using not_le.1 (h w 0 hw).2
+  refine lt_of_le_of_ne (le_iff_forall_pos_dotProduct_le.2 fun w hw ↦ ?_) ?_
+  · simpa using (key w hw).le
+  · rintro rfl
+    simpa using key 1 fun _ ↦ one_pos
+
+/-- An individual is a dictator of the utilitarian rule exactly when it alone has weight, and that
+weight is positive. -/
+theorem isDictator_utilitarian_iff {i : ι} :
+    IsDictator (utilitarian c : Rule ι α K) i ↔ 0 < c i ∧ ∀ j ≠ i, c j = 0 := by
+  rw [utilitarian, isDictator_ofRel_iff]
   classical
-  let v : Profile ι α K := fun z ↦
-    if z = x then Pi.single i (c j) else if z = y then Pi.single j (c i + c j) else 0
-  have hv : v y i < v x i := by simp [v, hxy.symm, hji.symm, hj]
-  have hx : c ⬝ᵥ v x = c i * c j := by simp [v]
-  have hy : c ⬝ᵥ v y = c j * (c i + c j) := by simp [v, hxy.symm]
-  have := (hi v x y hv).1
-  simp only [utilitarian_apply, hx, hy, mul_add, mul_comm (c j) (c i)] at this
-  exact (lt_add_of_pos_right _ (mul_pos hj hj)).not_ge this
+  refine ⟨fun h ↦ ⟨?_, fun j hj ↦ ?_⟩, fun ⟨hi, h⟩ p q hpq ↦ ?_⟩
+  · simpa using (h (Pi.single i 1) 0 (by simp)).2
+  · by_contra hcj
+    refine (h (Pi.single i 1 + Pi.single j (-c i / c j)) 0 (by simp [hj.symm])).2 ?_
+    simp [dotProduct_add, mul_div_cancel₀ _ hcj]
+  · have key (p : ι → K) : c ⬝ᵥ p = c i * p i :=
+      Finset.sum_eq_single i (fun j _ hj ↦ by simp [h j hj]) (by simp)
+    simpa [Order.Preimage, key, hi] using ⟨hpq.le, hpq⟩
+
+theorem utilitarian_nonDictatorial (h : ∀ i, ∃ j, j ≠ i ∧ c j ≠ 0) :
+    NonDictatorial (utilitarian c : Rule ι α K) := fun i hi ↦
+  let ⟨j, hji, hj⟩ := h i
+  hj (((isDictator_utilitarian_iff c).1 hi).2 j hji)
+
+end Nontrivial
 
 /-- With positive weights on two or more individuals the utilitarian rule meets Arrow's conditions
 with cardinal unit comparability in place of ordinal non-comparability ([sen-1970]). -/
 theorem utilitarian_arrovian_cardinalUnit [Nontrivial ι] [Nontrivial α] (hc : ∀ i, 0 < c i) :
     Arrovian (cardinalUnit ι K) (utilitarian c : Rule ι α K) :=
   ⟨utilitarian_cardinalUnitInvariant c, utilitarian_weakOrderValued c,
-    utilitarian_weakPareto c (fun i ↦ (hc i).le) ⟨Classical.arbitrary ι, hc _⟩,
+    utilitarian_weakPareto c (Pi.lt_def.2 ⟨fun i ↦ (hc i).le, Classical.arbitrary ι, hc _⟩),
     utilitarian_independent c,
-    utilitarian_nonDictatorial c fun i ↦ let ⟨j, hj⟩ := exists_ne i; ⟨j, hj, hc j⟩⟩
+    utilitarian_nonDictatorial c fun i ↦ let ⟨j, hj⟩ := exists_ne i; ⟨j, hj, (hc j).ne'⟩⟩
 
-theorem not_weakPareto_utilitarian_zero [Nontrivial α] :
-    ¬ WeakPareto (utilitarian 0 : Rule ι α K) := by
-  intro h
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne α
+section Nontrivial
+
+variable [Nontrivial α]
+
+/-- The utilitarian rule is invariant under a change of unit for each individual exactly when at
+most one individual has weight. -/
+theorem ratioInvariant_utilitarian_iff :
+    Invariant (ratio ι K) (utilitarian c : Rule ι α K) ↔ (support c).Subsingleton := by
+  rw [utilitarian, invariant_ofRel_iff]
   classical
-  exact (h (fun z _ ↦ if z = x then 1 else 0) x y fun _ ↦ by simp [hxy.symm]).2 (by simp)
-
-theorem not_ratioInvariant_utilitarian [Nontrivial α] {i j : ι} (hij : i ≠ j) (hi : 0 < c i)
-    (hj : 0 < c j) : ¬ Invariant (ratio ι K) (utilitarian c : Rule ι α K) := by
-  intro h
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne α
-  classical
-  let v : Profile ι α K := fun z ↦
-    if z = x then Pi.single i (c j) else if z = y then Pi.single j (c i) else 0
-  obtain ⟨e, he⟩ : ∃ e : K ↪o K, ∀ t, e t = 2 * t :=
-    ⟨OrderEmbedding.ofStrictMono (2 * ·) fun _ _ h ↦ mul_lt_mul_of_pos_left h two_pos,
-      fun _ ↦ rfl⟩
-  let f : ι → K ↪o K := fun l ↦ if l = j then e else RelEmbedding.refl _
-  have hf : f ∈ ratio ι K := mem_ratio.2 fun l ↦ ⟨if l = j then 2 else 1,
-    by split_ifs <;> norm_num, fun t ↦ by simp only [f]; split_ifs <;> simp [he]⟩
-  have hx : f • v x = Pi.single i (c j) := funext fun l ↦ by
-    simp only [Pi.smul_apply', RelEmbedding.smul_def, v, f, ite_true, Pi.single_apply]
-    split_ifs <;> simp_all
-  have hy : f • v y = Pi.single j (2 * c i) := funext fun l ↦ by
-    simp only [Pi.smul_apply', RelEmbedding.smul_def, v, f, hxy.symm, ite_false, ite_true,
-      Pi.single_apply]
-    split_ifs <;> simp_all
-  have := congrFun (congrFun (h _ hf v) x) y
-  simp only [utilitarian_apply, Pi.smul_apply, hx, hy, eq_iff_iff] at this
-  simp only [v, ite_true, hxy.symm, ite_false, dotProduct_single, mul_comm (c j) (c i)] at this
-  have hpos := mul_pos hi hj
-  exact (this.2 le_rfl).not_gt (by linarith)
-
-theorem not_ordinalInvariant_utilitarian [Nontrivial α] {i j : ι} (hij : i ≠ j) (hi : 0 < c i)
-    (hj : 0 < c j) : ¬ Invariant (ordinal ι K) (utilitarian c : Rule ι α K) :=
-  fun h ↦ not_ratioInvariant_utilitarian c hij hi hj (h.mono (subset_ordinal _))
+  refine ⟨fun h i hi j hj ↦ ?_, fun hc f hf p q ↦ ?_⟩
+  · by_contra hij
+    let f : ι → K ↪o K := fun l ↦
+      if l = j then (OrderIso.mulLeft₀ 2 two_pos).toOrderEmbedding else .refl _
+    have hf : f ∈ ratio ι K := mem_ratio.2 fun l ↦ ⟨if l = j then 2 else 1,
+      by split_ifs <;> norm_num, fun t ↦ by simp only [f]; split_ifs <;> simp⟩
+    have hx : f • (Pi.single i (c j) : ι → K) = Pi.single i (c j) := funext fun l ↦ by
+      simp only [Pi.smul_apply', RelEmbedding.smul_def, f, Pi.single_apply]
+      split_ifs <;> simp_all
+    have hy : f • (Pi.single j (c i) : ι → K) = Pi.single j (2 * c i) := funext fun l ↦ by
+      simp only [Pi.smul_apply', RelEmbedding.smul_def, f, Pi.single_apply]
+      split_ifs <;> simp_all
+    have h₁ := (h f hf (Pi.single i (c j)) (Pi.single j (c i))).2 (by simp [mul_comm])
+    have h₂ := (h f hf (Pi.single j (c i)) (Pi.single i (c j))).2 (by simp [mul_comm])
+    simp only [Order.Preimage, hx, hy, dotProduct_single, ge_iff_le] at h₁ h₂
+    exact mul_ne_zero hi hj (by linarith)
+  · choose s hs hfs using mem_ratio.1 hf
+    have hsmul (p : ι → K) : f • p = s * p := funext fun l ↦ by simp [hfs]
+    rcases hc.eq_empty_or_singleton with h0 | ⟨i, hi⟩
+    · simp [support_eq_empty_iff.1 h0]
+    · have key (p : ι → K) : c ⬝ᵥ p = c i * p i :=
+        Finset.sum_eq_single i (fun j _ hj ↦ by
+          have : j ∉ support c := by simp [hi, hj]
+          simp [notMem_support.1 this]) (by simp)
+      simp only [Order.Preimage, ge_iff_le, key, hsmul, Pi.mul_apply, mul_left_comm (c i),
+        mul_le_mul_iff_of_pos_left (hs i)]
 
 /-- The utilitarian rule needs differences of values: a strictly increasing map applied to every
 individual alike already changes it. -/
-theorem not_ordinalLevelInvariant_utilitarian [Nontrivial α] {i j : ι} (hij : i ≠ j) (hi : 0 < c i)
+theorem not_ordinalLevelInvariant_utilitarian {i j : ι} (hij : i ≠ j) (hi : 0 < c i)
     (hj : 0 < c j) : ¬ Invariant (ordinalLevel ι K) (utilitarian c : Rule ι α K) := by
+  rw [utilitarian, invariant_ofRel_iff]
   intro h
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne α
   obtain ⟨u, hu₀, hu₁, hu₂⟩ : ∃ u : K ↪o K,
       u 0 = 0 ∧ u (-c j) = -c j ∧ u (c i) = 2 * c i :=
     ⟨OrderEmbedding.ofStrictMono (fun t ↦ max t (2 * t)) fun s t hst ↦
@@ -317,22 +322,20 @@ theorem not_ordinalLevelInvariant_utilitarian [Nontrivial α] {i j : ι} (hij : 
         ((mul_lt_mul_of_pos_left hst two_pos).trans_le (le_max_right _ _)), by simp,
       max_eq_left (by linarith), max_eq_right (by linarith)⟩
   classical
-  let v : Profile ι α K := fun z ↦
-    if z = x then Pi.single i (-c j) + Pi.single j (c i) else 0
-  have hx : const ι u • v x = Pi.single i (-c j) + Pi.single j (2 * c i) :=
-    funext fun l ↦ by
-      by_cases h₁ : l = i
-      · subst h₁; simp [v, hij, hu₁]
-      · by_cases h₂ : l = j
-        · subst h₂; simp [v, h₁, hu₂]
-        · simp [v, h₁, h₂, hu₀]
-  have hy : const ι u • v y = 0 := funext fun l ↦ by
-    simp [v, hxy.symm, hu₀]
-  have := (congrFun₂ (h _ ⟨u, rfl⟩ v) y x).mpr (by simp [v, hxy.symm, mul_comm])
-  simp only [utilitarian_apply, Pi.smul_apply] at this
-  rw [hx, hy] at this
-  simp only [dotProduct_add, dotProduct_single, dotProduct_zero] at this
+  have hq : const ι u • (Pi.single i (-c j) + Pi.single j (c i) : ι → K) =
+      Pi.single i (-c j) + Pi.single j (2 * c i) := funext fun l ↦ by
+    by_cases h₁ : l = i
+    · subst h₁; simp [hij, hu₁]
+    · by_cases h₂ : l = j
+      · subst h₂; simp [h₁, hu₂]
+      · simp [h₁, h₂, hu₀]
+  have h0 : const ι u • (0 : ι → K) = 0 := funext fun l ↦ by simp [hu₀]
+  have := (h _ ⟨u, rfl⟩ 0 (Pi.single i (-c j) + Pi.single j (c i))).2 (by simp [mul_comm])
+  simp only [Order.Preimage, hq, h0, dotProduct_add, dotProduct_single, dotProduct_zero,
+    ge_iff_le] at this
   nlinarith [mul_pos hi hj]
+
+end Nontrivial
 
 omit c
 
@@ -386,11 +389,10 @@ theorem maximin_apply :
 map moves every lowest value alike. -/
 theorem maximin_ordinalLevelInvariant : Invariant (ordinalLevel ι K) (maximin : Rule ι α K) := by
   refine invariant_ofRel ?_
-  rintro _ ⟨u, rfl⟩
+  rintro _ ⟨u, rfl⟩ p q
   have key (p : ι → K) :
       univ.inf' univ_nonempty (const ι u • p) = u (univ.inf' univ_nonempty p) :=
     (apply_inf'_eq_inf'_comp univ_nonempty u fun a b ↦ u.monotone.map_min).symm
-  funext p q
   simp only [Order.Preimage, ge_iff_le, key, u.le_iff_le]
 
 theorem maximin_weakOrderValued : WeakOrderValued (maximin : Rule ι α K) :=
@@ -405,23 +407,16 @@ theorem maximin_weakPareto : WeakPareto (maximin : Rule ι α K) := by
     (lt_inf'_iff _).2 fun i _ ↦ (inf'_le _ (mem_univ i)).trans_lt (h i)
   exact ⟨this.le, this.not_ge⟩
 
-theorem maximin_nonDictatorial [Nontrivial ι] [Nontrivial α] [Nontrivial K] :
-    NonDictatorial (maximin : Rule ι α K) := by
-  intro i hi
-  obtain ⟨j, hj⟩ := exists_ne i
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne α
-  obtain ⟨k, k', hk⟩ := exists_pair_lt K
-  classical
-  let v : Profile ι α K := fun z l ↦ if z = x ∧ l = i then k' else k
-  refine (hi v x y (by simp [v, hxy.symm, hk])).2 ?_
-  exact (inf'_le _ (mem_univ j)).trans (le_inf' _ _ fun l _ ↦ by simp [v, hj, hxy.symm])
-
 theorem maximin_anonymous : Anonymous (maximin : Rule ι α K) :=
-  anonymous_ofRel fun σ ↦ funext₂ fun p q ↦ by
+  anonymous_ofRel fun σ p q ↦ by
     have key (p : ι → K) : univ.inf' univ_nonempty (p ∘ σ) = univ.inf' univ_nonempty p :=
       le_antisymm (le_inf' _ _ fun i _ ↦ by simpa using inf'_le (p ∘ σ) (mem_univ (σ.symm i)))
         (le_inf' _ _ fun i _ ↦ inf'_le p (mem_univ (σ i)))
     simp only [Order.Preimage, key]
+
+theorem maximin_nonDictatorial [Nontrivial ι] [Nontrivial α] [Nontrivial K] :
+    NonDictatorial (maximin : Rule ι α K) :=
+  maximin_anonymous.nonDictatorial
 
 /-- With two or more individuals the maximin rule meets Arrow's conditions with ordinal level
 comparability in place of ordinal non-comparability ([sen-1970]). -/

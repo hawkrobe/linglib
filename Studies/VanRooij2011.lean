@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Aggregation.Rules
+public import Linglib.Logic.Aggregation.Rules
 public import Linglib.Semantics.Degree.Measurement
 public import Linglib.Semantics.Degree.UniversalScale
 public import Linglib.Logic.MeasurementTheory.Extensive
