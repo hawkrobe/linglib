@@ -4,6 +4,7 @@ public import Mathlib.Data.Set.Insert
 public import Mathlib.Order.Heyting.Basic
 public import Mathlib.Order.Hom.BoundedLattice
 public import Linglib.Logic.Consequence.Basic
+public import Linglib.Semantics.Dynamic.Consequence
 
 /-!
 # Domain semantics
@@ -25,6 +26,7 @@ $\Diamond\varphi$ still does not entail $\varphi$.
 * `DomainSemantics.Sentence`: a function of an information state and a world.
 * `DomainSemantics.Sentence.might`, `DomainSemantics.Sentence.must`: the epistemic modals.
 * `DomainSemantics.Sentence.AcceptedIn`: acceptance of a sentence by an information state.
+* `DomainSemantics.Sentence.update`: the update of a state with a sentence.
 * `DomainSemantics.StandardConsequence`, `DomainSemantics.DiagonalConsequence`,
   `DomainSemantics.InformationalConsequence`: the three consequence relations.
 
@@ -37,6 +39,13 @@ $\Diamond\varphi$ still does not entail $\varphi$.
 * `DomainSemantics.StandardConsequence.diagonalConsequence`,
   `DomainSemantics.DiagonalConsequence.informationalConsequence`: the three relations form a
   chain.
+* `DomainSemantics.informationalConsequence_iff_standardConsequence_must`: informational
+  consequence is standard consequence between the *must* of the premises and of the conclusion.
+* `DomainSemantics.Sentence.isFixedPt_update_iff`,
+  `DomainSemantics.informationalConsequence_iff_preservesAcceptance`: the accepting states are
+  the fixed points of the update that keeps the worlds verifying the sentence, so informational
+  consequence is the third validity of update semantics; the updates of *might* and *must* are
+  the tests of that semantics.
 * `DomainSemantics.diagonalConsequence_might`,
   `DomainSemantics.standardConsequence_ofProp_might_iff`: $\varphi$ diagonally entails *might
   $\varphi$*, and a proposition entails its own possibility standardly only when it is empty.
@@ -61,6 +70,7 @@ $\Diamond\varphi$ still does not entail $\varphi$.
 ## References
 
 * [yalcin-2007]
+* [veltman-1996]
 -/
 
 @[expose] public section
@@ -124,6 +134,26 @@ theorem acceptedIn_might_iff : φ.might.AcceptedIn s ↔ s = ∅ ∨ ∃ w ∈ s
   · simp
   · exact ⟨fun h ↦ .inr (h w hw), fun h _ _ ↦ h.resolve_left (Set.nonempty_iff_ne_empty.1 ⟨w, hw⟩)⟩
 
+/-! ### The update of a sentence -/
+
+/-- The update of a state with a sentence keeps the worlds at which the sentence is true relative
+to the state. -/
+def update : DynamicSemantics.CCP W := fun s ↦ {w ∈ s | φ s w}
+
+@[simp] theorem mem_update {w : W} : w ∈ φ.update s ↔ w ∈ s ∧ φ s w := .rfl
+
+/-- A state accepts a sentence exactly when updating with the sentence leaves it unchanged. -/
+theorem isFixedPt_update_iff : Function.IsFixedPt φ.update s ↔ φ.AcceptedIn s :=
+  Set.sep_eq_self_iff_mem_true
+
+theorem update_ofProp (p : Set W) : (ofProp p).update = DynamicSemantics.CCP.up p := rfl
+
+theorem update_might : φ.might.update = DynamicSemantics.CCP.might φ.update := rfl
+
+theorem update_must : φ.must.update = DynamicSemantics.CCP.must φ.update := by
+  ext s w
+  simp [update, must, DynamicSemantics.CCP.must, Set.sep_eq_self_iff_mem_true]
+
 end Sentence
 
 /-- An index pairs an information state with a world of evaluation. -/
@@ -184,6 +214,22 @@ so diagonal consequence is informational. -/
 theorem DiagonalConsequence.informationalConsequence (h : DiagonalConsequence Γ φ) :
     InformationalConsequence Γ φ :=
   fun s hs w hw ↦ h ⟨⟨s, w⟩, hw⟩ fun γ hγ ↦ hs γ hγ w hw
+
+/-- Informational consequence is standard consequence between the *must* of the premises and the
+*must* of the conclusion. -/
+theorem informationalConsequence_iff_standardConsequence_must :
+    InformationalConsequence Γ φ ↔ StandardConsequence (Sentence.must '' Γ) φ.must := by
+  refine ⟨fun h i hi ↦ h i.state fun γ hγ ↦ hi γ.must ⟨γ, hγ, rfl⟩, fun h s hs ↦ ?_⟩
+  rcases s.eq_empty_or_nonempty with rfl | ⟨w, -⟩
+  · exact φ.acceptedIn_empty
+  · exact h ⟨s, w⟩ (by rintro _ ⟨γ, hγ, rfl⟩; exact hs γ hγ)
+
+/-- Informational consequence is preservation of acceptance by the updates of the sentences. -/
+theorem informationalConsequence_iff_preservesAcceptance {ψs : List (Sentence W)} :
+    InformationalConsequence {ψ | ψ ∈ ψs} φ ↔
+      DynamicSemantics.PreservesAcceptance (ψs.map Sentence.update) φ.update := by
+  simp [InformationalConsequence, Entails, DynamicSemantics.PreservesAcceptance,
+    Sentence.isFixedPt_update_iff]
 
 /-! ### The three relations differ -/
 
