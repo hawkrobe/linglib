@@ -12,16 +12,26 @@ import Mathlib.Tactic.Linarith
 # Difference measurement
 
 Degrees whose differences can be added and compared, such as dates or temperatures, form a torsor of
-an ordered group, with no distinguished origin. A [measure](##MeasurementTheory.IsDifferenceMeasure)
-of them is a real-valued map under which one difference is at most another exactly when the measured
-differences are. When the differences are Archimedean [there is
-one](##MeasurementTheory.exists_isDifferenceMeasure), fixed by a unit and an origin. Two measures
-[differ by a positive affine map](##MeasurementTheory.exists_mem_positiveAffine_eq_comp), and [a
-positive affine map carries a measure to a measure](##MeasurementTheory.IsDifferenceMeasure.comp),
-so the positive affine maps are the changes of scale of difference measurement. The measured
-differences themselves [are
-proportional](##MeasurementTheory.IsDifferenceMeasure.exists_pos_forall_sub_eq), so their ratios do
-not depend on the measure.
+an ordered group, with no distinguished origin. A measure of them is a real-valued map under which
+one difference is at most another exactly when the measured differences are. The positive affine
+maps are the changes of scale of difference measurement, and the ratio of two measured differences
+does not depend on the measure.
+
+## Main definitions
+
+* `MeasurementTheory.IsDifferenceMeasure φ`: `φ a - φ b ≤ φ c - φ d` exactly when
+  `a -ᵥ b ≤ c -ᵥ d`.
+
+## Main results
+
+* `MeasurementTheory.exists_isDifferenceMeasure`: a torsor of an Archimedean ordered group has a
+  difference measure.
+* `MeasurementTheory.exists_mem_positiveAffine_eq_comp`: two difference measures differ by a
+  positive affine map.
+* `MeasurementTheory.IsDifferenceMeasure.comp`: a positive affine map carries a difference measure
+  to a difference measure.
+* `MeasurementTheory.IsDifferenceMeasure.sub_mul_sub_eq`: under two difference measures the
+  measured differences keep their ratios.
 
 ## Implementation notes
 
@@ -97,6 +107,13 @@ theorem exists_pos_forall_sub_eq (hφ : IsDifferenceMeasure φ) (hψ : IsDiffere
     hφ.toOrderAddMonoidHom_injective hψ.toOrderAddMonoidHom_injective
   exact ⟨c, hc, fun a b ↦ by
     rw [← toOrderAddMonoidHom_vsub hψ, ← toOrderAddMonoidHom_vsub hφ, h]⟩
+
+/-- Under two measures of the same differences the measured differences keep their ratios. -/
+theorem sub_mul_sub_eq (hφ : IsDifferenceMeasure φ) (hψ : IsDifferenceMeasure ψ) (a b c d : P) :
+    (ψ a - ψ b) * (φ c - φ d) = (φ a - φ b) * (ψ c - ψ d) := by
+  obtain ⟨k, -, h⟩ := hφ.exists_pos_forall_sub_eq hψ
+  rw [h a b, h c d]
+  ring
 
 omit [IsOrderedAddMonoid V] in
 /-- A positive affine map carries a difference measure to a difference measure. -/

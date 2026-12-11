@@ -11,10 +11,14 @@ public import Linglib.Logic.MeasurementTheory.Invariance
 Quantities that can be added and compared, such as lengths with their differences, form an ordered
 group, and a measure of them is an additive, order-preserving, injective map into the reals. An
 Archimedean ordered group has one (`Archimedean.exists_orderAddMonoidHom_real_injective`, Hölder's
-theorem), which fixes a unit. Two measures [differ by a
-similarity](##MeasurementTheory.exists_mem_similarity_eq_comp), and [a similarity carries a
-measure to a measure](##MeasurementTheory.exists_orderAddMonoidHom_eq_comp), so the similarities
-are the changes of scale of extensive measurement.
+theorem), which fixes a unit. The similarities are the changes of scale of extensive measurement.
+
+## Main results
+
+* `MeasurementTheory.exists_mem_similarity_eq_comp`: two additive measures of an ordered group
+  differ by a similarity.
+* `MeasurementTheory.exists_orderAddMonoidHom_eq_comp`: a similarity carries an additive measure to
+  an additive measure.
 
 ## Implementation notes
 
