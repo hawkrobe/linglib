@@ -13,17 +13,12 @@ modifier, with the argument as the complement of the categorizer. Head movement 
 into the complex head of the categorizer in the first configuration, and Direct Merge puts it
 there in the second configuration.
 
-We define the profile of a configuration as the complex head that contains the Root together
-with the labels of the terminals that may condition the Root. Under either attachment the lowest
-phrase that contains the Root is the phrase of the categorizer, so every node of that phrase may
-condition the Root, and the two attachments give the Root the same profile. The profile of a
-phrase does not change when the phrase is embedded, so the two profiles agree in every context,
-and every observable that is a function of the profile takes the same value on the two
-attachments. If the argument is instead the specifier of the categorizer, then the lowest phrase
-that contains the Root is the intermediate projection of the categorizer, which excludes the
-argument, whether the Root is the complement of the categorizer or its modifier. The nodes that
-may condition the Root therefore depend on where the argument is merged and not on how the Root
-is merged.
+Under either attachment the lowest phrase that contains the Root is the phrase of the
+categorizer, so every node of that phrase may condition the Root. If the argument is instead the
+specifier of the categorizer, then the lowest phrase that contains the Root is the intermediate
+projection of the categorizer, which excludes the argument, whether the Root is the complement of
+the categorizer or its modifier. The nodes that may condition the Root therefore depend on where
+the argument is merged and not on how the Root is merged.
 
 Pronominalization reads whether a phrase lies between the Root and another node: a proform of
 some category strands a node from the Root iff the node may not condition the Root. Under either
@@ -39,8 +34,6 @@ complement attachment and with the categorizer under the modifier attachment.
   Root and argument, and `Configuration.plug`, the configuration within a context.
 * `DistributedMorphology.RootCategorization.Attachment`: the Root merged as a complement or as a
   modifier.
-* `DistributedMorphology.RootCategorization.Configuration.profile`: the complex head containing
-  the Root with the labels local to it.
 * `DistributedMorphology.RootCategorization.selector`: the category of the head a node is merged
   with.
 
@@ -50,8 +43,6 @@ complement attachment and with the categorizer under the modifier attachment.
 * `mayCondition'_specifier_iff`, `mayCondition'_modifierSpecifier_iff`: with the argument in the
   specifier, the nodes that may condition the Root are those of the categorizer's intermediate
   projection, under either attachment.
-* `profile_plug_complement_eq_modifier`: the two attachments give the Root one profile, in every
-  context.
 * `not_strands_embed`, `strands_plug_complement_iff_modifier`: in every context no proform
   strands a node of the configuration from the Root, and a proform strands a node from the Root
   under one attachment iff it does under the other.
@@ -104,9 +95,6 @@ structure Lexicon (W : Type*) where
   arg : W
   /-- The categorizer is n, v or a. -/
   isCategorizer : x.IsCategorizer := by decide
-
-theorem Lexicon.x_ne_D (L : Lexicon W) : L.x ≠ .D := fun h ↦ by
-  simpa [h, Minimalist.Cat.IsCategorizer] using L.isCategorizer
 
 /-- The complex head of the categorizer with the Root adjoined to it. -/
 def complexHead (L : Lexicon W) : Tree Cat W :=
@@ -199,16 +187,6 @@ theorem isMarked_specifier (L : Lexicon W) : (specifier L).IsMarked := ⟨rfl, r
 theorem isMarked_modifierSpecifier (L : Lexicon W) (p : W) : (modifierSpecifier L p).IsMarked :=
   ⟨rfl, rfl⟩
 
-/-- The profile of a configuration is the complex head containing its Root together with the
-labels that may condition the Root. -/
-def profile (k : Configuration W) : Option (Tree Cat W) × Set (Cat × W) :=
-  (x0At k.tree k.root, localSet k.tree k.root)
-
-/-- Embedding a configuration with a phrasal root leaves its profile unchanged. -/
-theorem profile_plug (k : Configuration W) (c : RoseTree.Context (Tree.Label Cat W))
-    (hk : ¬ Tree.IsHead k.tree) : (k.plug c).profile = k.profile :=
-  Prod.ext (x0At_plug c hk k.root) (localSet_plug c hk k.root)
-
 end Configuration
 
 open Configuration (complement modifier specifier modifierSpecifier)
@@ -225,47 +203,6 @@ inductive Attachment
 def Attachment.configuration (L : Lexicon W) : Attachment → Configuration W
   | .complement => Configuration.complement L
   | .modifier => Configuration.modifier L
-
-theorem localLabels_configuration (a : Attachment) (L : Lexicon W) :
-    localLabels (a.configuration L).tree (a.configuration L).root =
-      [(.root, L.root), (.head L.x, L.head), (.head .D, L.arg)] := by
-  cases a <;> rfl
-
-theorem x0At_configuration (a : Attachment) (L : Lexicon W) :
-    x0At (a.configuration L).tree (a.configuration L).root = some (complexHead L) := by
-  cases a <;> rfl
-
-theorem profile_configuration (a : Attachment) (L : Lexicon W) :
-    (a.configuration L).profile =
-      (some (complexHead L),
-        {l | l ∈ [(.root, L.root), (.head L.x, L.head), (.head .D, L.arg)]}) := by
-  rw [Configuration.profile, x0At_configuration]
-  congr 1
-  ext l
-  rw [mem_localSet_iff, localLabels_configuration]
-  rfl
-
-theorem profile_complement_eq_modifier (L : Lexicon W) :
-    (complement L).profile = (modifier L).profile :=
-  (profile_configuration .complement L).trans (profile_configuration .modifier L).symm
-
-/-- In every context the two attachments give the Root one profile. -/
-theorem profile_plug_complement_eq_modifier (c : RoseTree.Context (Tree.Label Cat W))
-    (L : Lexicon W) :
-    ((complement L).plug c).profile = ((modifier L).plug c).profile := by
-  rw [(complement L).profile_plug c (not_isHead_node _ _),
-    (modifier L).profile_plug c (not_isHead_node _ _), profile_complement_eq_modifier]
-
-theorem profile_specifier_ne (a : Attachment) (L : Lexicon W) :
-    (specifier L).profile ≠ (a.configuration L).profile := by
-  intro h
-  have hmem : (Cat.head .D, L.arg) ∈ (a.configuration L).profile.2 := by
-    rw [profile_configuration]; simp
-  rw [← h] at hmem
-  have hl : localLabels (specifier L).tree (specifier L).root =
-      [(.root, L.root), (.head L.x, L.head)] := rfl
-  simp [Configuration.profile, mem_localSet_iff, hl] at hmem
-  exact L.x_ne_D hmem.1.symm
 
 /-! ### Diagnostics
 

@@ -31,9 +31,6 @@ into a context, which carries its positions along.
   formulations of locality.
 * `DistributedMorphology.Strands`, `DistributedMorphology.Includes`: a proform of a category
   strands one node from another, or includes it.
-* `DistributedMorphology.localSet`, `DistributedMorphology.localLabels`: the labels of the
-  terminals that may condition a head under the refined formulation, as a set and as a list.
-* `DistributedMorphology.x0At`: the complex head containing a node.
 
 ## Main statements
 
@@ -45,8 +42,8 @@ into a context, which carries its positions along.
   under the refined formulation exactly when no proform strands it from the head.
 * `DistributedMorphology.crossed_embed`: the nodes crossed between two nodes of a phrase within a
   context are the nodes crossed in the phrase alone, carried into the context.
-* `DistributedMorphology.localSet_plug`, `DistributedMorphology.x0At_plug`: embedding a phrase
-  leaves the complex heads of its nodes and the labels local to them unchanged.
+* `DistributedMorphology.not_mayCondition'_plug`: nothing outside a phrase may condition a head
+  inside it.
 * `DistributedMorphology.strands_plug`: a proform strands one node of a phrase from another
   within a context exactly when it does in the phrase alone.
 
@@ -199,31 +196,6 @@ theorem mayCondition'_iff_forall_not_strands {t : Tree C W} {α β : GornAddress
   obtain ⟨s, hs, hns⟩ := not_forall₂.mp hh
   exact h s.value.cat ⟨p, hp, s, hs, hns, rfl⟩
 
-/-! ### Local labels and complex heads -/
-
-/-- The labels of the terminals that may condition the head at `α` under the refined
-formulation. -/
-def localSet (t : Tree C W) (α : GornAddress) : Set (C × W) :=
-  {l | ∃ p : GornAddress, t[p]? = some (terminal l.1 l.2) ∧ MayCondition' t α p}
-
-/-- The labels of the terminals that may condition the head at `α`, in the order of the yield. -/
-def localLabels (t : Tree C W) (α : GornAddress) : List (C × W) :=
-  t.positionedTerminals.filterMap fun x ↦ if MayCondition' t α x.1 then some x.2 else none
-
-theorem mem_localSet_iff {t : Tree C W} {α : GornAddress} {l : C × W} :
-    l ∈ localSet t α ↔ l ∈ localLabels t α := by
-  simp only [localSet, localLabels, Set.mem_ofPred_eq, List.mem_filterMap,
-    Option.ite_none_right_eq_some, Option.some.injEq]
-  constructor
-  · rintro ⟨p, hp, hm⟩
-    exact ⟨(p, l), mem_positionedTerminals_of_getElem? hp, hm, rfl⟩
-  · rintro ⟨x, hx, hm, rfl⟩
-    exact ⟨x.1, getElem?_of_mem_positionedTerminals hx, hm⟩
-
-/-- The complex head containing the node at `α`, its highest head-level ancestor. -/
-def x0At (t : Tree C W) (α : GornAddress) : Option (Tree C W) :=
-  (α.inits.find? fun p ↦ decide (∀ s ∈ t[p]?, Tree.IsHead s)).bind (t[·]?)
-
 /-! ### Embedding -/
 
 section Embedding
@@ -256,34 +228,6 @@ theorem not_mayCondition'_plug (ht : ¬ Tree.IsHead t) (α : GornAddress) {β : 
     (hβ : ¬ c.embed ⊥ ≤ β) : ¬ MayCondition' (c.plug t) (c.embed α) β := fun hm ↦
   not_isHeadAt_plug_of_le c ht le_rfl
     (mayCondition'_iff.mp hm _ (c.embed.monotone bot_le) hβ)
-
-/-- Embedding a phrase with a phrasal root leaves the labels local to its heads unchanged. -/
-theorem localSet_plug (ht : ¬ Tree.IsHead t) (α : GornAddress) :
-    localSet (c.plug t) (c.embed α) = localSet t α := by
-  ext l
-  constructor
-  · rintro ⟨p, hp, hm⟩
-    by_cases hhp : c.embed ⊥ ≤ p
-    · obtain ⟨γ, rfl⟩ := RoseTree.Context.embed_bot_le_iff.mp hhp
-      exact ⟨γ, (c.getElem?_plug_mul t γ).symm.trans hp,
-        (mayCondition'_plug c α γ).mp hm⟩
-    · exact absurd hm (not_mayCondition'_plug c ht α hhp)
-  · rintro ⟨γ, hp, hm⟩
-    exact ⟨c.embed γ, (c.getElem?_plug_mul t γ).trans hp,
-      (mayCondition'_plug c α γ).mpr hm⟩
-
-/-- Embedding a phrase with a phrasal root leaves the complex heads of its nodes unchanged. -/
-theorem x0At_plug (ht : ¬ Tree.IsHead t) (α : GornAddress) :
-    x0At (c.plug t) (c.embed α) = x0At t α := by
-  simp only [x0At, RoseTree.Context.embed_apply]
-  have hnone : c.path.inits.find? (fun p ↦ decide (∀ s ∈ (c.plug t)[p]?, Tree.IsHead s)) = none :=
-    List.find?_eq_none.mpr fun r hr h ↦ not_isHeadAt_plug_of_le c ht (r := r)
-      (by simpa [bot_eq_one] using GornAddress.mem_inits.1 hr) (of_decide_eq_true h)
-  rw [GornAddress.inits_mul, List.find?_append, hnone, Option.none_or, List.find?_map,
-    GornAddress.inits_eq_cons α, List.find?_cons]
-  have h0 : ¬ ∀ s ∈ t[(1 : GornAddress)]?, Tree.IsHead s := by simpa using ht
-  simp only [h0, decide_false, List.tail_cons, Function.comp_def,
-    RoseTree.Context.getElem?_plug_mul, Option.bind_map]
 
 private theorem replaceable_iff {X : C} {t : Tree C W} {p : GornAddress} :
     Replaceable X t p ↔
