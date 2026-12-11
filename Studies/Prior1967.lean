@@ -21,7 +21,7 @@ strict *later than*: [it refutes `CFpFFp` when discrete](##not_den_int), and
 ## TODO
 
 * The metric tense logic of Chapter VI, the Ockhamist and Peircean formalizations of Chapter VII
-  (see `Semantics/Modality/BranchingTime.lean`), and the rest of the book.
+  (see `Logic/Temporal/BranchingTime.lean`), and the rest of the book.
 
 ## References
 

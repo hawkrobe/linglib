@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.Order.Interval.Basic
-public import Linglib.Semantics.Modality.HistoricalAlternatives
+public import Linglib.Logic.Temporal.HistoricalNecessity.Alternatives
 public import Linglib.Data.Examples.Dowty1979
 public import Linglib.Data.Examples.Readers
 
