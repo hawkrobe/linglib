@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Modality.Background.Basic
+public import Linglib.Semantics.Modality.ConversationalBackground.Basic
 public import Linglib.Semantics.Dynamic.Consequence
 
 /-!
@@ -224,11 +224,11 @@ make truth throughout the information simple necessity and truth at the optimal 
 the best worlds, as Portner glosses his modals. Read the other way, a Kratzer pair is a
 world-indexed family of ordered information states. -/
 
-section Background
+section ConversationalBackground
 
 open Modality
 
-variable (f g : Background W) (w : W)
+variable (f g : ConversationalBackground W) (w : W)
 
 /-- The ordered information state that a modal base and an ordering source induce at a world. -/
 def ofBackground : OrderedInformationState W :=
@@ -240,7 +240,7 @@ def ofBackground : OrderedInformationState W :=
 
 @[simp] theorem optimal_ofBackground : (ofBackground f g w).optimal = f.bestWorlds g w := rfl
 
-end Background
+end ConversationalBackground
 
 end OrderedInformationState
 

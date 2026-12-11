@@ -5,7 +5,7 @@ public import Linglib.Core.Probability.UniformOn
 public import Linglib.Core.Probability.WeightOfEvidence
 public import Linglib.Semantics.Embedding.Preference.ExpectedValue
 public import Linglib.Semantics.Degree.Comparison
-public import Linglib.Semantics.Modality.Background.Necessity
+public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
 public import Linglib.Data.Examples.ChungMascarenhas2023
 public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Readers
@@ -466,7 +466,8 @@ theorem expectedValue_univ_lt_blockNeither (s : Shaft) :
 
 open Modality in
 -- (16)
-theorem not_bestWorlds_subset {V : Type*} (f g : Background V) (w : V) {inA inB bA bB bN : Set V}
+theorem not_bestWorlds_subset {V : Type*} (f g : ConversationalBackground V) (w : V) {inA inB bA bB
+    bN : Set V}
     (hbest : (f.bestWorlds g w).Nonempty) (hcover : f.accessibleWorlds w ⊆ inA ∪ inB)
     (hA : Disjoint bA bN) (hB : Disjoint bB bN) :
     ¬ (f.bestWorlds g w ⊆ bN ∧ (f.restrict inA).bestWorlds g w ⊆ bA ∧
@@ -475,9 +476,9 @@ theorem not_bestWorlds_subset {V : Type*} (f g : Background V) (w : V) {inA inB 
   obtain ⟨v, hv⟩ := hbest
   -- (16d), (16e)
   have key (α : Set V) (hα : v ∈ α) : v ∈ (f.restrict α).bestWorlds g w :=
-    Background.mem_bestWorlds_of_subset
-      (fun _ hu ↦ (Background.mem_accessibleWorlds_restrict.1 hu).1) hv
-      (Background.mem_accessibleWorlds_restrict.2 ⟨hv.1, hα⟩)
+    ConversationalBackground.mem_bestWorlds_of_subset
+      (fun _ hu ↦ (ConversationalBackground.mem_accessibleWorlds_restrict.1 hu).1) hv
+      (ConversationalBackground.mem_accessibleWorlds_restrict.2 ⟨hv.1, hα⟩)
   rcases hcover hv.1 with hv' | hv'
   · exact disjoint_left.1 hA (hAB (key inA hv')) (hN hv)
   · exact disjoint_left.1 hB (hBB (key inB hv')) (hN hv)
@@ -563,7 +564,7 @@ end Linda
 
 open Modality in
 -- Table 2: Kratzer's necessity is closed under consequence
-theorem mem_necessity_of_subset {f g : Background W} {w : W} {φ ψ : Set W} (h : φ ⊆ ψ)
+theorem mem_necessity_of_subset {f g : ConversationalBackground W} {w : W} {φ ψ : Set W} (h : φ ⊆ ψ)
     (hφ : φ ∈ f.necessity g w) : ψ ∈ f.necessity g w :=
   Filter.mem_of_superset hφ h
 

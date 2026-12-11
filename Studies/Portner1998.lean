@@ -82,15 +82,15 @@ def crossing (v : Bus) (e : NonemptyInterval ℕ) : Prop := v = .crosses ∧ e =
 def walkIntoBus (v : Bus) (e : NonemptyInterval ℕ) : Prop := v = .hit ∧ e = iv 0 2
 
 /-- `NI(e)`: Max is not hit by a bus and does not turn around. -/
-def notInterrupted : Background Bus := fun _ ↦ {{.hit}ᶜ, {.turnsAround}ᶜ}
+def notInterrupted : ConversationalBackground Bus := fun _ ↦ {{.hit}ᶜ, {.turnsAround}ᶜ}
 
 /-- The base (42) for the description that mentions the bus: a bus is on a path to hit Max. -/
-def withBus : Background Bus := fun _ ↦ {{.hit}}
+def withBus : ConversationalBackground Bus := fun _ ↦ {{.hit}}
 
 open Classical in
 /-- `Circ(e, P)` (41), (42): facts about Max alone, unless the description mentions the bus. -/
 noncomputable def circ (_ : NonemptyInterval ℕ) (P : Bus → NonemptyInterval ℕ → Prop) :
-    Background Bus :=
+    ConversationalBackground Bus :=
   if P = walkIntoBus then withBus else ⊥
 
 theorem crossing_ne_walkIntoBus : crossing ≠ walkIntoBus := fun h ↦ by
@@ -98,10 +98,11 @@ theorem crossing_ne_walkIntoBus : crossing ≠ walkIntoBus := fun h ↦ by
   simp [crossing, walkIntoBus] at this
 
 theorem prog_crossing : InProgress id circ (fun _ ↦ notInterrupted) (iv 0 1) crossing .hit := by
-  have hbest : Background.bestWorlds ⊥ notInterrupted Bus.hit = {.crosses} := by
-    have hacc : ((⊥ : Background Bus) ⊔ notInterrupted).accessibleWorlds .hit = {.crosses} := by
+  have hbest : ConversationalBackground.bestWorlds ⊥ notInterrupted Bus.hit = {.crosses} := by
+    have hacc : ((⊥ : ConversationalBackground Bus) ⊔ notInterrupted).accessibleWorlds .hit =
+        {.crosses} := by
       ext v; cases v <;> simp [notInterrupted]
-    rw [Background.bestWorlds_eq_accessibleWorlds_sup
+    rw [ConversationalBackground.bestWorlds_eq_accessibleWorlds_sup
       (by rw [hacc]; exact Set.singleton_nonempty _), hacc]
   rw [InProgress, circ, ite_eq_right crossing_ne_walkIntoBus, hbest]
   rintro v rfl
@@ -112,12 +113,12 @@ theorem prog_walkIntoBus :
   rw [InProgress, circ, ite_eq_left rfl]
   intro v hv
   have hacc : withBus.accessibleWorlds Bus.hit = {.hit} := by ext u; cases u <;> simp [withBus]
-  obtain rfl : v = .hit := by simpa [hacc] using (Background.mem_bestWorlds.1 hv).1
+  obtain rfl : v = .hit := by simpa [hacc] using (ConversationalBackground.mem_bestWorlds.1 hv).1
   exact ⟨iv 0 2, nonfinalPart_iv _ _ (by decide), rfl, rfl⟩
 
 /-- A modal base fixed by the event alone cannot make both (11) and (39) true, so the base must
 depend on the description (p. 779). -/
-theorem not_prog_crossing_and_walkIntoBus (f : Background Bus)
+theorem not_prog_crossing_and_walkIntoBus (f : ConversationalBackground Bus)
     (hne : (f.bestWorlds notInterrupted .hit).Nonempty) :
     ¬ (InProgress id (fun _ _ ↦ f) (fun _ ↦ notInterrupted) (iv 0 1) crossing .hit ∧
       InProgress id (fun _ _ ↦ f) (fun _ ↦ notInterrupted) (iv 0 1) walkIntoBus .hit) := by
@@ -155,17 +156,17 @@ inductive Army
 def wipeOut (v : Army) (e : NonemptyInterval ℕ) : Prop := v = .wipesOut ∧ e = iv 0 10
 
 /-- `NI(e)`: Mary defeats the soldiers she fights, a few dozen and then the whole army. -/
-def defeatsSoldiers : Background Army := fun _ ↦ {{.killedEarly}ᶜ, {.wipesOut}}
+def defeatsSoldiers : ConversationalBackground Army := fun _ ↦ {{.killedEarly}ᶜ, {.wipesOut}}
 
 /-- The circumstances of an ordinary Mary, whose abilities rule out defeating the whole army. -/
-def ordinary : Background Army := fun _ ↦ {{.wipesOut}ᶜ}
+def ordinary : ConversationalBackground Army := fun _ ↦ {{.wipesOut}ᶜ}
 
 theorem not_prog_ordinary (w : Army) :
     ¬ InProgress id (fun _ _ ↦ ordinary) (fun _ ↦ defeatsSoldiers) (iv 0 1) wipeOut w := by
   rw [InProgress]
   intro h
   have hbest : Army.killsDozens ∈ ordinary.bestWorlds defeatsSoldiers w := by
-    refine Background.mem_bestWorlds.2 ⟨by simp [ordinary], fun v hv hle ↦ ?_⟩
+    refine ConversationalBackground.mem_bestWorlds.2 ⟨by simp [ordinary], fun v hv hle ↦ ?_⟩
     have hv' : v ≠ .wipesOut := by simpa [ordinary] using hv
     cases v
     · exact absurd rfl hv'
@@ -177,10 +178,10 @@ theorem not_prog_ordinary (w : Army) :
 
 theorem prog_hero :
     InProgress id (fun _ _ ↦ ⊥) (fun _ ↦ defeatsSoldiers) (iv 0 1) wipeOut .wipesOut := by
-  have hacc : ((⊥ : Background Army) ⊔ defeatsSoldiers).accessibleWorlds .wipesOut =
+  have hacc : ((⊥ : ConversationalBackground Army) ⊔ defeatsSoldiers).accessibleWorlds .wipesOut =
       {.wipesOut} := by
     ext v; cases v <;> simp [defeatsSoldiers]
-  rw [InProgress, Background.bestWorlds_eq_accessibleWorlds_sup
+  rw [InProgress, ConversationalBackground.bestWorlds_eq_accessibleWorlds_sup
     (by rw [hacc]; exact Set.singleton_nonempty _), hacc]
   rintro v rfl
   exact ⟨iv 0 10, nonfinalPart_iv _ _ (by decide), rfl, rfl⟩

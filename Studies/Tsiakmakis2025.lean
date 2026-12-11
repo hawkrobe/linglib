@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Modality.Background.Necessity
+public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
 public import Linglib.Semantics.Negation.Strength.Basic
 public import Linglib.Languages.Greek.StandardModern.Negation
 public import Linglib.Languages.Greek.StandardModern.PolarityItems
@@ -31,7 +31,7 @@ spells out the negator of its class](##Tsiakmakis2025.greek_negators).
   ordering source, are [the worlds accessible under it as a
   background](##Tsiakmakis2025.Negator.expletive_neg2_accessible_iff), serial when the ordering
   source is consistent; Kratzer's best worlds are the relation
-  `Modality.Background.bestAccessible`. The
+  `Modality.ConversationalBackground.bestAccessible`. The
   flavour of the modality varies by host and language, epistemic for Greek *min* and deontic for
   French fear-predicate *ne*, and is not fixed.
 * The paper says that canonical negative markers license negative concord items and that
@@ -94,7 +94,7 @@ def expletive : Negator → (W → Prop) → W → Prop
 
 /-- Along the worlds verifying every premise of an ordering source, the paper's best worlds,
 expletive NEG₂ is its formula (58): the proposition holds at each of them, (12). -/
-theorem expletive_neg2_accessible_iff {g : Background W} :
+theorem expletive_neg2_accessible_iff {g : ConversationalBackground W} :
     neg2.expletive g.accessible p w ↔ ∀ v ∈ g.accessibleWorlds w, p v := .rfl
 
 /-! ### Co-occurrence with canonical negation (section 4) -/

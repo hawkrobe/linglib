@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Modality.Background.Basic
+public import Linglib.Semantics.Modality.ConversationalBackground.Basic
 public import Linglib.Logic.Trivalent.Proposition
 public import Linglib.Semantics.Embedding.Preference.Conditional
 public import Linglib.Semantics.Presupposition.Strawson
@@ -103,7 +103,7 @@ theorem Want.not_compl [Finite W] (h : dom.Nonempty) (hp : Want A dom p) : ¬ Wa
     (want_and_want_compl_iff.1 ⟨hp, hnp⟩)
 
 /-- Wanting over the accessible worlds of a modal base is truth at Kratzer's best worlds. -/
-theorem want_accessibleWorlds_iff {f g : Background W} {w : W} :
+theorem want_accessibleWorlds_iff {f g : ConversationalBackground W} {w : W} :
     Want (g w) (f.accessibleWorlds w) p ↔ f.bestWorlds g w ⊆ p :=
   Iff.rfl
 

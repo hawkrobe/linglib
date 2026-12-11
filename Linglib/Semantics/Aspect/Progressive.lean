@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Aspect.Viewpoint.Basic
-public import Linglib.Semantics.Modality.Background.Necessity
+public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
 
 /-!
 # The progressive
@@ -49,18 +49,20 @@ def NonfinalPart (τ : E → NonemptyInterval T) (e e' : E) : Prop :=
 /-- `e` is in progress toward the event type `P` at `w` when in every best world of the
 circumstantial base `circ e P` under the ordering source `ni e`, the propositions that `e` is not
 interrupted, some event of type `P` includes `e` as a nonfinal part. -/
-def InProgress (τ : E → NonemptyInterval T) (circ : E → (W → E → Prop) → Background W)
-    (ni : E → Background W) (e : E)
+def InProgress (τ : E → NonemptyInterval T) (circ : E → (W → E → Prop) → ConversationalBackground W)
+    (ni : E → ConversationalBackground W) (e : E)
     (P : W → E → Prop) (w : W) : Prop :=
   ∀ v ∈ (circ e P).bestWorlds (ni e) w, ∃ e', NonfinalPart τ e e' ∧ P v e'
 
 /-- The progressive of `P` holds at the run times of the events in progress toward `P`. -/
-def progressive (τ : E → NonemptyInterval T) (circ : E → (W → E → Prop) → Background W)
-    (ni : E → Background W)
+def progressive (τ : E → NonemptyInterval T) (circ : E → (W → E → Prop) → ConversationalBackground
+    W)
+    (ni : E → ConversationalBackground W)
     (P : W → E → Prop) (w : W) : NonemptyInterval T → Prop :=
   runTimes τ fun e ↦ InProgress τ circ ni e P w
 
-variable {circ : E → (W → E → Prop) → Background W} {ni : E → Background W} {e e' : E}
+variable {circ : E → (W → E → Prop) → ConversationalBackground W} {ni : E → ConversationalBackground
+    W} {e e' : E}
   {P : W → E → Prop} {w : W} {t : NonemptyInterval T}
 
 theorem inProgress_iff :

@@ -5,7 +5,7 @@ public import Linglib.Logic.ComparativeProbability.WorldOrdering
 public import Linglib.Logic.ComparativeProbability.Induced
 public import Linglib.Core.MeasureTheory.Measure.Dirac
 public import Linglib.Core.Probability.UniformOn
-public import Linglib.Semantics.Modality.Background.Necessity
+public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
 public import Studies.HollidayIcard2013
 public import Studies.Kratzer2012
 public import Studies.Yalcin2010
@@ -251,15 +251,16 @@ theorem onlyBest_le (w₀ v u : W) : (v ≤[onlyBest w₀] u) ↔ (u = w₀ → 
   simp [onlyBest, Preorder.ofLowerSets_le_iff]
 
 theorem bestWorlds_onlyBest (w₀ w : W) :
-    Background.bestWorlds ⊥ (fun _ ↦ onlyBest w₀) w = {w₀} := by
+    ConversationalBackground.bestWorlds ⊥ (fun _ ↦ onlyBest w₀) w = {w₀} := by
   ext x
-  simp only [Background.mem_bestWorlds, Background.accessibleWorlds_bot, Set.mem_univ, true_and,
+  simp only [ConversationalBackground.mem_bestWorlds, ConversationalBackground.accessibleWorlds_bot,
+      Set.mem_univ, true_and,
     forall_const, onlyBest_le, Set.mem_singleton_iff]
   exact ⟨fun h ↦ h w₀ (fun _ ↦ rfl) rfl, fun hx _ _ _ ↦ hx⟩
 
 theorem must_bestWorlds [Finite W] (O : Set (Set W)) (w : W) :
-    Yalcin2010.must O (Background.bestWorlds ⊥ (fun _ ↦ O) w) w := by
-  rw [Yalcin2010.must, Background.necessity_eq_principal_of_finite]
+    Yalcin2010.must O (ConversationalBackground.bestWorlds ⊥ (fun _ ↦ O) w) w := by
+  rw [Yalcin2010.must, ConversationalBackground.necessity_eq_principal_of_finite]
   exact Filter.mem_principal_self _
 
 theorem must_onlyBest [Finite W] (w₀ w : W) : Yalcin2010.must (onlyBest w₀) {w₀} w :=
@@ -322,8 +323,8 @@ theorem not_exists_lift :
 /-- Under Kratzer's *must* the m-lifting refutes (35) in every finite model in which fewer than
 half the worlds are best (p. 664). -/
 theorem not_mustToProbably_of_ncard_lt [Finite W] (O : Set (Set W)) (w : W)
-    (h : (Background.bestWorlds ⊥ (fun _ ↦ O) w).ncard <
-        (Background.bestWorlds ⊥ (fun _ ↦ O) w)ᶜ.ncard) :
+    (h : (ConversationalBackground.bestWorlds ⊥ (fun _ ↦ O) w).ncard <
+        (ConversationalBackground.bestWorlds ⊥ (fun _ ↦ O) w)ᶜ.ncard) :
     ¬MustToProbably (MatchingLift (≤[O]).le) (Yalcin2010.must O · w) :=
   fun hV6 ↦ absurd (hV6 _ (must_bestWorlds O w)).1.ncard_le (not_le.2 h)
 
@@ -552,16 +553,18 @@ theorem crossed_le (v u : Fin 4) : (v ≤[crossed] u) ↔
       ((u = 0 ∨ u = 1) → (v = 0 ∨ v = 1)) := by
   simp [crossed, Preorder.ofLowerSets_le_iff]
 
-theorem bestWorlds_crossed : Background.bestWorlds ⊥ (fun _ ↦ crossed) 0 = {0, 1} := by
+theorem bestWorlds_crossed : ConversationalBackground.bestWorlds ⊥ (fun _ ↦ crossed) 0 = {0, 1} :=
+    by
   ext x
-  simp only [Background.mem_bestWorlds, Background.accessibleWorlds_bot, Set.mem_univ, true_and,
+  simp only [ConversationalBackground.mem_bestWorlds, ConversationalBackground.accessibleWorlds_bot,
+      Set.mem_univ, true_and,
     forall_const, crossed_le, Set.mem_insert_iff, Set.mem_singleton_iff]
   revert x
   decide
 
 theorem not_asymmRel_kratzer_bestWorlds :
-    ¬AsymmRel (Kratzer (≤[crossed]).le) (Background.bestWorlds ⊥ (fun _ ↦ crossed) 0)
-      (Background.bestWorlds ⊥ (fun _ ↦ crossed) 0)ᶜ := by
+    ¬AsymmRel (Kratzer (≤[crossed]).le) (ConversationalBackground.bestWorlds ⊥ (fun _ ↦ crossed) 0)
+      (ConversationalBackground.bestWorlds ⊥ (fun _ ↦ crossed) 0)ᶜ := by
   rw [bestWorlds_crossed]
   refine fun ⟨_, h⟩ ↦ h ?_
   rw [kratzer_iff]
@@ -573,7 +576,7 @@ theorem not_asymmRel_kratzer_bestWorlds :
 
 section Auxiliaries
 
-variable [MeasurableSpace W] (P : Measure W) {f : Background W} {w : W} {A B : Set W}
+variable [MeasurableSpace W] (P : Measure W) {f : ConversationalBackground W} {w : W} {A B : Set W}
 
 /-- The probabilistic *must* with threshold `θ` holds when `Pr(A) ≥ θ`; it is strong at
 `θ = 1` and weak below. -/
@@ -584,7 +587,7 @@ def probMight (θ : ℝ) (A : Set W) : Prop := A ∈ P.real ⁻¹' Set.Ioi (1 - 
 
 theorem quant_must (hP : ∀ᵐ v ∂P, v ∈ f.accessibleWorlds w) (h : A ∈ f.necessity ⊥ w) :
     ∀ᵐ v ∂P, v ∈ A :=
-  hP.mono fun _ hv ↦ (Background.necessity_bot f w ▸ h : A ∈ f.simpleNecessity w) hv
+  hP.mono fun _ hv ↦ (ConversationalBackground.necessity_bot f w ▸ h : A ∈ f.simpleNecessity w) hv
 
 theorem quant_might (hP : ∀ᵐ v ∂P, v ∈ f.accessibleWorlds w) (h : P A ≠ 0) :
     f.possibility ⊥ w A := fun hn ↦
@@ -624,8 +627,8 @@ is the set of worlds of positive probability (p. 676). -/
 theorem probMust_one_iff_necessity [DiscreteMeasurableSpace W] [Countable W]
     (hf : f.accessibleWorlds w = {v | P {v} ≠ 0}) :
     probMust P 1 A ↔ A ∈ f.necessity ⊥ w := by
-  rw [probMust_one_iff_ae, ae_iff_of_countable, Background.necessity_bot,
-    Background.mem_simpleNecessity, hf]
+  rw [probMust_one_iff_ae, ae_iff_of_countable, ConversationalBackground.necessity_bot,
+    ConversationalBackground.mem_simpleNecessity, hf]
   rfl
 
 theorem probMight_iff_not_probMust_compl [DiscreteMeasurableSpace W] (θ : ℝ) (A : Set W) :

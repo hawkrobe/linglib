@@ -2,7 +2,7 @@ module
 
 public import Linglib.Semantics.ArgumentStructure.Relation.Control
 public import Linglib.Syntax.Category.Verb.Diathesis.Denotation
-public import Linglib.Semantics.Modality.Background.Necessity
+public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
 public import Linglib.Semantics.Modality.ForceFlavor
 public import Linglib.Languages.English.Verbs.Inventory
 public import Linglib.Data.Examples.Chierchia1984
@@ -182,10 +182,11 @@ theorem subset_iff_pure_le (h : ControlPrinciple α θ .universal N) (he : e ∈
 
 /-- A relation that obeys the principle with necessity over a conversational background is
 factive exactly when the background is realistic. -/
-theorem subset_iff_isRealistic {a : X → Background W}
+theorem subset_iff_isRealistic {a : X → ConversationalBackground W}
     (h : ControlPrinciple α θ .universal fun x ↦ (a x).simpleNecessity) (he : e ∈ θ x) :
     (∀ P, α P x ⊆ P e) ↔ (a x).IsRealistic :=
-  (h.subset_iff_pure_le he).trans Background.isRealistic_iff_pure_le_simpleNecessity.symm
+  (h.subset_iff_pure_le he).trans
+      ConversationalBackground.isRealistic_iff_pure_le_simpleNecessity.symm
 
 /-! ### Transforms -/
 

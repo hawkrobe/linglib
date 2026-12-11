@@ -22,11 +22,12 @@ modal base at `w` fix the worlds accessible from `w`, and those of an ordering s
 
 ## Main definitions
 
-* `Background W`: the backgrounds over `W`, a complete lattice pointwise, with `⊥` the empty
-  background.
-* `Background.accessibleWorlds f w`: the worlds verifying every premise of `f w`.
-* `Background.IsRealistic`, `Background.IsTotallyRealistic`, `Background.IsConsistent`.
-* `Background.restrict f α`: `f` with the premise `α` added at every world.
+* `ConversationalBackground W`: the backgrounds over `W`, a complete lattice pointwise, with `⊥` the
+  empty background.
+* `ConversationalBackground.accessibleWorlds f w`: the worlds verifying every premise of `f w`.
+* `ConversationalBackground.IsRealistic`, `ConversationalBackground.IsTotallyRealistic`,
+  `ConversationalBackground.IsConsistent`.
+* `ConversationalBackground.restrict f α`: `f` with the premise `α` added at every world.
 * `f.bestWorlds g w`: the minimal worlds accessible under `f` ranked by `g`.
 
 ## Implementation notes
@@ -51,15 +52,15 @@ namespace Modality
 variable {W : Type*}
 
 /-- A conversational background assigns each world a premise set. -/
-abbrev Background (W : Type*) := W → Set (Set W)
+abbrev ConversationalBackground (W : Type*) := W → Set (Set W)
 
-namespace Background
+namespace ConversationalBackground
 
-variable {f f' : Background W} {w v : W}
+variable {f f' : ConversationalBackground W} {w v : W}
 
 /-- The worlds accessible from `w` under `f` are those verifying every premise of `f w`,
 Kratzer's `⋂f(w)`. -/
-def accessibleWorlds (f : Background W) (w : W) : Set W := ⋂₀ f w
+def accessibleWorlds (f : ConversationalBackground W) (w : W) : Set W := ⋂₀ f w
 
 @[simp] theorem mem_accessibleWorlds : v ∈ f.accessibleWorlds w ↔ ∀ p ∈ f w, v ∈ p :=
   Set.mem_sInter
@@ -67,31 +68,33 @@ def accessibleWorlds (f : Background W) (w : W) : Set W := ⋂₀ f w
 theorem accessibleWorlds_anti (h : f w ⊆ f' w) : f'.accessibleWorlds w ⊆ f.accessibleWorlds w :=
   Set.sInter_subset_sInter h
 
-@[simp] theorem accessibleWorlds_bot (w : W) : (⊥ : Background W).accessibleWorlds w = .univ :=
+@[simp] theorem accessibleWorlds_bot (w : W) : (⊥ : ConversationalBackground W).accessibleWorlds w =
+    .univ :=
   Set.sInter_empty
 
-theorem accessibleWorlds_sup (f g : Background W) (w : W) :
+theorem accessibleWorlds_sup (f g : ConversationalBackground W) (w : W) :
     (f ⊔ g).accessibleWorlds w = f.accessibleWorlds w ∩ g.accessibleWorlds w :=
   Set.sInter_union (f w) (g w)
 
 /-- A background is realistic when every world is accessible from itself, verifying its own
 premises. -/
-def IsRealistic (f : Background W) : Prop := ∀ w, w ∈ f.accessibleWorlds w
+def IsRealistic (f : ConversationalBackground W) : Prop := ∀ w, w ∈ f.accessibleWorlds w
 
 /-- A background is totally realistic when its premises at a world single out that world. -/
-def IsTotallyRealistic (f : Background W) : Prop := ∀ w, f.accessibleWorlds w = {w}
+def IsTotallyRealistic (f : ConversationalBackground W) : Prop := ∀ w, f.accessibleWorlds w = {w}
 
 /-- A background is consistent when its premises at every world are jointly satisfiable, some
 world verifying them all. -/
-def IsConsistent (f : Background W) : Prop := ∀ w, (f.accessibleWorlds w).Nonempty
+def IsConsistent (f : ConversationalBackground W) : Prop := ∀ w, (f.accessibleWorlds w).Nonempty
 
 theorem IsRealistic.isConsistent (h : f.IsRealistic) : f.IsConsistent := fun w ↦ ⟨w, h w⟩
 
 /-- The background `f` restricted by `α`, the premise a conditional antecedent adds, so that
 *if α, must β* is `must_{f + α} β`. -/
-def restrict (f : Background W) (α : Set W) : Background W := fun w ↦ insert α (f w)
+def restrict (f : ConversationalBackground W) (α : Set W) : ConversationalBackground W := fun w ↦
+    insert α (f w)
 
-theorem accessibleWorlds_restrict (f : Background W) (α : Set W) (w : W) :
+theorem accessibleWorlds_restrict (f : ConversationalBackground W) (α : Set W) (w : W) :
     (f.restrict α).accessibleWorlds w = f.accessibleWorlds w ∩ α :=
   (Set.sInter_insert α (f w)).trans (Set.inter_comm _ _)
 
@@ -105,58 +108,62 @@ theorem accessibleWorlds_restrict_mono {α₁ α₂ : Set W} (h : α₂ ⊆ α�
   rw [accessibleWorlds_restrict, accessibleWorlds_restrict]
   exact Set.inter_subset_inter_right _ h
 
-end Background
+end ConversationalBackground
 
 /-! ### The ordering -/
 
 section Accessible
 
-variable {g : Background W} {w b v : W}
+variable {g : ConversationalBackground W} {w b v : W}
 
 /-- A world verifying every premise of an ordering source is at least as good as every world. -/
 theorem le_of_mem_accessibleWorlds (hb : b ∈ g.accessibleWorlds w) (v : W) : b ≤[g w] v :=
-  (Preorder.ofLowerSets_le_iff _ _ _).2 fun _ hr _ ↦ Background.mem_accessibleWorlds.1 hb _ hr
+  (Preorder.ofLowerSets_le_iff _ _ _).2 fun _ hr _ ↦ ConversationalBackground.mem_accessibleWorlds.1
+      hb _ hr
 
 /-- The worlds verifying every premise of an ordering source are those at least as good as one of
 them. -/
 theorem mem_accessibleWorlds_iff_le (hb : b ∈ g.accessibleWorlds w) :
     v ∈ g.accessibleWorlds w ↔ (v ≤[g w] b) :=
-  ⟨fun hv ↦ le_of_mem_accessibleWorlds hv b, fun hvb ↦ Background.mem_accessibleWorlds.2
+  ⟨fun hv ↦ le_of_mem_accessibleWorlds hv b, fun hvb ↦
+      ConversationalBackground.mem_accessibleWorlds.2
     fun _ hr ↦ (Preorder.ofLowerSets_le_iff _ _ _).1 hvb _ hr
-      (Background.mem_accessibleWorlds.1 hb _ hr)⟩
+      (ConversationalBackground.mem_accessibleWorlds.1 hb _ hr)⟩
 
 end Accessible
 
 /-! ### Best worlds -/
 
-/-- The best accessible worlds from `w` are the minimal accessible worlds under the ordering
-source at `w`, the members that no other member strictly betters. The dominance form, at least as
-good as every member, is empty on an ordering that is not total, such as Kratzer's
-practical-inference example, so minimality is the faithful reading. Kratzer's official necessity
-is the limit-free `Background.necessity`, the principal filter of this set exactly under the Limit
-Assumption (`Background.necessity_eq_principal`). -/
-def Background.bestWorlds (f g : Background W) (w : W) : Set W :=
+/-- The best accessible worlds from `w` are the minimal accessible worlds under the ordering source
+at `w`, the members that no other member strictly betters. The dominance form, at least as good as
+every member, is empty on an ordering that is not total, such as Kratzer's practical-inference
+example, so minimality is the faithful reading. Kratzer's official necessity is the limit-free
+`ConversationalBackground.necessity`, the principal filter of this set exactly under the Limit
+Assumption (`ConversationalBackground.necessity_eq_principal`). -/
+def ConversationalBackground.bestWorlds (f g : ConversationalBackground W) (w : W) : Set W :=
   (≤[g w]).minimals (f.accessibleWorlds w)
 
-theorem Background.mem_bestWorlds {f g : Background W} {w u : W} :
+theorem ConversationalBackground.mem_bestWorlds {f g : ConversationalBackground W} {w u : W} :
     u ∈ f.bestWorlds g w ↔
       u ∈ f.accessibleWorlds w ∧ ∀ v ∈ f.accessibleWorlds w, (v ≤[g w] u) → (u ≤[g w] v) :=
   Iff.rfl
 
-@[simp] theorem Background.bestWorlds_bot (f : Background W) (w : W) :
+@[simp] theorem ConversationalBackground.bestWorlds_bot (f : ConversationalBackground W) (w : W) :
     f.bestWorlds ⊥ w = f.accessibleWorlds w := by
-  simp [Background.bestWorlds]
+  simp [ConversationalBackground.bestWorlds]
 
-theorem Background.bestWorlds_eq_accessibleWorlds_sup {f g : Background W} {w : W}
+theorem ConversationalBackground.bestWorlds_eq_accessibleWorlds_sup {f g : ConversationalBackground
+    W} {w : W}
     (h : ((f ⊔ g).accessibleWorlds w).Nonempty) :
     f.bestWorlds g w = (f ⊔ g).accessibleWorlds w := by
-  rw [Background.accessibleWorlds_sup] at h ⊢
+  rw [ConversationalBackground.accessibleWorlds_sup] at h ⊢
   obtain ⟨b, hbf, hbg⟩ := h
-  rw [Background.bestWorlds, Preorder.minimals_ofLowerSets_eq ⟨b, hbf,
-    Background.mem_accessibleWorlds.1 hbg⟩]
-  exact Set.ext fun _ ↦ and_congr_right' Background.mem_accessibleWorlds.symm
+  rw [ConversationalBackground.bestWorlds, Preorder.minimals_ofLowerSets_eq ⟨b, hbf,
+    ConversationalBackground.mem_accessibleWorlds.1 hbg⟩]
+  exact Set.ext fun _ ↦ and_congr_right' ConversationalBackground.mem_accessibleWorlds.symm
 
-theorem Background.mem_bestWorlds_insert {f g : Background W} {p q : Set W} {w u : W}
+theorem ConversationalBackground.mem_bestWorlds_insert {f g : ConversationalBackground W} {p q : Set
+    W} {w u : W}
     (hq : q ∈ g w) (hpq : ∀ v ∈ q, v ∉ p) (hu : u ∈ f.bestWorlds g w) (huq : u ∈ q) :
     u ∈ f.bestWorlds (fun v ↦ insert p (g v)) w := by
   refine ⟨hu.1, fun v hv hvu ↦ ?_⟩
@@ -169,7 +176,8 @@ theorem Background.mem_bestWorlds_insert {f g : Background W} {p q : Set W} {w u
       ((Preorder.ofLowerSets_le_iff _ _ _).2 fun r' hr' ↦ hvu r' (Set.mem_insert_of_mem p hr')))
       r hr
 
-theorem Background.mem_bestWorlds_of_subset {f f' g : Background W} {w u : W}
+theorem ConversationalBackground.mem_bestWorlds_of_subset {f f' g : ConversationalBackground W} {w u
+    : W}
     (h : f'.accessibleWorlds w ⊆ f.accessibleWorlds w) (hu : u ∈ f.bestWorlds g w)
     (hu' : u ∈ f'.accessibleWorlds w) : u ∈ f'.bestWorlds g w :=
   Preorder.mem_minimals_of_subset h hu hu'
