@@ -5,20 +5,42 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Data.Set.Finite.Lattice
 public import Mathlib.Order.BooleanAlgebra.Set
 public import Mathlib.Order.RelClasses
+public import Mathlib.Order.Zorn
 
 /-!
 # Structural rules
 
 A relation $\Gamma \vdash \Delta$ between sets of formulas, read as "if every member of $\Gamma$
-holds then some member of $\Delta$ does", may obey the three structural rules of [scott-1974]:
-it is monotone when it survives added premises and conclusions, reflexive when each formula
-yields itself, and [transitive](##IsTransitive) when it is closed under cut. A monotone reflexive
-relation [holds between overlapping sets](##overlap). A transitive one admits [cut on a single
-formula](##IsTransitive.cut), and if also monotone it [passes through sets of intermediate
-conclusions](##IsTransitive.trans), so that its restriction to single formulas [is transitive in
-the ordinary sense](##IsTransitive.isTrans).
+holds then some member of $\Delta$ does", may obey the three structural rules of [scott-1974]. It
+is monotone when it survives added premises and conclusions, reflexive when each formula yields
+itself, and transitive when it is closed under cut. A monotone reflexive relation holds between
+overlapping sets. A transitive one admits cut on a single formula, and if it is also monotone it
+passes through sets of intermediate conclusions, so that its restriction to single formulas is
+transitive in the ordinary sense.
+
+A monotone relation is transitive exactly when every pair of sets that it does not relate extends
+to such a pair whose union is the set of all formulas. A compact relation, one that relates two
+sets only if it relates finite subsets of them, has such extensions as soon as it is closed under
+cut on a single formula, the maximal unrelated pairs being covering.
+
+## Main definitions
+
+* `Consequence.IsTransitive`: closure of a relation between sets of formulas under cut for sets.
+
+## Main results
+
+* `Consequence.overlap`: a monotone reflexive relation holds between overlapping sets.
+* `Consequence.IsTransitive.cut`: cut on a single formula.
+* `Consequence.IsTransitive.trans`: a monotone transitive relation passes through a set of
+  intermediate conclusions.
+* `Consequence.IsTransitive.isTrans`: its restriction to single formulas is transitive.
+* `Consequence.isTransitive_iff_forall_exists_union_eq_univ`: transitivity as the extension of
+  unrelated pairs to covering ones.
+* `Consequence.isTransitive_of_cut`: a compact monotone relation closed under cut on one formula
+  is transitive.
 
 ## Implementation notes
 
@@ -82,5 +104,50 @@ theorem isTrans (ht : IsTransitive r) (hm : Monotone (Function.uncurry r)) :
   ⟨fun _ _ _ h₁ h₂ ↦ ht.trans hm (Set.forall_mem_singleton.2 h₁) h₂⟩
 
 end IsTransitive
+
+/-- A monotone relation is transitive exactly when every pair of sets that it does not relate
+extends to such a pair that covers the formulas. -/
+theorem isTransitive_iff_forall_exists_union_eq_univ (hm : Monotone (Function.uncurry r)) :
+    IsTransitive r ↔
+      ∀ Γ Δ, ¬ r Γ Δ → ∃ T U, Γ ⊆ T ∧ Δ ⊆ U ∧ T ∪ U = Set.univ ∧ ¬ r T U := by
+  refine ⟨fun ht Γ Δ h ↦ ?_, fun h Γ Δ Z hZ ↦ by_contra fun hn ↦ ?_⟩
+  · obtain ⟨Z₁, -, hZ⟩ := not_forall₂.1 (mt (ht (Γ := Γ) (Δ := Δ) Set.univ) h)
+    exact ⟨Γ ∪ Z₁, Set.univ \ Z₁ ∪ Δ, Set.subset_union_left, Set.subset_union_right,
+      Set.eq_univ_of_forall fun φ ↦ by by_cases h : φ ∈ Z₁ <;> simp [h], hZ⟩
+  · obtain ⟨T, U, hΓ, hΔ, hTU, hr⟩ := h Γ Δ hn
+    exact hr (hm (show (Γ ∪ Z ∩ T, Z \ (Z ∩ T) ∪ Δ) ≤ (T, U) from
+      ⟨Set.union_subset hΓ Set.inter_subset_right, Set.union_subset (fun φ hφ ↦
+        (Set.eq_univ_iff_forall.1 hTU φ).resolve_left fun hT ↦ hφ.2 ⟨hφ.1, hT⟩) hΔ⟩)
+      (hZ _ Set.inter_subset_left))
+
+/-- A compact monotone relation closed under cut on one formula is closed under cut for sets
+([shoesmith-smiley-1978], Theorem 2.9). -/
+theorem isTransitive_of_cut (hm : Monotone (Function.uncurry r))
+    (hc : ∀ Γ Δ, r Γ Δ → ∃ Γ' ⊆ Γ, ∃ Δ' ⊆ Δ, Γ'.Finite ∧ Δ'.Finite ∧ r Γ' Δ')
+    (hcut : ∀ Γ Δ φ, r (insert φ Γ) Δ → r Γ (insert φ Δ) → r Γ Δ) : IsTransitive r := by
+  refine (isTransitive_iff_forall_exists_union_eq_univ hm).2 fun Γ Δ h ↦ ?_
+  have hub : ∀ c ⊆ {x : Set Formula × Set Formula | ¬ r x.1 x.2}, IsChain (· ≤ ·) c → ∀ y ∈ c,
+      ∃ ub ∈ {x : Set Formula × Set Formula | ¬ r x.1 x.2}, ∀ z ∈ c, z ≤ ub := by
+    refine fun c hcs hch y hy ↦ ⟨(⋃ x ∈ c, x.1, ⋃ x ∈ c, x.2), fun hr ↦ ?_, fun z hz ↦
+      ⟨Set.subset_biUnion_of_mem (u := Prod.fst) hz, Set.subset_biUnion_of_mem (u := Prod.snd) hz⟩⟩
+    obtain ⟨Γ', hΓ', Δ', hΔ', hfΓ, hfΔ, hr'⟩ := hc _ _ hr
+    obtain ⟨a, ha, hΓa⟩ := DirectedOn.exists_mem_subset_of_finset_subset_biUnion ⟨y, hy⟩
+      (f := Prod.fst) (fun a ha b hb ↦ (hch.total ha hb).elim (fun h ↦ ⟨b, hb, h.1, subset_rfl⟩)
+        fun h ↦ ⟨a, ha, subset_rfl, h.1⟩) (s := hfΓ.toFinset) (by simpa using hΓ')
+    obtain ⟨b, hb, hΔb⟩ := DirectedOn.exists_mem_subset_of_finset_subset_biUnion ⟨y, hy⟩
+      (f := Prod.snd) (fun a ha b hb ↦ (hch.total ha hb).elim (fun h ↦ ⟨b, hb, h.2, subset_rfl⟩)
+        fun h ↦ ⟨a, ha, subset_rfl, h.2⟩) (s := hfΔ.toFinset) (by simpa using hΔ')
+    rw [Set.Finite.coe_toFinset] at hΓa hΔb
+    rcases hch.total ha hb with hab | hba
+    · exact hcs hb (hm (show (Γ', Δ') ≤ b from ⟨hΓa.trans hab.1, hΔb⟩) hr')
+    · exact hcs ha (hm (show (Γ', Δ') ≤ a from ⟨hΓa, hΔb.trans hba.2⟩) hr')
+  obtain ⟨⟨T, U⟩, ⟨hΓ, hΔ⟩, hmax⟩ := zorn_le_nonempty₀ _ hub (Γ, Δ) h
+  refine ⟨T, U, hΓ, hΔ, Set.eq_univ_of_forall fun φ ↦ by_contra fun hφ ↦ ?_, hmax.prop⟩
+  refine hmax.prop (hcut T U φ (by_contra fun hn ↦ hφ (.inl ?_))
+    (by_contra fun hn ↦ hφ (.inr ?_)))
+  · exact (hmax.le_of_ge (y := (insert φ T, U)) hn ⟨Set.subset_insert _ _, subset_rfl⟩).1
+      (Set.mem_insert _ _)
+  · exact (hmax.le_of_ge (y := (T, insert φ U)) hn ⟨subset_rfl, Set.subset_insert _ _⟩).2
+      (Set.mem_insert _ _)
 
 end Consequence

@@ -12,22 +12,47 @@ public import Linglib.Logic.Consequence.Structural
 # Mixed consequence
 
 With two notions of satisfaction $p$ and $q$, a sequent $\Gamma \Rightarrow \Delta$ between sets
-of formulas is a [mixed consequence](##MixedConsequence) when every model that $p$-satisfies all
-of $\Gamma$ $q$-satisfies some member of $\Delta$ ([cobreros-etal-2012]), that is, when [it has no
-countermodel](##mixedConsequence_iff_disjoint). With $p = q$ and a single conclusion this is
-[ordinary consequence](##entails_iff_mixedConsequence).
+of formulas is a mixed consequence when every model that $p$-satisfies all of $\Gamma$
+$q$-satisfies some member of $\Delta$ ([cobreros-etal-2012]), that is, when it has no countermodel.
+With $p = q$ and a single conclusion this is ordinary consequence.
 
-Mixed consequence is [monotone](##monotone_uncurry_mixedConsequence). It is [reflexive exactly
-when $p \le q$](##stdRefl_mixedConsequence_iff) and [transitive when $q \le
-p$](##isTransitive_mixedConsequence). These rules characterize it: [every monotone relation
-between sets of formulas is a mixed consequence](##monotone_iff_exists_mixedConsequence), with [$p
-\le q$ if it is reflexive](##monotone_stdRefl_iff_exists_mixedConsequence) and [$q \le p$ if it
-is transitive](##monotone_isTransitive_iff_exists_mixedConsequence) ([chemla-egre-2019]), and one
-with all three rules is [the consequence relation of a single notion of
-satisfaction](##monotone_stdRefl_isTransitive_iff_exists_mixedConsequence) ([scott-1974],
-[shoesmith-smiley-1978]). Negation [dualizes](##mixedConsequence_iff_dual) mixed consequence, and
-a premise [moves into the antecedent](##mixedConsequence_insert_insert_iff) of a conditional read
-at $q$ with its antecedent at $p$.
+Mixed consequence is monotone. It is reflexive exactly when $p \le q$ and transitive when
+$q \le p$. These rules characterize it: every monotone relation between sets of formulas is a
+mixed consequence, with $p \le q$ if it is reflexive and $q \le p$ if it is transitive
+([chemla-egre-2019]), and one with all three rules is the consequence relation of a single notion
+of satisfaction ([scott-1974], [shoesmith-smiley-1978]). Such a relation determines the theories
+of its models, which are the sets of formulas that it does not relate to their complements, and
+the relations with the three rules correspond to the families of sets of formulas. Negation
+dualizes mixed consequence, and a premise moves into the antecedent of a conditional read at $q$
+with its antecedent at $p$.
+
+## Main definitions
+
+* `Consequence.Satisfies`: a model satisfies a sequent whose premises are read by `p` and whose
+  conclusions by `q`.
+* `Consequence.MixedConsequence`: the sequents every model satisfies.
+* `Consequence.IsDual`: one notion of satisfaction is the dual of another along a negation.
+
+## Main results
+
+* `Consequence.mixedConsequence_iff_disjoint`: a sequent is valid exactly when it has no
+  countermodel.
+* `Consequence.entails_iff_mixedConsequence`: with one notion of satisfaction and one conclusion,
+  mixed consequence is consequence.
+* `Consequence.stdRefl_mixedConsequence_iff`, `Consequence.isTransitive_mixedConsequence`: mixed
+  consequence is reflexive exactly when `p ≤ q`, and transitive when `q ≤ p`.
+* `Consequence.monotone_iff_exists_mixedConsequence`,
+  `Consequence.monotone_stdRefl_iff_exists_mixedConsequence`,
+  `Consequence.monotone_isTransitive_iff_exists_mixedConsequence`,
+  `Consequence.monotone_stdRefl_isTransitive_iff_exists_mixedConsequence`: the relations between
+  sets of formulas that are mixed consequences, under each combination of structural rules.
+* `Consequence.setOf_not_mixedConsequence_compl`, `Consequence.mixedConsequence_self_eq_iff`: a
+  consequence relation between sets of formulas determines the theories of its models.
+* `Consequence.theoriesOrderIso`: the relations with the three structural rules are the families
+  of sets of formulas, with the order reversed.
+* `Consequence.mixedConsequence_iff_dual`: negation dualizes mixed consequence.
+* `Consequence.mixedConsequence_insert_insert_iff`: a premise moves into the antecedent of a
+  conditional.
 
 ## Implementation notes
 
@@ -248,11 +273,24 @@ theorem monotone_isTransitive_iff_exists_mixedConsequence :
       (fun x ↦ x.1.1) (fun x ↦ x.1.2) (fun x ↦ x.2.1) fun Γ Δ h ↦ ?_⟩
     · intro x φ hq
       exact (Set.eq_univ_iff_forall.1 x.2.2 φ).resolve_right hq
-    · obtain ⟨Z₁, -, hZ⟩ := not_forall₂.1 (mt (ht (Γ := Γ) (Δ := Δ) Set.univ) h)
-      exact ⟨⟨(Γ ∪ Z₁, Set.univ \ Z₁ ∪ Δ), hZ, Set.eq_univ_of_forall fun φ ↦ by
-        by_cases h : φ ∈ Z₁ <;> simp [h]⟩, Set.subset_union_left, Set.subset_union_right⟩
+    · obtain ⟨T, U, hΓ, hΔ, hTU, hr⟩ :=
+        (isTransitive_iff_forall_exists_union_eq_univ hm).1 ht Γ Δ h
+      exact ⟨⟨(T, U), hr, hTU⟩, hΓ, hΔ⟩
   · rintro ⟨_, p, q, hqp, rfl⟩
     exact ⟨monotone_uncurry_mixedConsequence, isTransitive_mixedConsequence hqp⟩
+
+/-- A monotone, reflexive and transitive relation is the consequence relation whose models are
+the sets `T` of formulas that it does not relate to their complements, a model satisfying its
+members. -/
+theorem eq_mixedConsequence_setOf (hm : Monotone (Function.uncurry r))
+    (hr : Std.Refl fun φ ψ ↦ r {φ} {ψ}) (ht : IsTransitive r) :
+    r = MixedConsequence (fun (T : {T | ¬ r T Tᶜ}) φ ↦ φ ∈ T.val) fun T φ ↦ φ ∈ T.val := by
+  simpa only [Set.notMem_compl_iff] using eq_mixedConsequence hm (ι := {T | ¬ r T Tᶜ})
+    (fun T ↦ T.val) (fun T ↦ T.valᶜ) (fun T ↦ T.property) fun Γ Δ h ↦ by
+      obtain ⟨T, U, hΓ, hΔ, hTU, hn⟩ := (isTransitive_iff_forall_exists_union_eq_univ hm).1 ht Γ Δ h
+      obtain rfl : U = Tᶜ := (Set.subset_compl_comm.1 fun φ hT hU ↦
+        hn (overlap hm hr ⟨φ, hT, hU⟩)).antisymm (Set.compl_subset_iff_union.2 hTU)
+      exact ⟨⟨T, hn⟩, hΓ, hΔ⟩
 
 /-- A relation between sets of formulas is monotone, reflexive and transitive exactly when it is
 the consequence relation of one notion of satisfaction ([scott-1974];
@@ -260,15 +298,65 @@ the consequence relation of one notion of satisfaction ([scott-1974];
 theorem monotone_stdRefl_isTransitive_iff_exists_mixedConsequence :
     Monotone (Function.uncurry r) ∧ (Std.Refl fun φ ψ ↦ r {φ} {ψ}) ∧ IsTransitive r ↔
       ∃ (Model : Type u) (p : Model → Formula → Prop), r = MixedConsequence p p := by
-  constructor
-  · rintro ⟨hm, hr, ht⟩
-    obtain ⟨Model, p, q, hqp, rfl⟩ :=
-      monotone_isTransitive_iff_exists_mixedConsequence.1 ⟨hm, ht⟩
-    obtain rfl := le_antisymm (stdRefl_mixedConsequence_iff.1 hr) hqp
-    exact ⟨Model, p, rfl⟩
-  · rintro ⟨_, p, rfl⟩
-    exact ⟨monotone_uncurry_mixedConsequence, stdRefl_mixedConsequence_iff.2 le_rfl,
-      isTransitive_mixedConsequence le_rfl⟩
+  refine ⟨fun ⟨hm, hr, ht⟩ ↦ ⟨_, _, eq_mixedConsequence_setOf hm hr ht⟩, ?_⟩
+  rintro ⟨_, p, rfl⟩
+  exact ⟨monotone_uncurry_mixedConsequence, stdRefl_mixedConsequence_iff.2 le_rfl,
+    isTransitive_mixedConsequence le_rfl⟩
+
+/-! ### The models of a consequence relation -/
+
+/-- The sets of formulas that a consequence relation does not relate to their complements are
+the theories of its models. -/
+theorem setOf_not_mixedConsequence_compl :
+    {T | ¬ MixedConsequence p p T Tᶜ} = Set.range fun M ↦ {φ | p M φ} := by
+  ext T
+  simp only [Set.mem_ofPred_eq, Set.mem_range, MixedConsequence, Satisfies, not_forall,
+    not_exists, not_and, Set.mem_compl_iff]
+  exact ⟨fun ⟨M, h₁, h₂⟩ ↦ ⟨M, Set.ext fun φ ↦ ⟨fun h ↦ by_contra fun hn ↦ h₂ φ hn h, h₁ φ⟩⟩,
+    by rintro ⟨M, rfl⟩; exact ⟨M, fun _ h ↦ h, fun _ h ↦ h⟩⟩
+
+theorem mixedConsequence_self_iff_forall_mem_range :
+    MixedConsequence p p Γ Δ ↔
+      ∀ T ∈ Set.range fun M ↦ {φ | p M φ}, Γ ⊆ T → (Δ ∩ T).Nonempty := by
+  simp only [Set.forall_mem_range, MixedConsequence, Satisfies]
+  exact forall_congr' fun M ↦ imp_congr .rfl
+    ⟨fun ⟨δ, hδ, h⟩ ↦ ⟨δ, hδ, h⟩, fun ⟨δ, hδ, h⟩ ↦ ⟨δ, hδ, h⟩⟩
+
+/-- Two notions of satisfaction have the same consequence relation between sets of formulas
+exactly when their models have the same theories. -/
+theorem mixedConsequence_self_eq_iff {Model' : Type*} {p' : Model' → Formula → Prop} :
+    MixedConsequence p p = MixedConsequence p' p' ↔
+      (Set.range fun M ↦ {φ | p M φ}) = Set.range fun M ↦ {φ | p' M φ} :=
+  ⟨fun h ↦ by rw [← setOf_not_mixedConsequence_compl, ← setOf_not_mixedConsequence_compl, h],
+    fun h ↦ by ext; simp only [mixedConsequence_self_iff_forall_mem_range, h]⟩
+
+/-- The monotone, reflexive and transitive relations between sets of formulas correspond to the
+families of sets of formulas, with the order reversed: a relation is sent to the sets that it does
+not relate to their complements, and a family to the consequence relation whose models are its
+members. -/
+def theoriesOrderIso :
+    {r : Set Formula → Set Formula → Prop //
+      Monotone (Function.uncurry r) ∧ (Std.Refl fun φ ψ ↦ r {φ} {ψ}) ∧ IsTransitive r} ≃o
+      (Set (Set Formula))ᵒᵈ where
+  toFun r := .toDual {T | ¬ r.val T Tᶜ}
+  invFun 𝒯 := ⟨MixedConsequence (fun (T : 𝒯.ofDual) φ ↦ φ ∈ T.val) fun T φ ↦ φ ∈ T.val,
+    monotone_uncurry_mixedConsequence, stdRefl_mixedConsequence_iff.2 le_rfl,
+    isTransitive_mixedConsequence le_rfl⟩
+  left_inv := fun ⟨_, hm, hr, ht⟩ ↦ Subtype.ext (eq_mixedConsequence_setOf hm hr ht).symm
+  right_inv 𝒯 := congrArg OrderDual.toDual
+    (setOf_not_mixedConsequence_compl.trans Subtype.range_coe)
+  map_rel_iff' := by
+    rintro ⟨r, hm, hr, ht⟩ ⟨r', hm', hr', ht'⟩
+    refine ⟨fun h ↦ ?_, fun h T hT ↦ mt (h T Tᶜ) hT⟩
+    change r ≤ r'
+    rw [eq_mixedConsequence_setOf hm hr ht, eq_mixedConsequence_setOf hm' hr' ht']
+    exact fun Γ Δ hΓΔ ↦ hΓΔ.comap (fun T ↦ ⟨T.val, h T.property⟩) (fun _ _ _ ↦ id) fun _ _ _ ↦ id
+
+@[simp] theorem mem_ofDual_theoriesOrderIso_apply {T : Set Formula}
+    {r : {r : Set Formula → Set Formula → Prop //
+      Monotone (Function.uncurry r) ∧ (Std.Refl fun φ ψ ↦ r {φ} {ψ}) ∧ IsTransitive r}} :
+    T ∈ (theoriesOrderIso r).ofDual ↔ ¬ r.val T Tᶜ :=
+  .rfl
 
 end Representation
 
