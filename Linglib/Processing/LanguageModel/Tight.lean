@@ -8,29 +8,50 @@ module
 public import Linglib.Core.Analysis.SpecialFunctions.Log.Summable
 public import Linglib.Core.MeasureTheory.Measure.Basic
 public import Linglib.Processing.LanguageModel.OfMeasure
+public import Linglib.Processing.LanguageModel.Trajectory
 
 /-!
 # Tight autoregressive sequence models
 
-Survival is the probability that no end symbol appears in the first `n` steps. The string
-probabilities and the limit of survival sum to one (`tsum_stringProb_add_iInf_survival`), so a
-model is tight exactly when survival tends to zero (`isTight_iff_tendsto_survival`), and since
-survival is the product of one minus the conditional end probability at each step
-(`survival_eq_prod`), exactly when that probability reaches one or has a divergent sum
-(`isTight_iff`). In a tight model the strings extending a prefix have total probability its prefix
-probability (`IsTight.stringMeasure_cylinder`), the conditionals are the next-symbol laws of the
-string law (`IsTight.next_ofMeasure_stringMeasure`), the model after a prefix generates the
-continuation (`IsTight.continuation_stringMeasure`), and the expected length is the total survival
-after the first step (`IsTight.lintegral_length`).
+A model is tight when the sequence it generates almost surely contains an end symbol, so that it
+generates a finite string with probability one. Survival to `n` is the probability of no end
+symbol in the first `n` steps, and the conditional end probability at step `n` is the probability
+of an end symbol there given survival to `n`. The string probabilities and the limit of survival
+sum to one, so a model is tight exactly when its string probabilities sum to one, and exactly when
+survival tends to zero. Survival is the product of one minus the conditional end probabilities,
+so a model is tight exactly when that probability reaches one or has a divergent sum.
+
+## Main definitions
+
+* `AutoregressiveSequenceModel.IsTight`: the generated sequence almost surely ends.
+* `AutoregressiveSequenceModel.survival`, `AutoregressiveSequenceModel.stopProb`: the total prefix
+  probability and the total string probability of the strings of length `n`.
+* `AutoregressiveSequenceModel.eosHazard`: the conditional end probability.
+
+## Main results
+
+* `AutoregressiveSequenceModel.isTight_iff_tsum_stringProb`: a model is tight exactly when its
+  string probabilities sum to one.
+* `AutoregressiveSequenceModel.isTight_iff`: a model is tight exactly when the conditional end
+  probability reaches one or has a divergent sum.
+* `AutoregressiveSequenceModel.isTight_of_le_next_none`: a lower bound of infinite sum on the end
+  probability after every prefix of each length makes a model tight.
+* `AutoregressiveSequenceModel.IsTight.stringMeasure_cylinder`: in a tight model the strings
+  extending a prefix have total probability its prefix probability.
+* `AutoregressiveSequenceModel.IsTight.lintegral_length`: in a tight model the expected length is
+  the total survival after the first step.
 
 ## Implementation notes
 
-* The product criterion behind `isTight_iff` is `ENNReal.hasProd_one_sub_zero_iff`,
-  [du-etal-2023]'s Corollary 4.6 extended to factors that may vanish.
-* [du-etal-2023] count steps from one, so their conditional end probability at step `t` is
-  `eosHazard (t - 1)`. Where survival is zero the ratio is `0` by the convention of `ℝ≥0∞`
-  division; the characterization is unaffected, since survival first reaching zero forces a
-  conditional end probability of one.
+* Survival and the probability of a string of length `n` are defined as sums over the strings of
+  length `n`, the form the results about prefixes read, and are the measures of the corresponding
+  events of the generated sequence.
+* The criterion for a product of `1 - pₙ` to vanish is used with factors that may vanish, where
+  the source takes `pₙ < 1`.
+* The source counts steps from one, so its conditional end probability at step `t` is the one
+  here at `t - 1`. Where survival is zero the conditional end probability is zero, since
+  conditioning on a null event gives the zero measure; the characterization is unaffected, since
+  survival first reaching zero forces a conditional end probability of one.
 
 ## References
 
@@ -55,10 +76,6 @@ noncomputable def survival (n : ℕ) : ℝ≥0∞ := ∑' x : {x : List α // x.
 
 /-- The probability of generating a string of length `n`. -/
 noncomputable def stopProb (n : ℕ) : ℝ≥0∞ := ∑' x : {x : List α // x.length = n}, M.stringProb x
-
-/-- The probability of ending after `n` symbols given survival to that point, the end
-probability at step `n + 1` of [du-etal-2023]. -/
-noncomputable def eosHazard (n : ℕ) : ℝ≥0∞ := M.stopProb n / M.survival n
 
 @[simp] theorem survival_zero : M.survival 0 = 1 := by
   rw [survival, tsum_eq_single (⟨[], rfl⟩ : {x : List α // x.length = 0}) fun x hx ↦
@@ -165,21 +182,64 @@ theorem survival_succ_eq_sub (n : ℕ) : M.survival (n + 1) = M.survival n - M.s
 
 theorem sum_range_stopProb_add_survival (n : ℕ) :
     ∑ k ∈ range n, M.stopProb k + M.survival n = 1 := by
-  simp_rw [stopProb_eq_sub]
-  exact (ENNReal.sum_range_sub_succ_add M.survival_antitone n).trans M.survival_zero
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [sum_range_succ, add_assoc, add_comm (M.stopProb n), survival_succ_add_stopProb, ih]
 
 /-- The string probabilities and the limit of survival sum to one: the mass a model does not give
 to strings is the probability of never ending. -/
 theorem tsum_stringProb_add_iInf_survival : ∑' x, M.stringProb x + ⨅ n, M.survival n = 1 := by
   rw [tsum_stringProb]
-  simp_rw [stopProb_eq_sub]
-  exact (ENNReal.tsum_sub_succ_add_iInf M.survival_antitone (by simp)).trans M.survival_zero
+  exact tendsto_nhds_unique
+    ((ENNReal.tendsto_nat_tsum _).add (tendsto_atTop_iInf M.survival_antitone))
+    (by simp_rw [M.sum_range_stopProb_add_survival]; exact tendsto_const_nhds)
+
+/-! ### Tightness -/
+
+/-- Survival is the probability of no end symbol in the first `n` steps of the generated
+sequence. -/
+theorem survival_eq_trajMeasure (n : ℕ) : M.survival n = M.trajMeasure (noEndBefore n) :=
+  (M.trajMeasure_noEndBefore n).symm
+
+/-- The probability of a string of length `n` is the probability that the first end symbol of the
+generated sequence is at step `n`. -/
+theorem stopProb_eq_trajMeasure (n : ℕ) :
+    M.stopProb n = M.trajMeasure (noEndBefore n ∩ {ω | ω n = none}) :=
+  (M.trajMeasure_noEndBefore_inter n).symm
+
+/-- A model is tight when the sequence it generates almost surely contains an end symbol
+([du-etal-2023], Definition 4.1). -/
+def IsTight : Prop := M.trajMeasure (⋂ n, noEndBefore n) = 0
+
+/-- The probability of never ending is the limit of survival. -/
+theorem trajMeasure_iInter_noEndBefore :
+    M.trajMeasure (⋂ n, noEndBefore n) = ⨅ n, M.survival n := by
+  simp_rw [survival_eq_trajMeasure]
+  exact tendsto_nhds_unique
+    (tendsto_measure_iInter_atTop (fun n ↦ (measurableSet_noEndBefore n).nullMeasurableSet)
+      noEndBefore_antitone ⟨0, measure_ne_top _ _⟩)
+    (tendsto_atTop_iInf fun _ _ h ↦ measure_mono (noEndBefore_antitone h))
 
 theorem isTight_iff_iInf_survival_eq_zero : M.IsTight ↔ ⨅ n, M.survival n = 0 := by
+  rw [IsTight, trajMeasure_iInter_noEndBefore]
+
+/-- A model is tight exactly when its string probabilities sum to one. -/
+theorem isTight_iff_tsum_stringProb : M.IsTight ↔ ∑' x, M.stringProb x = 1 := by
   have h := M.tsum_stringProb_add_iInf_survival
-  refine ⟨fun hM ↦ ?_, fun h0 ↦ by rwa [h0, add_zero] at h⟩
-  rw [show ∑' x, M.stringProb x = 1 from hM] at h
+  rw [isTight_iff_iInf_survival_eq_zero]
+  refine ⟨fun h0 ↦ by rwa [h0, add_zero] at h, fun hM ↦ ?_⟩
+  rw [hM] at h
   exact (ENNReal.add_right_inj ENNReal.one_ne_top).1 (h.trans (add_zero 1).symm)
+
+theorem isTight_iff_isProbabilityMeasure : M.IsTight ↔ IsProbabilityMeasure M.stringMeasure := by
+  rw [isTight_iff_tsum_stringProb, ← stringMeasure_univ]
+  exact ⟨fun h ↦ ⟨h⟩, fun h ↦ measure_univ⟩
+
+theorem isTight_ofMeasure (μ : Measure (List α)) [IsProbabilityMeasure μ] :
+    (ofMeasure μ).IsTight := by
+  rw [isTight_iff_isProbabilityMeasure, stringMeasure_ofMeasure]
+  infer_instance
 
 theorem isTight_iff_tendsto_survival : M.IsTight ↔ Tendsto M.survival atTop (𝓝 0) := by
   have h := tendsto_atTop_iInf M.survival_antitone
@@ -198,11 +258,25 @@ theorem isTight_of_survival_eq_zero {n : ℕ} (h : M.survival n = 0) : M.IsTight
 
 /-! ### The conditional end probability -/
 
-theorem eosHazard_le_one (n : ℕ) : M.eosHazard n ≤ 1 :=
-  ENNReal.div_le_of_le_mul (by rw [one_mul]; exact M.stopProb_le_survival n)
+/-- The probability that the generated sequence ends at step `n` given no end symbol before it
+([du-etal-2023], the conditional end probability at step `n + 1`). -/
+noncomputable def eosHazard (n : ℕ) : ℝ≥0∞ := M.trajMeasure[{ω | ω n = none} | noEndBefore n]
+
+/-- The conditional end probability is the probability of a string of length `n` over survival
+to `n`. -/
+theorem eosHazard_eq_div (n : ℕ) : M.eosHazard n = M.stopProb n / M.survival n := by
+  rw [eosHazard, cond_apply (measurableSet_noEndBefore n), survival_eq_trajMeasure,
+    stopProb_eq_trajMeasure, div_eq_mul_inv, mul_comm]
+
+theorem eosHazard_le_one (n : ℕ) : M.eosHazard n ≤ 1 := by
+  rw [eosHazard_eq_div]
+  exact ENNReal.div_le_of_le_mul (by rw [one_mul]; exact M.stopProb_le_survival n)
 
 theorem survival_succ (n : ℕ) : M.survival (n + 1) = M.survival n * (1 - M.eosHazard n) := by
-  rw [eosHazard, stopProb_eq_sub, ENNReal.mul_one_sub_sub_succ_div M.survival_antitone (by simp)]
+  rw [survival_succ_eq_sub, eosHazard_eq_div, ENNReal.mul_sub fun _ _ ↦ M.survival_ne_top n,
+    mul_one,
+    ENNReal.mul_div_cancel' (fun h ↦ nonpos_iff_eq_zero.1 (h ▸ M.stopProb_le_survival n))
+      fun h ↦ absurd h (M.survival_ne_top n)]
 
 theorem survival_eq_prod (n : ℕ) : M.survival n = ∏ k ∈ range n, (1 - M.eosHazard k) := by
   induction n with
@@ -220,8 +294,7 @@ theorem iInf_survival_eq_tprod : ⨅ n, M.survival n = ∏' n, (1 - M.eosHazard 
 sum ([du-etal-2023], Theorem 4.7). -/
 theorem isTight_iff : M.IsTight ↔ (∃ n, M.eosHazard n = 1) ∨ ∑' n, M.eosHazard n = ∞ := by
   rw [isTight_iff_iInf_survival_eq_zero, iInf_survival_eq_tprod,
-    ← (ENNReal.multipliable_of_le_one fun _ ↦ tsub_le_self).hasProd_iff,
-    ENNReal.hasProd_one_sub_zero_iff]
+    ENNReal.tprod_one_sub_eq_zero_iff]
   simp_rw [(M.eosHazard_le_one _).ge_iff_eq]
 
 /-- An end probability of at least `c n` after every prefix of length `n` bounds survival by the
@@ -267,7 +340,8 @@ theorem isTight_iff_of_next_none_eq {e : ℕ → ℝ≥0∞}
     (he : ∀ x : List α, M.next x {none} = e x.length) (he1 : ∀ n, e n ≤ 1) :
     M.IsTight ↔ (∃ n, e n = 1) ∨ ∑' n, e n = ∞ := by
   rw [isTight_iff_tendsto_survival, funext (M.survival_eq_prod_of_next_none_eq he),
-    ← ENNReal.hasProd_iff_tendsto_nat fun _ ↦ tsub_le_self, ENNReal.hasProd_one_sub_zero_iff]
+    ← (ENNReal.multipliable_of_le_one fun _ ↦ tsub_le_self).hasProd_iff_tendsto_nat,
+    ENNReal.hasProd_one_sub_zero_iff]
   simp_rw [(he1 _).ge_iff_eq]
 
 /-- An end probability of at least `c` after every prefix makes survival decay geometrically. -/
@@ -297,7 +371,7 @@ theorem IsTight.stringMeasure_cylinder {M : AutoregressiveSequenceModel α} (hM 
   rw [M.stringMeasure_cylinder]
   by_cases hx : M.prefixProb x = 0
   · rw [hx, zero_mul]
-  · rw [hM.after hx, mul_one]
+  · rw [(isTight_iff_tsum_stringProb _).1 (hM.after hx), mul_one]
 
 /-- A tight model's conditional after a prefix of positive probability is the next-symbol law of
 its string law. -/

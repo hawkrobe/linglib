@@ -16,8 +16,8 @@ public import Mathlib.Probability.Kernel.Composition.MapComap
 An autoregressive sequence model over an alphabet `α` gives, after every prefix, a distribution
 over the next symbol or the end of the string, `none` [du-etal-2023]. The probability that a
 string begins with a prefix is the product of the conditional probabilities along it
-(`condPrefixProb_eq_prod`), the probability of the string itself multiplies in the probability of
-ending after it, and the model is tight when the string probabilities sum to one. Prefixes act on
+(`condPrefixProb_eq_prod`), and the probability of the string itself multiplies in the probability of
+ending after it. Prefixes act on
 a model by starting it after the prefix (`after_after`).
 
 ## Main definitions
@@ -26,7 +26,6 @@ a model by starting it after the prefix (`after_after`).
 * `condPrefixProb`, `prefixProb`, `stringProb`: the probability that the continuation of a context
   begins with a string, that a string begins with a prefix, and of a string itself.
 * `stringMeasure`: the law of the generated string.
-* `IsTight`: the string probabilities sum to one.
 * `after`: the model after a context.
 
 ## Implementation notes
@@ -146,14 +145,6 @@ theorem stringMeasure_univ : M.stringMeasure Set.univ = ∑' x, M.stringProb x :
 theorem lintegral_stringMeasure (f : List α → ℝ≥0∞) :
     ∫⁻ x, f x ∂M.stringMeasure = ∑' x, M.stringProb x * f x := by
   simp [stringMeasure, lintegral_sum_measure, lintegral_smul_measure]
-
-/-- A model is tight when its string probabilities sum to one: no mass leaks to sequences that
-never end. -/
-def IsTight : Prop := ∑' x, M.stringProb x = 1
-
-theorem isTight_iff_isProbabilityMeasure : M.IsTight ↔ IsProbabilityMeasure M.stringMeasure :=
-  ⟨fun h ↦ ⟨by rw [stringMeasure_univ, h]⟩, fun h ↦ by
-    rw [IsTight, ← stringMeasure_univ, measure_univ]⟩
 
 /-! ### Continuations -/
 

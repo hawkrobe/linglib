@@ -11,18 +11,21 @@ public import Mathlib.Topology.Instances.ENNReal.Lemmas
 /-!
 # Vanishing of the product of `1 - f i`
 
-For a family with `0 ≤ f i ≤ 1`, the finite products of the `1 - f i` are at most
-`exp (-∑ i ∈ s, f i)`, so they [tend to zero](##Real.hasProd_one_sub_zero_of_not_summable) when
-`f` is not summable; when `f` is summable and no factor vanishes, the infinite product
-[is nonzero](##tprod_one_sub_ne_zero_of_summable). The product is therefore zero
-[exactly when](##Real.hasProd_one_sub_zero_iff) some factor vanishes or `f` is not summable, and
-the same holds [in `ℝ≥0∞`](##ENNReal.hasProd_one_sub_zero_iff) with no hypothesis on `f`. An
-antitone sequence in `ℝ≥0∞` is such a product: its decrements
-[telescope](##ENNReal.tsum_sub_succ_add_iInf), and each term is the previous one times
-[one minus its relative decrement](##ENNReal.mul_one_sub_sub_succ_div).
+For a family of real numbers with `0 ≤ f i ≤ 1`, the finite products of the `1 - f i` are at most
+`exp (-∑ i ∈ s, f i)`, so they tend to zero when `f` is not summable. When `f` is summable and no
+factor vanishes, the infinite product is nonzero. The product is therefore zero exactly when some
+factor vanishes or `f` is not summable, and the same holds in `ℝ≥0∞` with no hypothesis on `f`.
 
-`[UPSTREAM]` candidate for `Mathlib/Analysis/SpecialFunctions/Log/Summable.lean`, with the two
-transfer lemmas for `Mathlib/Topology/Algebra/InfiniteSum/ENNReal.lean`.
+## Main results
+
+* `tprod_one_sub_ne_zero_of_summable`: in a complete normed commutative ring, `∏' i, (1 - f i)`
+  is nonzero when the `‖f i‖` are summable and no factor is zero.
+* `Real.hasProd_one_sub_zero_iff`: for `0 ≤ f i ≤ 1`, the product of the `1 - f i` is zero
+  exactly when some `f i = 1` or `f` is not summable.
+* `ENNReal.tprod_one_sub_eq_zero_iff`: in `ℝ≥0∞`, `∏' i, (1 - f i) = 0` exactly when some
+  `1 ≤ f i` or `∑' i, f i = ∞`.
+
+`[UPSTREAM]` candidate for `Mathlib/Analysis/SpecialFunctions/Log/Summable.lean`.
 -/
 
 public section
@@ -83,13 +86,6 @@ theorem hasProd_toReal_iff (hf : ∀ i, f i ≠ ∞) (ha : a ≠ ∞) :
   simp_rw [HasProd, ← toReal_prod]
   exact tendsto_toReal_iff (fun s ↦ prod_ne_top fun i _ ↦ hf i) ha
 
-/-- A product of factors at most one converges exactly when its partial products do. -/
-theorem hasProd_iff_tendsto_nat {f : ℕ → ℝ≥0∞} (hf : ∀ n, f n ≤ 1) :
-    HasProd f a ↔ Tendsto (fun n ↦ ∏ i ∈ range n, f i) atTop (𝓝 a) := by
-  refine ⟨HasProd.tendsto_prod_nat, fun h ↦ ?_⟩
-  have hprod := (multipliable_of_le_one hf).hasProd
-  rwa [tendsto_nhds_unique hprod.tendsto_prod_nat h] at hprod
-
 /-- The product of the `1 - f i` is zero exactly when some factor vanishes or the `f i` have
 infinite sum. -/
 theorem hasProd_one_sub_zero_iff :
@@ -103,40 +99,7 @@ theorem hasProd_one_sub_zero_iff :
     tsum_coe_eq_top_iff_not_summable_coe] using Real.hasProd_one_sub_zero_iff
       (fun i ↦ (f i).coe_nonneg) fun i ↦ mod_cast (h i).le
 
-/-! ### Antitone sequences
-
-The decrements `s n - s (n + 1)` of an antitone sequence telescope, and each term is the previous
-one times one minus its relative decrement, so the sequence is a product of such factors. -/
-
-section Antitone
-
-variable {s : ℕ → ℝ≥0∞}
-
-/-- The decrements of an antitone sequence before `n` and its `n`th term sum to its first term. -/
-theorem sum_range_sub_succ_add (hs : Antitone s) (n : ℕ) :
-    ∑ k ∈ range n, (s k - s (k + 1)) + s n = s 0 := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [sum_range_succ, add_assoc, tsub_add_cancel_of_le (hs n.le_succ), ih]
-
-/-- The decrements of an antitone sequence and its infimum sum to its first term. -/
-theorem tsum_sub_succ_add_iInf (hs : Antitone s) (h0 : s 0 ≠ ∞) :
-    ∑' n, (s n - s (n + 1)) + ⨅ n, s n = s 0 := by
-  have hsum (n : ℕ) : ∑ k ∈ range n, (s k - s (k + 1)) = s 0 - s n :=
-    ENNReal.eq_sub_of_add_eq (ne_top_of_le_ne_top h0 (hs n.zero_le)) (sum_range_sub_succ_add hs n)
-  rw [ENNReal.tsum_eq_iSup_nat, iSup_congr hsum, ← ENNReal.sub_iInf,
-    tsub_add_cancel_of_le (iInf_le _ 0)]
-
-/-- A term of an antitone sequence times one minus its relative decrement is the next term. -/
-theorem mul_one_sub_sub_succ_div (hs : Antitone s) (h0 : s 0 ≠ ∞) (n : ℕ) :
-    s n * (1 - (s n - s (n + 1)) / s n) = s (n + 1) := by
-  have hn : s n ≠ ∞ := ne_top_of_le_ne_top h0 (hs n.zero_le)
-  by_cases h : s n = 0
-  · rw [h, zero_mul]
-    exact (nonpos_iff_eq_zero.1 ((hs n.le_succ).trans h.le)).symm
-  · rw [ENNReal.mul_sub fun _ _ ↦ hn, mul_one, ENNReal.mul_div_cancel h hn,
-      ENNReal.sub_sub_cancel hn (hs n.le_succ)]
-
-end Antitone
+theorem tprod_one_sub_eq_zero_iff : ∏' i, (1 - f i) = 0 ↔ (∃ i, 1 ≤ f i) ∨ ∑' i, f i = ∞ := by
+  rw [← hasProd_one_sub_zero_iff, (multipliable_of_le_one fun _ ↦ tsub_le_self).hasProd_iff]
 
 end ENNReal
