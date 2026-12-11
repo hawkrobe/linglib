@@ -411,6 +411,12 @@ theorem deployQuantifier_of_antitone (hQ : Antitone Q) (A : U → Trivalent) :
     [Decidable (Q R)] : deployQuantifier Q (fun u ↦ ofProp (u ∈ R)) = ofProp (Q R) := by
   simp [deployQuantifier]
 
+/-- The deployment of the complement of a quantifier is the negation of its deployment. -/
+@[simp] theorem deployQuantifier_compl (Q : Set U → Prop) (A : U → Trivalent) :
+    deployQuantifier Qᶜ A = (deployQuantifier Q A)ᶜ := by
+  rw [deployQuantifier_eq_supervaluationOn, deployQuantifier_eq_supervaluationOn]
+  exact supervaluationOn_not (Trivalent.interval A).coe_nonempty
+
 /-- The deployment of the universal quantifier, which holds of the whole domain alone, is the
 Strong Kleene universal (Definition 16 of [george-2014]). -/
 theorem deployQuantifier_eq_forallStrong (A : U → Trivalent) :

@@ -98,16 +98,6 @@ theorem enrichedAccommodation_eq_true_iff :
       Q {e | Designation.k3.threshold ≤ A e} ∧ ¬ Q (gapExt A)ᶜ := by
   simp [enrichedAccommodation, localAccommodation_eq_true_iff]
 
-variable {Q A}
-
-theorem deployQuantifier_eq_true_iff (hQ : UniversalEntailment Set.univ (deployQuantifier Q)) :
-    deployQuantifier Q A = .true ↔ Q.universalProjection Set.univ A = .true := by
-  have hle := Quantifier.universalProjection_kLE_deployQuantifier (A := A) (Set.dependsOn_univ Q)
-  refine ⟨fun h ↦ ?_, fun h ↦ (Trivalent.kLE_iff_eq_true_imp_eq_false_imp.1 hle).1 h⟩
-  rcases Trivalent.kLE_iff.1 hle with hu | he
-  · exact absurd (hQ A h) (Quantifier.universalProjection_eq_undefined_iff.1 hu)
-  · exact he.trans h
-
 end Readings
 
 /-! ### The target sentences -/
@@ -221,7 +211,7 @@ theorem deployQuantifier_eq_true_iff_universalProjection (s : Sentence)
     (A : Fin children → Trivalent) :
     deployQuantifier s.quantifier A = .true ↔
       Quantifier.universalProjection s.quantifier Set.univ A = .true :=
-  deployQuantifier_eq_true_iff (universalEntailment_quantifier s)
+  (universalEntailment_quantifier s).deployQuantifier_eq_true_iff (Set.dependsOn_univ _)
 
 /-! ### The pictures -/
 
