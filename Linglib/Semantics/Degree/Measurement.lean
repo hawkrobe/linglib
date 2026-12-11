@@ -4,29 +4,48 @@ public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 public import Mathlib.Algebra.Order.Ring.Defs
 public import Linglib.Logic.MeasurementTheory.Extensive
 
-import Mathlib.Tactic.Linarith
-
 /-!
 # Differentials and factors under changes of scale
 
-A *differential comparative* (*3 inches taller*) says that one measure is another moved by a
-difference, and a *factor equative* (*twice as tall*) that it is another scaled by a ratio. A
-statement about measures is meaningful when it is `Invariant` under every admissible change of
-scale. [A change of scale that is equivariant along a map of
-amounts](##factorEquative_comp_iff) carries each statement to the one at the image amount, so [an
-affine change of scale acts on a differential by its linear
-part](##differentialComparative_comp_affineMap), and [an action that commutes with the
-amounts](##factorEquative_const_smul) preserves the statement, as a common unit does for ratios and
-a common origin for differences. A factor equative needs a zero, since [a translation preserves it
-only when the factor fixes the translation](##factorEquative_add_const_iff). On an ordinal scale
-[only the zero differential](##differentialComparative_comp_strictMono_iff) and [the factor
-$1$](##factorEquative_comp_strictMono_iff) survive.
+A *factor equative* (*twice as tall*) says that one measure is another scaled by a ratio,
+$\mu(a) = n \cdot \mu(b)$, and a *differential comparative* (*3 inches taller*) that it is another
+moved by a difference, $\mu(a) = d + \mu(b)$. A statement about measures is meaningful on a scale
+when it is invariant under every change of that scale. This file determines which changes of scale
+preserve a factor or a differential between two given things, and so on which scales each is
+meaningful.
+
+## Main definitions
+
+* `FactorEquative μ a b n`: the measure of `a` is that of `b` scaled by `n`.
+* `DifferentialComparative μ a b d`: the measure of `a` is that of `b` moved by `d`, the additive
+  form of the factor equative.
+
+## Main results
+
+* `factorEquative_comp_iff_semiconj`: an injective change of scale carries the factor `n` between
+  two distinct things to the factor `n'` under every measure exactly when it intertwines scaling by
+  `n` with scaling by `n'`.
+* `factorEquative_comp_iff`: a change of scale that is equivariant along a map of amounts carries
+  each statement to the one at the image amount.
+* `differentialComparative_comp_affineMap`: an affine change of scale acts on a differential by its
+  linear part.
+* `factorEquative_const_smul`: an action that commutes with the amounts preserves every statement.
+* `factorEquative_add_const_iff`: a translation preserves a factor only when the factor fixes the
+  translation.
+* `differentialComparative_comp_strictMono_iff`, `factorEquative_comp_strictMono_iff`: on an
+  ordinal scale only the zero differential and the factor $1$ survive.
+* `invariant_positiveAffine_factorEquative_iff`: on an interval scale a factor is meaningful only
+  when it is $1$.
+* `invariant_similarity_factorEquative`, `invariant_similarity_differentialComparative_mul`: on a
+  ratio scale a factor is meaningful, and so is a differential whose amount is a multiple of the
+  measure of a unit.
 
 ## Implementation notes
 
 Amounts act on degrees, ratios by `SMul` and differences by `VAdd`, so a ratio need not itself be a
-degree, and dates or degrees Celsius need no origin. The differential comparative is the additive
-form of the factor equative.
+degree, and dates or degrees Celsius need no origin. The characterizations fix the two things
+compared and quantify over the measure, since a sentence names its two arguments; preserving the
+statement for every pair follows.
 
 ## References
 
@@ -70,13 +89,12 @@ theorem factorEquative_comp_of_semiconj (hg : Injective g)
   simp only [FactorEquative, comp_apply, ← h, hg.eq_iff]
 
 @[to_additive differentialComparative_comp_iff_semiconj]
-theorem factorEquative_comp_iff_semiconj [Nontrivial E] (hg : Injective g) :
-    (∀ (μ : E → D) a b, FactorEquative (g ∘ μ) a b n' ↔ FactorEquative μ a b n) ↔
+theorem factorEquative_comp_iff_semiconj (hg : Injective g) {a b : E} (hab : a ≠ b) :
+    (∀ μ : E → D, FactorEquative (g ∘ μ) a b n' ↔ FactorEquative μ a b n) ↔
       Semiconj g (n • ·) (n' • ·) := by
-  refine ⟨fun h x ↦ ?_, fun h μ a b ↦ factorEquative_comp_of_semiconj hg h μ a b⟩
+  refine ⟨fun h x ↦ ?_, fun h μ ↦ factorEquative_comp_of_semiconj hg h μ a b⟩
   classical
-  obtain ⟨a, b, hab⟩ := exists_pair_ne E
-  have := (h (fun e ↦ if e = a then n • x else x) a b).2 (by simp [FactorEquative, hab.symm])
+  have := (h fun e ↦ if e = a then n • x else x).2 (by simp [FactorEquative, hab.symm])
   simpa [FactorEquative, hab.symm] using this
 
 /-- An injective change of scale that is equivariant along a map `σ` of amounts carries each
@@ -119,54 +137,54 @@ theorem differentialComparative_const_sub [AddCommGroup D] (μ : E → D) (m : D
     DifferentialComparative (fun e ↦ m - μ e) b a d ↔ DifferentialComparative μ a b d := by
   simp only [differentialComparative_iff_vsub_eq, vsub_eq_sub, sub_sub_sub_cancel_left]
 
-/-- Every strictly increasing change of scale carries a differential to some differential exactly
-when its amount is zero, so a differential needs more than an ordinal scale. -/
-theorem differentialComparative_comp_strictMono_iff {k : Type*} [CommRing k] [LinearOrder k]
-    [IsStrictOrderedRing k] [Nontrivial E] {d : k} :
-    (∀ g : k → k, StrictMono g → ∃ d' : k, ∀ (μ : E → k) a b,
+/-- Every strictly increasing change of scale carries a differential between two distinct things
+to some differential exactly when its amount is zero, so a differential needs more than an ordinal
+scale. -/
+theorem differentialComparative_comp_strictMono_iff [AddCommGroup D] [LinearOrder D]
+    [IsOrderedAddMonoid D] {a b : E} (hab : a ≠ b) {d : D} :
+    (∀ g : D → D, StrictMono g → ∃ d' : D, ∀ μ : E → D,
       DifferentialComparative (g ∘ μ) a b d' ↔ DifferentialComparative μ a b d) ↔ d = 0 := by
   refine ⟨fun h ↦ ?_, ?_⟩
-  · have hg : StrictMono fun x : k ↦ max x (2 * x) := fun x y hxy ↦
+  · have hg : StrictMono fun x : D ↦ max x (x + x) := fun x y hxy ↦
       max_lt (hxy.trans_le (le_max_left _ _))
-        ((mul_lt_mul_of_pos_left hxy two_pos).trans_le (le_max_right _ _))
+        ((add_lt_add hxy hxy).trans_le (le_max_right _ _))
     obtain ⟨d', hd'⟩ := h _ hg
-    have hs := (differentialComparative_comp_iff_semiconj hg.injective).1 hd'
-    have h₀ : max d (2 * d) = d' + max 0 (2 * 0) := by simpa using hs 0
-    have h₁ : max 0 (2 * 0) = d' + max (-d) (2 * -d) := by simpa using hs (-d)
-    rw [mul_zero, max_self] at h₀ h₁
+    have hs := (differentialComparative_comp_iff_semiconj hg.injective hab).1 hd'
+    have h₀ : max d (d + d) = d' := by simpa using hs 0
+    have h₁ : 0 = d' + max (-d) (-d + -d) := by simpa using hs (-d)
     rcases le_total d 0 with hd | hd
-    · rw [max_eq_left (by linarith : 2 * d ≤ d)] at h₀
-      rw [max_eq_right (by linarith : -d ≤ 2 * -d)] at h₁
-      linarith
-    · rw [max_eq_right (by linarith : d ≤ 2 * d)] at h₀
-      rw [max_eq_left (by linarith : 2 * -d ≤ -d)] at h₁
-      linarith
+    · rw [max_eq_left (add_le_of_nonpos_left hd)] at h₀
+      rw [max_eq_right (le_add_of_nonneg_left (neg_nonneg.2 hd)), ← h₀] at h₁
+      simpa using h₁
+    · rw [max_eq_right (le_add_of_nonneg_left hd)] at h₀
+      rw [max_eq_left (add_le_of_nonpos_left (neg_nonpos.2 hd)), ← h₀] at h₁
+      simpa using h₁.symm
   · rintro rfl g hg
-    exact ⟨0, fun μ a b ↦ by simp [DifferentialComparative, hg.injective.eq_iff]⟩
+    exact ⟨0, fun μ ↦ by simp [DifferentialComparative, hg.injective.eq_iff]⟩
 
-/-- Translating a scale by `c` carries the factor equative of factor `n` to that of factor `n'`
-exactly when `n' = n` and `n` fixes `c`, so moving the zero of a scale destroys ratios. -/
-theorem factorEquative_add_const_iff [Ring D] [Nontrivial E] (c n n' : D) :
-    (∀ (μ : E → D) a b, FactorEquative (fun x ↦ μ x + c) a b n' ↔ FactorEquative μ a b n) ↔
+/-- Translating a scale by `c` carries the factor `n` between two distinct things to the factor
+`n'` exactly when `n' = n` and `n` fixes `c`, so moving the zero of a scale destroys ratios. -/
+theorem factorEquative_add_const_iff [Ring D] {a b : E} (hab : a ≠ b) (c n n' : D) :
+    (∀ μ : E → D, FactorEquative (fun x ↦ μ x + c) a b n' ↔ FactorEquative μ a b n) ↔
       n' = n ∧ n * c = c := by
-  refine (factorEquative_comp_iff_semiconj (E := E) (add_left_injective c)).trans
+  refine (factorEquative_comp_iff_semiconj (add_left_injective c) hab).trans
     ⟨fun h ↦ ?_, fun ⟨hn, hc⟩ x ↦ by simp [hn, mul_add, hc]⟩
   have h₀ : c = n' * c := by simpa using h 0
   have h₁ : n + c = n' * (1 + c) := by simpa using h 1
   rw [mul_add, mul_one, ← h₀, add_left_inj] at h₁
   exact ⟨h₁.symm, h₁ ▸ h₀.symm⟩
 
-/-- Every strictly increasing change of scale carries a factor equative to some factor equative
-exactly when its factor is `1`, so a factor equative needs more than an ordinal scale. -/
+/-- Every strictly increasing change of scale carries a factor between two distinct things to some
+factor exactly when the factor is `1`, so a factor equative needs more than an ordinal scale. -/
 theorem factorEquative_comp_strictMono_iff [Ring D] [LinearOrder D] [IsStrictOrderedRing D]
-    [Nontrivial E] {n : D} :
-    (∀ g : D → D, StrictMono g → ∃ n' : D, ∀ (μ : E → D) a b,
+    {a b : E} (hab : a ≠ b) {n : D} :
+    (∀ g : D → D, StrictMono g → ∃ n' : D, ∀ μ : E → D,
       FactorEquative (g ∘ μ) a b n' ↔ FactorEquative μ a b n) ↔ n = 1 := by
   refine ⟨fun h ↦ ?_, ?_⟩
   · obtain ⟨n', hn'⟩ := h (· + 1) (strictMono_id.add_const 1)
-    simpa using ((factorEquative_add_const_iff (E := E) 1 n n').1 hn').2
+    simpa using ((factorEquative_add_const_iff hab 1 n n').1 hn').2
   · rintro rfl g hg
-    exact ⟨1, fun μ a b ↦ by simp [FactorEquative, hg.injective.eq_iff]⟩
+    exact ⟨1, fun μ ↦ by simp [FactorEquative, hg.injective.eq_iff]⟩
 
 /-! ### Meaningful statements -/
 
@@ -182,6 +200,31 @@ theorem invariant_similarity_factorEquative [CommSemiring K] [PartialOrder K] [I
   have : g • μ = fun x ↦ c • μ x := funext fun x ↦ hg (μ x)
   rw [this]
   exact propext (factorEquative_const_smul (c := c) (mul_right_injective₀ hc.ne') μ a b n)
+
+/-- A differential whose amount is `n` times the measure of a unit `u`, as in *2 metres taller*, is
+meaningful on a ratio scale. -/
+-- [sassoon-2010] (13a)
+theorem invariant_similarity_differentialComparative_mul [CommSemiring K] [PartialOrder K]
+    [IsCancelMulZero K] (a b u : E) (n : K) :
+    Invariant (similarity : Set (K ↪o K)) fun μ : E → K ↦
+      DifferentialComparative μ a b (n * μ u) := by
+  rintro g ⟨c, hc, hg⟩ μ
+  have : g • μ = fun x ↦ c * μ x := funext fun x ↦ hg (μ x)
+  simp only [this, DifferentialComparative, vadd_eq_add, mul_left_comm n c, ← mul_add,
+    mul_right_inj' hc.ne']
+
+/-- A factor between two distinct things is meaningful on an interval scale exactly when it
+is `1`. -/
+theorem invariant_positiveAffine_factorEquative_iff [Ring K] [PartialOrder K]
+    [IsStrictOrderedRing K] {a b : E} (hab : a ≠ b) {n : K} :
+    Invariant (positiveAffine : Set (K ↪o K)) (fun μ : E → K ↦ FactorEquative μ a b n) ↔
+      n = 1 := by
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · have := (factorEquative_add_const_iff hab 1 n n).1 fun μ ↦
+      (h (OrderIso.addRight (1 : K)).toOrderEmbedding ⟨1, one_pos, 1, fun t ↦ by simp⟩ μ).to_iff
+    simpa using this.2
+  · rintro rfl g - μ
+    simp [FactorEquative, g.injective.eq_iff]
 
 /-- A change of scale of an interval scale carries each differential to the differential rescaled
 by its unit. -/

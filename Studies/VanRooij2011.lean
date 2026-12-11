@@ -169,23 +169,8 @@ theorem sub_mul_sub_eq_of_isDifferenceMeasure {V D : Type*} [AddCommGroup V] [Li
 /-- On a co-interval scale *x is n times as P as y is Q* is meaningful only for the factor $1$,
 since a common change of origin moves every other ratio. -/
 theorem factor_cardinalFull_iff {n : ℝ} (hne : (x, P) ≠ (y, Q)) :
-    Invariant (cardinalFull Ad ℝ) (factor x P y Q n) ↔ n = 1 := by
-  refine ⟨fun h ↦ ?_, ?_⟩
-  · classical
-    have hyQ : ¬ (y = x ∧ Q = P) := fun ⟨h₁, h₂⟩ ↦ hne (by rw [h₁, h₂])
-    let v : Profile Ad X ℝ := fun z i ↦ if z = x ∧ i = P then n else 1
-    have h₁ : factor x P y Q n v := by simp [factor, FactorEquative, v, hyQ]
-    obtain ⟨e, he⟩ : ∃ e : ℝ ↪o ℝ, ∀ t, e t = 1 * t + 1 :=
-      ⟨OrderEmbedding.ofStrictMono (fun t ↦ 1 * t + 1) fun s t hst ↦ by
-        show 1 * s + 1 < 1 * t + 1
-        linarith, fun _ ↦ rfl⟩
-    have h₂ := (h _ ⟨e, ⟨1, one_pos, 1, he⟩, rfl⟩ v).mpr h₁
-    simp only [factor, FactorEquative, uncurry_apply_pair, Pi.smul_apply, Pi.smul_apply',
-      const_apply, RelEmbedding.smul_def, he, smul_eq_mul, v, and_self, ite_true, hyQ,
-      ite_false] at h₂
-    linarith
-  · rintro rfl _ ⟨u, ⟨a, ha, b, hu⟩, rfl⟩ v
-    simp [factor, FactorEquative, hu, ha.ne']
+    Invariant (cardinalFull Ad ℝ) (factor x P y Q n) ↔ n = 1 :=
+  invariant_const_image_uncurry_iff.trans (invariant_positiveAffine_factorEquative_iff hne)
 
 -- the class of note 17, p. 349: each origin cancels within its own difference, as for (12)
 -- and (13), p. 348

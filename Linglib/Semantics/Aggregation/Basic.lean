@@ -93,6 +93,11 @@ theorem _root_.MeasurementTheory.Invariant.uncurry {β G : Type*} [SMul G K] {S 
   rintro _ ⟨u, hu, rfl⟩ v
   exact h u hu (Function.uncurry v)
 
+theorem invariant_const_image_uncurry_iff {β G : Type*} [SMul G K] {S : Set G}
+    {φ : (α × ι → K) → β} :
+    Invariant (const ι '' S) (fun v : Profile ι α K ↦ φ (Function.uncurry v)) ↔ Invariant S φ :=
+  ⟨fun h u hu μ ↦ h _ ⟨u, hu, rfl⟩ (Function.curry μ), .uncurry⟩
+
 /-- Applying one change of scale to every individual is a special case of applying one to each. -/
 theorem const_image_subset_pi {G : Type*} {S : Set G} :
     const ι '' S ⊆ Set.univ.pi fun _ ↦ S := by
