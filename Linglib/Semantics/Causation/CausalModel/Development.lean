@@ -54,8 +54,8 @@ an intervention settles, in every context under that intervention
   consistent
 * `CausalModel.causallyEntails_congr`: the strict development of a variable reads the
   observation only at its ancestors
-* `CausalModel.CausallyEntails.mono`: the strict development is monotone along consistent
-  supersituations
+* `CausalModel.CausallyEntails.mono`, `CausalModel.isConsistentSupersituation_iff`: the
+  consistent supersituations are the extensions along which the strict development is monotone
 * `CausalModel.CausallyEntails.parent_eq`: a settled variable settles each parent to the value
   its equation needs
 * `CausalModel.causallyEntails_solve`: when only the roots read the context, an observation
@@ -240,6 +240,16 @@ theorem CausallyEntails.mono {t : ∀ v, Part (α v)} (hst : M.IsConsistentSuper
           hf.mono fun w hw _ ↦ ih w hw⟩)
       · obtain rfl := Part.some_le_some.1 (hz ▸ hst.2 v x h)
         exact causallyEntails_iff.2 (.inl hz)
+
+/-- The consistent supersituations of an observation are its extensions whose strict development
+settles everything that its own does. -/
+theorem isConsistentSupersituation_iff {t : ∀ v, Part (α v)} :
+    M.IsConsistentSupersituation s t ↔
+      s ≤ t ∧ ∀ v x, M.CausallyEntails s v x → M.CausallyEntails t v x :=
+  ⟨fun h ↦ ⟨h.1, fun _ _ hx ↦ hx.mono h⟩, fun h ↦ ⟨h.1, fun v x hx ↦ by
+    rcases causallyEntails_iff.1 (h.2 v x hx) with ht | ⟨ht, -⟩
+    · exact ht.le
+    · rw [ht]; exact bot_le⟩⟩
 
 theorem forced_iff_iterate_card [Fintype V] :
     M.Forced s v x ↔ (M.forcedStep s)^[Fintype.card V] ⊥ v x :=
