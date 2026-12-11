@@ -468,6 +468,20 @@ theorem succDiagram_le_succDiagram_iff {k : ℕ} (hc : c.length ≤ k)
     (hu : u.length ≤ k) : succDiagram ({·}) c hc ≤ succDiagram ({·}) u hu ↔ c <:+: u :=
   (le_succDiagram_iff hu).trans (succDiagram_occurs_iff hc)
 
+/-- Under successor the factors of a word lie among those of a set of words exactly when each of
+its infixes of bounded length is an infix of one of them. -/
+theorem factors_subset_iUnion₂_factors_iff {ι : Type*} {S : Set ι} {b : ι → List β}
+    {u : List β} {k : ℕ} :
+    (wordLanguage β {.succ}).factors k (WordModel ({·}) u) ⊆
+        ⋃ j ∈ S, (wordLanguage β {.succ}).factors k (WordModel ({·}) (b j)) ↔
+      ∀ c, c <:+: u → c.length ≤ k → ∃ j ∈ S, c <:+: b j := by
+  refine ⟨fun h c hc hlen ↦ ?_, fun h f hf ↦ ?_⟩
+  · obtain ⟨j, hj, hcj⟩ := Set.mem_iUnion₂.1 (h ((succDiagram_occurs_iff hlen).2 hc))
+    exact ⟨j, hj, (succDiagram_occurs_iff hlen).1 hcj⟩
+  · obtain ⟨c, hc, hlen, hfc⟩ := exists_infix_of_occurs hf
+    obtain ⟨j, hj, hcj⟩ := h c hc hlen
+    exact Set.mem_iUnion₂.2 ⟨j, hj, factors_subset_of_infix hcj hfc⟩
+
 theorem factors_eq_iff_infix {k : ℕ} {u u' : List β} :
     (wordLanguage β {.succ}).factors k (WordModel ({·}) u) =
         (wordLanguage β {.succ}).factors k (WordModel ({·}) u') ↔
