@@ -5,7 +5,6 @@ public import Mathlib.Algebra.Order.Group.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Linglib.Semantics.Degree.Comparison
-public import Linglib.Semantics.Degree.Measurement
 public import Linglib.Semantics.Degree.ScalarDimension.Scale
 public import Linglib.Languages.English.Verbs.Inventory
 public import Linglib.Languages.English.Adjectives
@@ -31,8 +30,6 @@ open-range adjectives are checked against the scales of the English language fil
   (15), defined only when a summand is positive. The maximal scale value is a degree `top` rather
   than a top element. On a dense scale the difference values admitted by "some amount" and by a
   monotone decreasing modifier have infimum zero, so neither is bounded.
-* In a group, INCREASE (16) is the differential comparative of the argument at the end of the
-  event with itself at the start (`increase_iff_differentialComparative`).
 * A modifier's difference values are the degrees that stand in a `Comparison` to its
   degree: exactly a measure phrase's, at least *significantly*'s standard, and among the positive
   ones at most *slightly*'s. A monotone decreasing modifier is one whose comparison gives a lower
@@ -84,12 +81,6 @@ def Increase [Add δ] (φ : α → T → δ) (x : α) (d : δ) (t₀ t₁ : T) :
 def Describes [Add δ] (φ : α → T → δ) (x : α) (D : Set δ) (t₀ t₁ : T) :
     Prop :=
   ∃ d ∈ D, Increase φ x d t₀ t₁
-
-/-- In a group an increase by `d` is the differential comparative of `x` at the end of the event
-    with `x` at its start: `x` ends up `d` more `φ` than it began. -/
-theorem increase_iff_differentialComparative [AddCommGroup δ] {φ : α → T → δ} {x : α} {d : δ}
-    {t₀ t₁ : T} : Increase φ x d t₀ t₁ ↔ DifferentialComparative (φ x) t₁ t₀ d := by
-  rw [Increase, differentialComparative_iff_vsub_eq, vsub_eq_sub, sub_eq_iff_eq_add', eq_comm]
 
 -- §3
 theorem Increase.end_unique [Add δ] {φ : α → T → δ} {x : α} {d : δ}
@@ -238,10 +229,12 @@ theorem hasTelic_of_bound [IsOrderedAddMonoid δ] {b : δ} (hb : c.bound = some 
   ⟨completely b i, by simp [readings, hb], isBounded_completely hi⟩
 
 -- (32), (34b)
+/-- An unmodified degree achievement has an atelic reading in every context. -/
 theorem hasAtelic_none [DenselyOrdered δ] : HasAtelic c i .none :=
   ⟨someAmount, by simp [readings], not_isBounded_someAmount⟩
 
 -- (27), (30), (31)
+/-- When the context supplies no bound, an unmodified degree achievement has no telic reading. -/
 theorem not_hasTelic_none [DenselyOrdered δ] (hb : c.bound = none) : ¬ HasTelic c i .none := by
   rintro ⟨D, hD, h⟩
   simp only [readings, hb, Option.map_none, Option.getD_none, Set.union_empty,
@@ -251,6 +244,8 @@ theorem not_hasTelic_none [DenselyOrdered δ] (hb : c.bound = none) : ¬ HasTeli
 /-! ### Cancellability (§3.3, (32)–(33)) -/
 
 -- (33)
+/-- An event described with *completely* does not end below the maximal degree, so the bound
+*completely* supplies cannot be cancelled. -/
 theorem completely_not_cancellable {φ : α → T → δ} {x : α} {top : δ}
     {t₀ t₁ : T} (h : Describes φ x (completely top (φ x t₀)) t₀ t₁) :
     ¬ φ x t₁ < top := by

@@ -139,9 +139,9 @@ theorem _root_.Function.FactorsThrough.invariant_univ [LE D] {a : (E → D) → 
   h.invariant fun g _ μ ↦ preimage_le_smul g μ
 
 /-- Comparing two measures is invariant under every strictly increasing change of scale. -/
-theorem invariant_univ_lt [LinearOrder D] (x y : E) :
+theorem invariant_univ_lt [Preorder D] (x y : E) :
     Invariant (univ : Set (D ↪o D)) fun μ : E → D ↦ μ y < μ x :=
-  (factorsThrough_preimage_le_iff.2 fun μ ν h ↦ by simp only [← not_le, h x y]).invariant_univ
+  invariant_of_forall_rel_iff (T := fun s t ↦ t < s) (fun g _ _ _ ↦ g.lt_iff_lt) x y
 
 /-- On a finite domain, invariance under a set of order automorphisms that is homogeneous at every
 length is dependence on the induced order alone. -/

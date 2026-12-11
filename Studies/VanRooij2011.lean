@@ -3,7 +3,7 @@ module
 public import Linglib.Semantics.Aggregation.Rules
 public import Linglib.Semantics.Degree.Measurement
 public import Linglib.Semantics.Degree.UniversalScale
-public import Linglib.Logic.MeasurementTheory.Difference
+public import Linglib.Logic.MeasurementTheory.Extensive
 public import Linglib.Logic.MeasurementTheory.Homogeneity
 
 /-!
@@ -66,11 +66,11 @@ def comparative (x : X) (P : Ad) (y : X) (Q : Ad) (v : Profile Ad X ℝ) : Prop 
 
 /-- *x is d-much P-er than y is Q*. -/
 def differential (x : X) (P : Ad) (y : X) (Q : Ad) (d : ℝ) (v : Profile Ad X ℝ) : Prop :=
-  DifferentialComparative (uncurry v) (x, P) (y, Q) d
+  v x P = d + v y Q
 
 /-- *x is n times as P as y is Q*. -/
 def factor (x : X) (P : Ad) (y : X) (Q : Ad) (n : ℝ) (v : Profile Ad X ℝ) : Prop :=
-  FactorEquative (uncurry v) (x, P) (y, Q) n
+  v x P = n * v y Q
 
 /-- *x is P-er than y by more than z is Q-er than w*. -/
 def differenceComparative (x y : X) (P : Ad) (z w : X) (Q : Ad) (v : Profile Ad X ℝ) : Prop :=
@@ -141,12 +141,12 @@ theorem differential_cardinalFull {f : Ad → ℝ ↪o ℝ} (hf : f ∈ cardinal
     ∃ a > 0, ∀ d (v : Profile Ad X ℝ),
       differential x P y Q (a * d) (f • v) ↔ differential x P y Q d v := by
   obtain ⟨u, hu, rfl⟩ := hf
-  obtain ⟨a, ha, h⟩ := exists_differentialComparative_comp_iff (E := X × Ad) hu
-  exact ⟨a, ha, fun d v ↦ h (uncurry v) _ _ d⟩
+  obtain ⟨a, ha, h⟩ := exists_pos_forall_apply_eq_add_apply_iff hu
+  exact ⟨a, ha, fun d v ↦ h (v x P) (v y Q) d⟩
 
 -- p. 349: a co-ratio scale
 theorem factor_ratioFull (n : ℝ) : Invariant (ratioFull Ad ℝ) (factor x P y Q n) :=
-  (invariant_similarity_factorEquative (x, P) (y, Q) n).uncurry
+  (invariant_similarity_eq_mul (x, P) (y, Q) n).uncurry
 
 -- pp. 349–350: height and width share their minimum and are measured in an absolute way, so
 -- they form a co-ratio scale; here they are measures of the same additive quantities, and
@@ -155,37 +155,13 @@ theorem factor_iff_of_orderAddMonoidHom {M : Type*} [AddCommGroup M] [LinearOrde
     [IsOrderedAddMonoid M] (f g : M →+o ℝ) (hf : Injective f) (hg : Injective g)
     (d : X → Ad → M) (n : ℝ) :
     factor x P y Q n (fun x P ↦ g (d x P)) ↔ factor x P y Q n fun x P ↦ f (d x P) :=
-  factorEquative_comp_orderAddMonoidHom_iff f g hf hg (uncurry d) (x, P) (y, Q) n
-
--- p. 342, note 7: under two measures of the same differences, the differences keep their ratios
-theorem sub_mul_sub_eq_of_isDifferenceMeasure {V D : Type*} [AddCommGroup V] [LinearOrder V]
-    [IsOrderedAddMonoid V] [AddTorsor V D] {φ ψ : D → ℝ} (hφ : IsDifferenceMeasure φ)
-    (hψ : IsDifferenceMeasure ψ) (a b c d : D) :
-    (ψ a - ψ b) * (φ c - φ d) = (φ a - φ b) * (ψ c - ψ d) := by
-  obtain ⟨k, -, h⟩ := hφ.exists_pos_forall_sub_eq hψ
-  rw [h a b, h c d]
-  ring
+  orderAddMonoidHom_apply_eq_mul_iff f g hf hg (d x P) (d y Q) n
 
 /-- On a co-interval scale *x is n times as P as y is Q* is meaningful only for the factor $1$,
 since a common change of origin moves every other ratio. -/
 theorem factor_cardinalFull_iff {n : ℝ} (hne : (x, P) ≠ (y, Q)) :
-    Invariant (cardinalFull Ad ℝ) (factor x P y Q n) ↔ n = 1 := by
-  refine ⟨fun h ↦ ?_, ?_⟩
-  · classical
-    have hyQ : ¬ (y = x ∧ Q = P) := fun ⟨h₁, h₂⟩ ↦ hne (by rw [h₁, h₂])
-    let v : Profile Ad X ℝ := fun z i ↦ if z = x ∧ i = P then n else 1
-    have h₁ : factor x P y Q n v := by simp [factor, FactorEquative, v, hyQ]
-    obtain ⟨e, he⟩ : ∃ e : ℝ ↪o ℝ, ∀ t, e t = 1 * t + 1 :=
-      ⟨OrderEmbedding.ofStrictMono (fun t ↦ 1 * t + 1) fun s t hst ↦ by
-        show 1 * s + 1 < 1 * t + 1
-        linarith, fun _ ↦ rfl⟩
-    have h₂ := (h _ ⟨e, ⟨1, one_pos, 1, he⟩, rfl⟩ v).mpr h₁
-    simp only [factor, FactorEquative, uncurry_apply_pair, Pi.smul_apply, Pi.smul_apply',
-      const_apply, RelEmbedding.smul_def, he, smul_eq_mul, v, and_self, ite_true, hyQ,
-      ite_false] at h₂
-    linarith
-  · rintro rfl _ ⟨u, ⟨a, ha, b, hu⟩, rfl⟩ v
-    simp [factor, FactorEquative, hu, ha.ne']
+    Invariant (cardinalFull Ad ℝ) (factor x P y Q n) ↔ n = 1 :=
+  invariant_const_image_uncurry_iff.trans (invariant_positiveAffine_eq_mul_iff hne)
 
 -- the class of note 17, p. 349: each origin cancels within its own difference, as for (12)
 -- and (13), p. 348
@@ -240,8 +216,8 @@ adjective's measure is only ordinal. -/
 -- p. 346
 theorem factor_universal_ordinal (C : Finset X) (x y : X) (P Q : Ad) (n : ℚ) :
     Invariant (ordinal Ad ℝ) fun v : Profile Ad X ℝ ↦
-      FactorEquative (uncurry (universal v C)) (x, P) (y, Q) n :=
-  universal_ordinal C fun w ↦ FactorEquative (uncurry w) (x, P) (y, Q) n
+      universal v C x P = n * universal v C y Q :=
+  universal_ordinal C fun w ↦ w x P = n * w y Q
 
 -- p. 346, note 15: a relative measure is not a linear transformation of the direct measure
 theorem universal_not_affine :
@@ -262,8 +238,9 @@ end Universal
 
 -- p. 343: shortness $-6$ is three times shortness $-2$, and five times it once the zero moves
 theorem three_times_as_short :
-    FactorEquative ![(-6 : ℝ), -2] 0 1 3 ∧ FactorEquative (fun i ↦ ![(-6 : ℝ), -2] i + 1) 0 1 5 :=
-  ⟨by norm_num [FactorEquative], by norm_num [FactorEquative]⟩
+    ![(-6 : ℝ), -2] 0 = 3 * ![(-6 : ℝ), -2] 1 ∧
+      ![(-6 : ℝ), -2] 0 + 1 = 5 * (![(-6 : ℝ), -2] 1 + 1) :=
+  ⟨by norm_num, by norm_num⟩
 
 /-! ### Multidimensional adjectives -/
 

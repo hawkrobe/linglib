@@ -8,14 +8,28 @@ public import Mathlib.Logic.Relation
 /-!
 # Invariance under changes of scale
 
-A change of scale acts on the degrees, and so on every measure. A function of measures is
-[invariant](##MeasurementTheory.Invariant) under a set of changes of scale when none of them changes
-its value, and a statement invariant under the changes of a scale is meaningful on it. The changes
-of an ordinal scale are the strictly increasing maps, those of an interval scale the [positive
-affine maps](##MeasurementTheory.positiveAffine), and those of a ratio scale, whose degrees are
-positive, the [similarities](##MeasurementTheory.similarity). These are the maps relating any two
-measures of an order, of the differences of a torsor, and of an ordered group, as `Scale`,
-`Difference` and `Extensive` show.
+A change of scale acts on the degrees, and so on every measure. A function of measures is invariant
+under a set of changes of scale when none of them changes its value, and a statement invariant
+under the changes of a scale is meaningful on it. The changes of an ordinal scale are the strictly
+increasing maps, those of an interval scale the positive affine maps, and those of a ratio scale,
+whose degrees are positive, the similarities. These are the maps relating any two measures of an
+order, of the differences of a torsor, and of an ordered group, as `Scale`, `Difference` and
+`Extensive` show.
+
+## Main definitions
+
+* `MeasurementTheory.Invariant S a`: no change of scale in `S` changes the value of the function
+  `a` of measures.
+* `MeasurementTheory.positiveAffine`: the maps `t ↦ a * t + b` with `0 < a`.
+* `MeasurementTheory.similarity`: the maps `t ↦ a * t` with `0 < a`.
+
+## Main results
+
+* `MeasurementTheory.invariant_rel_iff`: a relation between degrees, read at the measures of two
+  distinct things, is invariant exactly when every change of scale preserves and reflects it.
+* `MeasurementTheory.invariant_iff_factorsThrough_of_eqvGen`: when measures with the same value of
+  an invariant are joined by chains of changes of scale, invariance is dependence on that
+  invariant.
 
 ## Implementation notes
 
@@ -47,6 +61,22 @@ def Invariant [SMul G D] (S : Set G) (a : (E → D) → β) : Prop :=
 theorem Invariant.mono [SMul G D] {S T : Set G} (h : S ⊆ T) {a : (E → D) → β}
     (ha : Invariant T a) : Invariant S a :=
   fun g hg ↦ ha g (h hg)
+
+/-- A relation between degrees that every change of scale in a set preserves and reflects holds of
+the measures of two things invariantly. -/
+theorem invariant_of_forall_rel_iff [SMul G D] {S : Set G} {T : D → D → Prop}
+    (h : ∀ g ∈ S, ∀ x y, T (g • x) (g • y) ↔ T x y) (a b : E) :
+    Invariant S fun μ : E → D ↦ T (μ a) (μ b) :=
+  fun g hg μ ↦ propext (h g hg (μ a) (μ b))
+
+/-- A relation between degrees, read at the measures of two distinct things, is invariant under a
+set of changes of scale exactly when each of them preserves and reflects the relation. -/
+-- [luce-krantz-suppes-tversky-1990] section 22.3.2 states invariance for a relation on the numbers
+theorem invariant_rel_iff [SMul G D] {S : Set G} {T : D → D → Prop} {a b : E} (hab : a ≠ b) :
+    Invariant S (fun μ : E → D ↦ T (μ a) (μ b)) ↔ ∀ g ∈ S, ∀ x y, T (g • x) (g • y) ↔ T x y := by
+  refine ⟨fun h g hg x y ↦ ?_, fun h ↦ invariant_of_forall_rel_iff h a b⟩
+  classical
+  simpa [hab.symm] using (h g hg fun e ↦ if e = a then x else y).to_iff
 
 /-- A function of measures that depends only on an invariant of them is invariant. -/
 theorem _root_.Function.FactorsThrough.invariant [SMul G D] {S : Set G} {γ : Type*}
