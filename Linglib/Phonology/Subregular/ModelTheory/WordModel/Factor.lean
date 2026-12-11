@@ -221,6 +221,20 @@ theorem diagram_le_diagram_iff {s : List β} {k : ℕ} (hs : s.length ≤ k) (hw
     diagram ({·}) s hs ≤ diagram ({·}) w hw ↔ s <+ w :=
   (le_diagram_iff hw).trans (diagram_occurs_iff hs)
 
+/-- Under precedence the factors of a word lie among those of a set of words exactly when each
+of its subsequences of bounded length is a subsequence of one of them. -/
+theorem factors_subset_iUnion₂_factors_iff_sublist {ι : Type*} {S : Set ι} {b : ι → List β}
+    {k : ℕ} :
+    (wordLanguage β {.prec}).factors k (WordModel ({·}) w) ⊆
+        ⋃ j ∈ S, (wordLanguage β {.prec}).factors k (WordModel ({·}) (b j)) ↔
+      ∀ c, c <+ w → c.length ≤ k → ∃ j ∈ S, c <+ b j := by
+  refine ⟨fun h c hc hlen ↦ ?_, fun h f hf ↦ ?_⟩
+  · obtain ⟨j, hj, hcj⟩ := Set.mem_iUnion₂.1 (h ((diagram_occurs_iff hlen).2 hc))
+    exact ⟨j, hj, (diagram_occurs_iff hlen).1 hcj⟩
+  · obtain ⟨c, hc, hlen, hfc⟩ := exists_sublist_of_occurs hf
+    obtain ⟨j, hj, hcj⟩ := h c hc hlen
+    exact Set.mem_iUnion₂.2 ⟨j, hj, factors_subset_of_sublist hcj hfc⟩
+
 theorem diagram_singleton_occurs_iff {d : β} {k : ℕ} (hk : [d].length ≤ k) :
     (diagram ℓ [d] hk).Occurs (WordModel ℓ w) ↔
       ∃ x ∈ w, ℓ d ⊆ ℓ x := by
@@ -470,7 +484,7 @@ theorem succDiagram_le_succDiagram_iff {k : ℕ} (hc : c.length ≤ k)
 
 /-- Under successor the factors of a word lie among those of a set of words exactly when each of
 its infixes of bounded length is an infix of one of them. -/
-theorem factors_subset_iUnion₂_factors_iff {ι : Type*} {S : Set ι} {b : ι → List β}
+theorem factors_subset_iUnion₂_factors_iff_infix {ι : Type*} {S : Set ι} {b : ι → List β}
     {u : List β} {k : ℕ} :
     (wordLanguage β {.succ}).factors k (WordModel ({·}) u) ⊆
         ⋃ j ∈ S, (wordLanguage β {.succ}).factors k (WordModel ({·}) (b j)) ↔

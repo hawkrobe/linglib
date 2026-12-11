@@ -291,11 +291,11 @@ theorem isStrictlyLocal_iff_wordModel {L : Language α} {k : ℕ} (hk : 2 ≤ k)
   have hlen (w : List α) : k ≤ (boundary k w).length := by rw [length_boundary]; omega
   refine isStrictlyLocal_iff_language_image.trans
     (Iff.trans ⟨fun h w hw ↦ ?_, fun h ↦ ?_⟩ FirstOrder.Language.isStrictlyLocal_iff.symm)
-  · have hw := (WordModel.factors_subset_iUnion₂_factors_iff (b := boundary k)).1 hw
+  · have hw := (WordModel.factors_subset_iUnion₂_factors_iff_infix (b := boundary k)).1 hw
     rw [← h]
     exact fun f hf hfw ↦ (hw f hfw hf.le).imp fun z hz ↦ ⟨hz.1, hz.2, hf⟩
   · refine Set.Subset.antisymm (fun w hw ↦ h w
-      ((WordModel.factors_subset_iUnion₂_factors_iff (b := boundary k)).2 fun c hc hck ↦ ?_))
+      ((WordModel.factors_subset_iUnion₂_factors_iff_infix (b := boundary k)).2 fun c hc hck ↦ ?_))
       fun w hw f hf hfw ↦ ⟨w, hw, hfw, hf⟩
     obtain ⟨d, hdw, hd, hcd⟩ := List.exists_infix_length_eq hc hck (hlen w)
     obtain ⟨z, hz, hdz, -⟩ := hw d hd hdw
