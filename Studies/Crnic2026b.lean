@@ -727,23 +727,22 @@ theorem isAllowableRestriction_onlyCtx_iff {R : Set Rank}
   have hER (q : Rank) (hq : q ∉ insert grad R)
       (h : ExhaustivelyRelevant (onlyCtx '' insert grad R) (onlyCtx q)) :
       ¬ IsAllowableRestriction (range onlyCtx) (onlyCtx '' insert grad R) (onlyCtx grad) :=
-    fun hA ↦ hA.2 _ ⟨⟨q, rfl⟩, by rwa [onlyCtx_injective.mem_set_image]⟩ h
+    fun hA ↦ hA.not_exhaustivelyRelevant _ ⟨⟨q, rfl⟩, by rwa [onlyCtx_injective.mem_set_image]⟩ h
   have hna (r : Rank) (hr : r = postdoc ∨ r = professor) :
-      ExhaustivelyRelevant (onlyCtx '' {grad, r}) (onlyCtx nonAcademic) := by
-    have hexh : exh (onlyCtx '' {grad, r}) (onlyCtx nonAcademic) = onlyCtx nonAcademic :=
-      exh_eq_self (by rintro _ ⟨q, -, rfl⟩; exact onlyCtx_subset_onlyCtx_iff.2 (.inr rfl))
-    rw [ExhaustivelyRelevant, hexh, onlyCtx_nonAcademic_eq_inter hr]
-    exact inf_mem (subset_closure (mem_image_of_mem _ (by simp)))
-      (subset_closure (mem_image_of_mem _ (by simp)))
+      ExhaustivelyRelevant (onlyCtx '' {grad, r}) (onlyCtx nonAcademic) :=
+    exhaustivelyRelevant_of_mem_closure <| onlyCtx_nonAcademic_eq_inter hr ▸
+      inf_mem (subset_closure (mem_image_of_mem _ (by simp)))
+        (subset_closure (mem_image_of_mem _ (by simp)))
   have hcompl (q r : Rank) (h : [q, r] = [postdoc, professor] ∨ [q, r] = [professor, postdoc]) :
       ExhaustivelyRelevant (onlyCtx '' {grad, nonAcademic, r}) (onlyCtx q) := by
     rw [ExhaustivelyRelevant, exh_onlyCtx_eq_compl h]
     have hmem (r' : Rank) (h : r' ∈ ({grad, nonAcademic, r} : Set Rank)) :
         onlyCtx r' ∈ closure (onlyCtx '' {grad, nonAcademic, r}) :=
       subset_closure (mem_image_of_mem _ h)
-    exact compl_mem (sup_mem (sup_mem (hmem _ (by simp)) (hmem _ (by simp))) (hmem _ (by simp)))
+    exact closure_le.2 Setoid.subset_determined_ofProps
+      (compl_mem (sup_mem (sup_mem (hmem _ (by simp)) (hmem _ (by simp))) (hmem _ (by simp))))
   rcases hR with rfl | rfl | rfl | rfl | rfl
-  · refine iff_of_true ⟨mem_image_of_mem _ (mem_insert _ _), ?_⟩ rfl
+  · refine iff_of_true ⟨image_subset_range _ _, mem_image_of_mem _ (mem_insert _ _), ?_⟩ rfl
     rintro _ ⟨⟨q, rfl⟩, hq⟩
     rw [onlyCtx_injective.mem_set_image] at hq
     exact not_exhaustivelyRelevant_onlyCtx (by cases q <;> simp_all)
@@ -794,7 +793,7 @@ theorem isAllowableRestriction_only_ranks :
     Exhaustification.IsAllowableRestriction (range fun r ↦ only ranks ladder {r})
       ((fun r ↦ only ranks ladder {r}) '' {grad, nonAcademic, postdoc})
       (only ranks ladder {grad}) := by
-  refine ⟨mem_image_of_mem _ (by simp), ?_⟩
+  refine ⟨image_subset_range _ _, mem_image_of_mem _ (by simp), ?_⟩
   rintro _ ⟨⟨q, rfl⟩, hq⟩
   have hinj : Function.Injective fun r : Rank ↦ only ranks ladder {r} := fun q r h ↦ by
     have hq := only_ladder_subset_iff.1 h.le

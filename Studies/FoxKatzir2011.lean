@@ -152,7 +152,7 @@ theorem mem_inter_of_isSymmetric (h : IsSymmetric S S₁ S₂) (R : BooleanSubal
 
 theorem not_isAllowableRestriction_pair (hS : S = S₁ ∪ S₂) (h₂₁ : ¬ S₂ ⊆ S₁) (hF : S₂ ∈ F)
     (h₂ : S₂ ∉ ({S, S₁} : Set (Set W))) : ¬ IsAllowableRestriction F {S, S₁} S := by
-  rintro ⟨-, hall⟩
+  rintro ⟨-, -, hall⟩
   refine hall S₂ ⟨hF, h₂⟩ ?_
   have hOnly : exh {S, S₁} S₂ = S \ S₁ := by
     subst hS
@@ -162,8 +162,8 @@ theorem not_isAllowableRestriction_pair (hS : S = S₁ ∪ S₂) (h₂₁ : ¬ S
     exact ⟨fun ⟨hw, _, h⟩ ↦ ⟨hw, fun h1 ↦ h₂₁ (h h1)⟩,
       fun ⟨hw, h⟩ ↦ ⟨hw, fun _ ↦ subset_union_right, fun h1 ↦ (h h1).elim⟩⟩
   rw [ExhaustivelyRelevant, hOnly]
-  exact BooleanSubalgebra.sdiff_mem (BooleanSubalgebra.subset_closure (by simp))
-    (BooleanSubalgebra.subset_closure (by simp))
+  exact ((Setoid.ofProps_determines (by simp)).inter
+    (Setoid.ofProps_determines (by simp : S₁ ∈ ({S, S₁} : Set (Set W)))).compl)
 
 end Restriction
 

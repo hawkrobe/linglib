@@ -45,39 +45,6 @@ theorem mem_biInter_iff_subset {S : Finset ι} {w : W} :
     w ∈ ⋂ i ∈ S, a i ↔ ↑S ⊆ {i | w ∈ a i} :=
   Set.mem_iInter₂.trans ⟨fun h _ hi ↦ h _ hi, fun h _ hi ↦ h hi⟩
 
-theorem ofProps_infClosure_range :
-    Setoid.ofProps (infClosure (Set.range a)) =
-      Setoid.ker fun v ↦ {i | v ∈ a i} := by
-  ext v w
-  rw [Setoid.ofProps_iff, Setoid.ker_def]
-  constructor
-  · intro h
-    ext i
-    simpa only [Set.mem_ofPred_eq, Set.mem_univ, true_and] using
-      h _ (subset_infClosure (Set.mem_range_self i))
-  · intro h q hq
-    obtain ⟨S, -, rfl⟩ := Set.mem_infClosure_range.1 hq
-    rw [mem_biInter_iff_subset, mem_biInter_iff_subset, h]
-
-theorem ofProps_supClosure_range :
-    Setoid.ofProps (supClosure (Set.range a)) =
-      Setoid.ker fun v ↦ {i | v ∈ a i} := by
-  ext v w
-  rw [Setoid.ofProps_iff, Setoid.ker_def]
-  constructor
-  · intro h
-    ext i
-    simpa only [Set.mem_ofPred_eq, Set.mem_univ, true_and] using
-      h _ (subset_supClosure (Set.mem_range_self i))
-  · intro h q hq
-    obtain ⟨S, -, rfl⟩ := Set.mem_supClosure_range.1 hq
-    simp only [Set.ext_iff, Set.mem_ofPred_eq] at h
-    simp only [Set.mem_iUnion, exists_prop, h]
-
-theorem ofProps_infClosure_range_eq_supClosure_range :
-    Setoid.ofProps (infClosure (Set.range a)) = Setoid.ofProps (supClosure (Set.range a)) :=
-  ofProps_infClosure_range.trans ofProps_supClosure_range.symm
-
 /-- The conjunction of the members true at a world is the strongest true member of the closure
 of a finite family under conjunction. -/
 theorem isStrongestTrueAnswer_infClosure_image {s : Set ι} {w : W} (hs : s.Finite)
