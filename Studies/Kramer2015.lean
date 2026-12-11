@@ -143,7 +143,7 @@ def neuterDefault : List (VocabularyItem GenderValue UD.Gender) :=
 /-- The gender a target shows when its probe has copied `v`, by the Subset Principle. -/
 def shown (vocabulary : List (VocabularyItem GenderValue UD.Gender)) (v : Option GenderValue) :
     Option UD.Gender :=
-  subsetPrinciple vocabulary (v.toFinset : Finset GenderValue)
+  subsetPrinciple vocabulary (.ofBundle 0 v.toFinset)
 
 /-- The agreement vocabulary of each language of the rows. -/
 def vocabularies : List (Glottocode × List (VocabularyItem GenderValue UD.Gender)) :=

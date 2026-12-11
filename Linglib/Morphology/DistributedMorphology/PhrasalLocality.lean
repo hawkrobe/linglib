@@ -13,8 +13,7 @@ trigger into the target's complex head. Bobaljik and Harley's refinement lets no
 projection at all intervene, which renders specifiers non-local, so that a head is local only to
 the material of its complex head and to its complement; within a complex head the refinement
 changes nothing. The boundaries crossed going from the target to the trigger are the nodes that
-dominate the target but not the trigger. The word-internal domains of cycles and pruning are in
-`Locality.lean`.
+dominate the target but not the trigger.
 
 A proform stands for a phrase of its category, so it strands one node from another when a phrase
 of its category separates them. The refined formulation is the absence of every such phrase: a
@@ -31,18 +30,23 @@ into a context, which carries its positions along.
   formulations of locality.
 * `DistributedMorphology.Strands`, `DistributedMorphology.Includes`: a proform of a category
   strands one node from another, or includes it.
-* `DistributedMorphology.localSet`, `DistributedMorphology.localLabels`: the labels of the
-  terminals that may condition a head under the refined formulation, as a set and as a list.
-* `DistributedMorphology.x0At`: the complex head containing a node.
+* `DistributedMorphology.sistersAt`: the sisters of a node.
 
 ## Main statements
 
 * `DistributedMorphology.mayCondition'_of_isHeadAt`: within a complex head everything may
   condition everything under the refined formulation.
+* `DistributedMorphology.mayCondition'_of_mem_sistersAt`: a sister of a head may condition it.
+* `DistributedMorphology.mayCondition'_iff_le`: under the refined formulation a head is conditioned
+  from within its lowest phrasal ancestor and from nowhere else.
+* `DistributedMorphology.mayCondition_iff_le`: under Bobaljik's formulation a head is conditioned
+  from within its lowest maximal projection and from nowhere else.
 * `DistributedMorphology.mayCondition'_iff_forall_not_strands`: a trigger may condition a head
   under the refined formulation exactly when no proform strands it from the head.
-* `DistributedMorphology.localSet_plug`, `DistributedMorphology.x0At_plug`: embedding a phrase
-  leaves the complex heads of its nodes and the labels local to them unchanged.
+* `DistributedMorphology.crossed_embed`: the nodes crossed between two nodes of a phrase within a
+  context are the nodes crossed in the phrase alone, carried into the context.
+* `DistributedMorphology.not_mayCondition'_plug`: nothing outside a phrase may condition a head
+  inside it.
 * `DistributedMorphology.strands_plug`: a proform strands one node of a phrase from another
   within a context exactly when it does in the phrase alone.
 
@@ -71,6 +75,22 @@ def crossed (α β : GornAddress) : List GornAddress :=
 theorem mem_crossed {α β p : GornAddress} : p ∈ crossed α β ↔ p ≤ α ∧ ¬ p ≤ β := by
   obtain ⟨p⟩ := p
   simp [crossed, GornAddress.le_def]
+
+/-- The nodes crossed between two nodes below `s` are those crossed between them within the
+subtree at `s`. -/
+theorem crossed_mul_mul (s α β : GornAddress) :
+    crossed (s * α) (s * β) = (crossed α β).map (s * ·) := by
+  have h₁ : s.inits.filter (fun p ↦ decide (¬ p ≤ s * β)) = [] :=
+    List.filter_eq_nil_iff.mpr fun p hp ↦ by
+      simpa using (GornAddress.mem_inits.mp hp).trans (GornAddress.le_mul_right s β)
+  have h₂ : (α.inits.filter fun p ↦ decide (¬ p ≤ β)) =
+      α.inits.tail.filter fun p ↦ decide (¬ p ≤ β) := by
+    rw [GornAddress.inits_eq_cons α]; simp [← bot_eq_one]
+  rw [crossed, crossed, GornAddress.inits_mul, List.filter_append, h₁, List.nil_append,
+    List.filter_map, h₂]
+  congr 2
+  funext p
+  simp
 
 /-- **Locality, Bobaljik's formulation.** A trigger at `β` may condition the head at `α` when no
 maximal projection is crossed going from `α` to `β`. -/
@@ -110,11 +130,61 @@ theorem mayCondition'_of_isHeadAt {t : Tree C W} {h α β : GornAddress} (hh : I
     (IsForestOrder.le_total_of_le_of_le hp hα).elim (fun hph ↦ absurd (hph.trans hβ) hpβ)
       hh.mono
 
+theorem mayCondition'_parent_of_isHeadAt {t : Tree C W} {h α : GornAddress} (hh : IsHeadAt t h)
+    (hα : h ≤ α) : MayCondition' t α h.parent :=
+  mayCondition'_iff.mpr fun _ hp hpβ ↦
+    (IsForestOrder.le_total_of_le_of_le hp hα).elim
+      (fun hph ↦ hph.eq_or_lt.elim (· ▸ hh) fun hlt ↦
+        absurd (GornAddress.le_parent_of_lt hlt) hpβ) hh.mono
+
+/-- Under the refined formulation the triggers that may condition a head are the nodes that its
+lowest phrasal ancestor dominates. -/
+theorem mayCondition'_iff_le {t : Tree C W} {α β m : GornAddress} (hm : m ≤ α)
+    (hh : ¬ IsHeadAt t m) (hc : MayCondition' t α m) : MayCondition' t α β ↔ m ≤ β := by
+  rw [mayCondition'_iff]
+  exact ⟨fun h ↦ by_contra fun hβ ↦ hh (h m hm hβ), fun hmβ p hp hpβ ↦
+    hc p (mem_crossed.mpr ⟨hp, fun hpm ↦ hpβ (hpm.trans hmβ)⟩)⟩
+
+/-- Under Bobaljik's formulation the triggers that may condition a head are the nodes that its
+lowest maximal projection dominates. -/
+theorem mayCondition_iff_le [DecidableEq C] {t : Tree C W} {α β m : GornAddress} (hm : m ≤ α)
+    (hh : ¬ IsHeadAt t m) (hx : IsMaximalCategory (Tree.ProjectsAt t) (Tree.AdjoinsAt t) m)
+    (hc : MayCondition t α m) : MayCondition t α β ↔ m ≤ β := by
+  rw [mayCondition_iff]
+  exact ⟨fun h ↦ by_contra fun hβ ↦ (h m hm hβ).elim hh (· hx), fun hmβ p hp hpβ ↦
+    hc p (mem_crossed.mpr ⟨hp, fun hpm ↦ hpβ (hpm.trans hmβ)⟩)⟩
+
 /-! ### Pronominal stranding -/
 
 /-- A proform of category `X` may stand for the node at `p` when it is a phrase of category `X`. -/
 def Replaceable (X : C) (t : Tree C W) (p : GornAddress) : Prop :=
   ∃ s ∈ t[p]?, ¬ Tree.IsHead s ∧ s.value.cat = X
+
+/-- The sisters of the node at `α`, the other daughters of its mother. A sister is the most local
+phrasal trigger: [harley-2014] takes the DP that conditions a suppletive root to be merged as the
+root's sister. -/
+def sistersAt (t : Tree C W) (α : GornAddress) : Finset GornAddress :=
+  if α = ⊥ then ∅ else
+    ((Finset.range ((t[α.parent]?.map (·.children.length)).getD 0)).image
+      (α.parent * .of ·)).erase α
+
+theorem parent_eq_of_mem_sistersAt {t : Tree C W} {α β : GornAddress} (h : β ∈ sistersAt t α) :
+    β.parent = α.parent := by
+  unfold sistersAt at h
+  split_ifs at h
+  · simp at h
+  · obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 (Finset.mem_of_mem_erase h)
+    exact GornAddress.parent_mul_of _ _
+
+/-- A sister of a head may condition it under either formulation: only the head itself dominates
+it and not its sister. -/
+theorem mayCondition'_of_mem_sistersAt {t : Tree C W} {α β : GornAddress} (hα : IsHeadAt t α)
+    (h : β ∈ sistersAt t α) : MayCondition' t α β :=
+  mayCondition'_iff.2 fun p hp hpβ ↦ by
+    rcases hp.eq_or_lt with rfl | hlt
+    · exact hα
+    · exact absurd ((GornAddress.le_parent_of_lt hlt).trans
+        (parent_eq_of_mem_sistersAt h ▸ β.parent_le)) hpβ
 
 /-- A proform of category `X` strands the node at `β` from the node at `α` when it may stand for a
 phrase that contains `α` and not `β`. -/
@@ -171,31 +241,6 @@ theorem mayCondition'_iff_forall_not_strands {t : Tree C W} {α β : GornAddress
   obtain ⟨s, hs, hns⟩ := not_forall₂.mp hh
   exact h s.value.cat ⟨p, hp, s, hs, hns, rfl⟩
 
-/-! ### Local labels and complex heads -/
-
-/-- The labels of the terminals that may condition the head at `α` under the refined
-formulation. -/
-def localSet (t : Tree C W) (α : GornAddress) : Set (C × W) :=
-  {l | ∃ p : GornAddress, t[p]? = some (terminal l.1 l.2) ∧ MayCondition' t α p}
-
-/-- The labels of the terminals that may condition the head at `α`, in the order of the yield. -/
-def localLabels (t : Tree C W) (α : GornAddress) : List (C × W) :=
-  t.positionedTerminals.filterMap fun x ↦ if MayCondition' t α x.1 then some x.2 else none
-
-theorem mem_localSet_iff {t : Tree C W} {α : GornAddress} {l : C × W} :
-    l ∈ localSet t α ↔ l ∈ localLabels t α := by
-  simp only [localSet, localLabels, Set.mem_ofPred_eq, List.mem_filterMap,
-    Option.ite_none_right_eq_some, Option.some.injEq]
-  constructor
-  · rintro ⟨p, hp, hm⟩
-    exact ⟨(p, l), mem_positionedTerminals_of_getElem? hp, hm, rfl⟩
-  · rintro ⟨x, hx, hm, rfl⟩
-    exact ⟨x.1, getElem?_of_mem_positionedTerminals hx, hm⟩
-
-/-- The complex head containing the node at `α`, its highest head-level ancestor. -/
-def x0At (t : Tree C W) (α : GornAddress) : Option (Tree C W) :=
-  (α.inits.find? fun p ↦ decide (∀ s ∈ t[p]?, Tree.IsHead s)).bind (t[·]?)
-
 /-! ### Embedding -/
 
 section Embedding
@@ -215,50 +260,19 @@ theorem not_isHeadAt_plug_of_le (ht : ¬ Tree.IsHead t) {r : GornAddress} (hr : 
   obtain ⟨c₁, c₂, rfl, hs⟩ := RoseTree.Context.exists_getElem?_plug_of_le hr
   exact ht (Tree.IsHead.of_plug c₂ (hh _ (hs t)))
 
+theorem crossed_embed (α β : GornAddress) :
+    crossed (c.embed α) (c.embed β) = (crossed α β).map c.embed :=
+  crossed_mul_mul _ α β
+
 theorem mayCondition'_plug (α γ : GornAddress) :
     MayCondition' (c.plug t) (c.embed α) (c.embed γ) ↔ MayCondition' t α γ := by
-  simp only [mayCondition'_iff]
-  constructor
-  · exact fun hm p hα hγ ↦ (isHeadAt_plug c p).mp
-      (hm _ (c.embed.le_iff_le.mpr hα) fun h ↦ hγ (c.embed.le_iff_le.mp h))
-  · intro hm r hα hγ
-    rcases RoseTree.Context.le_embed_iff.mp hα with hr | ⟨p, hp, rfl⟩
-    · exact absurd (hr.trans (c.embed.monotone bot_le)) hγ
-    · exact (isHeadAt_plug c p).mpr (hm p hp fun h ↦ hγ (c.embed.le_iff_le.mpr h))
+  simp only [MayCondition', crossed_embed, List.forall_mem_map, isHeadAt_plug]
 
 /-- Nothing outside a phrase may condition a head inside it. -/
 theorem not_mayCondition'_plug (ht : ¬ Tree.IsHead t) (α : GornAddress) {β : GornAddress}
     (hβ : ¬ c.embed ⊥ ≤ β) : ¬ MayCondition' (c.plug t) (c.embed α) β := fun hm ↦
   not_isHeadAt_plug_of_le c ht le_rfl
     (mayCondition'_iff.mp hm _ (c.embed.monotone bot_le) hβ)
-
-/-- Embedding a phrase with a phrasal root leaves the labels local to its heads unchanged. -/
-theorem localSet_plug (ht : ¬ Tree.IsHead t) (α : GornAddress) :
-    localSet (c.plug t) (c.embed α) = localSet t α := by
-  ext l
-  constructor
-  · rintro ⟨p, hp, hm⟩
-    by_cases hhp : c.embed ⊥ ≤ p
-    · obtain ⟨γ, rfl⟩ := RoseTree.Context.embed_bot_le_iff.mp hhp
-      exact ⟨γ, (c.getElem?_plug_mul t γ).symm.trans hp,
-        (mayCondition'_plug c α γ).mp hm⟩
-    · exact absurd hm (not_mayCondition'_plug c ht α hhp)
-  · rintro ⟨γ, hp, hm⟩
-    exact ⟨c.embed γ, (c.getElem?_plug_mul t γ).trans hp,
-      (mayCondition'_plug c α γ).mpr hm⟩
-
-/-- Embedding a phrase with a phrasal root leaves the complex heads of its nodes unchanged. -/
-theorem x0At_plug (ht : ¬ Tree.IsHead t) (α : GornAddress) :
-    x0At (c.plug t) (c.embed α) = x0At t α := by
-  simp only [x0At, RoseTree.Context.embed_apply]
-  have hnone : c.path.inits.find? (fun p ↦ decide (∀ s ∈ (c.plug t)[p]?, Tree.IsHead s)) = none :=
-    List.find?_eq_none.mpr fun r hr h ↦ not_isHeadAt_plug_of_le c ht (r := r)
-      (by simpa [bot_eq_one] using GornAddress.mem_inits.1 hr) (of_decide_eq_true h)
-  rw [GornAddress.inits_mul, List.find?_append, hnone, Option.none_or, List.find?_map,
-    GornAddress.inits_eq_cons α, List.find?_cons]
-  have h0 : ¬ ∀ s ∈ t[(1 : GornAddress)]?, Tree.IsHead s := by simpa using ht
-  simp only [h0, decide_false, List.tail_cons, Function.comp_def,
-    RoseTree.Context.getElem?_plug_mul, Option.bind_map]
 
 private theorem replaceable_iff {X : C} {t : Tree C W} {p : GornAddress} :
     Replaceable X t p ↔
@@ -274,15 +288,7 @@ private theorem replaceable_plug {X : C} (p : GornAddress) :
 within a context exactly when it does in the phrase alone. -/
 theorem strands_plug {X : C} (α β : GornAddress) :
     Strands X (c.plug t) (c.embed α) (c.embed β) ↔ Strands X t α β := by
-  simp only [strands_iff]
-  constructor
-  · rintro ⟨r, hα, hβ, hr⟩
-    rcases RoseTree.Context.le_embed_iff.mp hα with hr' | ⟨p, hp, rfl⟩
-    · exact absurd (hr'.trans (c.embed.monotone bot_le)) hβ
-    · exact ⟨p, hp, fun h ↦ hβ (c.embed.le_iff_le.mpr h), (replaceable_plug c p).mp hr⟩
-  · rintro ⟨p, hα, hβ, hr⟩
-    exact ⟨c.embed p, c.embed.le_iff_le.mpr hα, fun h ↦ hβ (c.embed.le_iff_le.mp h),
-      (replaceable_plug c p).mpr hr⟩
+  simp [Strands, Replaceable, crossed_mul_mul]
 
 theorem Includes.plug {X : C} {α β : GornAddress} (h : Includes X t α β) :
     Includes X (c.plug t) (c.embed α) (c.embed β) := by

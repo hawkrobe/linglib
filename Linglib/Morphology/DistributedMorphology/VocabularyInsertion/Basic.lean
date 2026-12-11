@@ -63,7 +63,7 @@ out at offset `0` and those it requires of the terminals at other offsets, with 
 @[ext]
 structure VocabularyItem (F E : Type*) where
   /-- The positioned features the item mentions. -/
-  site : Finset (ℤ × F)
+  site : Neighborhood F
   /-- The exponent the item inserts. -/
   exponent : E
 
@@ -77,7 +77,7 @@ instance [DecidableEq F] [DecidableEq E] : DecidableEq (VocabularyItem F E) :=
   fun _ _ ↦ decidable_of_iff _ VocabularyItem.ext_iff.symm
 
 /-- The context-free item spelling out the features `fs` at its own terminal. -/
-def ofFeatures (fs : Finset F) (e : E) : VocabularyItem F E := ⟨fs.map (.sectR 0 F), e⟩
+def ofFeatures (fs : Finset F) (e : E) : VocabularyItem F E := ⟨.ofBundle 0 fs, e⟩
 
 /-- The features the item spells out at its own terminal. -/
 def features [DecidableEq F] (i : VocabularyItem F E) : Finset F :=
@@ -92,13 +92,12 @@ namespace VocabularyItem
 
 variable {fs : Finset F} {e : E} {x : ℤ × F}
 
-@[simp] theorem site_ofFeatures : (fs ⟷ e).site = fs.map (.sectR 0 F) := rfl
+@[simp] theorem site_ofFeatures : (fs ⟷ e).site = .ofBundle 0 fs := rfl
 
 @[simp] theorem exponent_ofFeatures : (fs ⟷ e).exponent = e := rfl
 
-@[simp] theorem mem_site_ofFeatures : x ∈ (fs ⟷ e).site ↔ x.1 = 0 ∧ x.2 ∈ fs := by
-  obtain ⟨i, f⟩ := x
-  simp [eq_comm, and_comm]
+theorem mem_site_ofFeatures : x ∈ (fs ⟷ e).site ↔ x.1 = 0 ∧ x.2 ∈ fs :=
+  Neighborhood.mem_ofBundle
 
 @[simp] theorem mem_features [DecidableEq F] {i : VocabularyItem F E} {f : F} :
     f ∈ i.features ↔ (0, f) ∈ i.site := by
@@ -115,33 +114,24 @@ namespace DistributedMorphology.VocabularyItem
 
 open Morphology
 
-variable {F E : Type*} {i j : VocabularyItem F E} {n : Neighborhood (Finset F)}
+variable {F E : Type*} {i j : VocabularyItem F E} {n : Neighborhood F}
 
 /-- A Vocabulary Item is a rule of exponence whose contexts are neighborhoods, applying in those
-that bear every positioned feature of its site. -/
-instance : ExponenceRule (VocabularyItem F E) (Neighborhood (Finset F)) E :=
-  ⟨exponent, fun i n ↦ ∀ x ∈ i.site, x ∈ n⟩
+that include its site. -/
+instance : ExponenceRule (VocabularyItem F E) (Neighborhood F) E :=
+  ⟨exponent, fun i n ↦ i.site ⊆ n⟩
 
-theorem applies_iff : Applies i n ↔ ∀ x ∈ i.site, x ∈ n := Iff.rfl
+theorem applies_iff : Applies i n ↔ i.site ⊆ n := Iff.rfl
 
-theorem applies_iff_subset_toFinset [DecidableEq F] : Applies i n ↔ i.site ⊆ n.toFinset := by
-  simp [applies_iff, Finset.subset_iff]
-
-theorem applies_iff_ofFinset_subset [DecidableEq F] :
-    Applies i n ↔ Neighborhood.ofFinset i.site ⊆ n := by
-  rw [applies_iff_subset_toFinset]
-  exact (Neighborhood.gc_ofFinset_toFinset _ _).symm
-
-theorem applySet_eq [DecidableEq F] : applySet i = Set.Ici (Neighborhood.ofFinset i.site) :=
-  Set.ext fun _ ↦ applies_iff_ofFinset_subset
+/-- The neighborhoods an item applies in are the principal upper set of its site. -/
+theorem applySet_eq : applySet i = Set.Ici i.site := rfl
 
 @[simp] theorem applies_ofFeatures {fs : Finset F} {e : E} :
-    Applies (fs ⟷ e) n ↔ fs ⊆ n.focus := by
-  simp [applies_iff, Neighborhood.mem_def, Finset.subset_iff]
+    Applies (fs ⟷ e) n ↔ ∀ f ∈ fs, (0, f) ∈ n :=
+  Neighborhood.ofBundle_subset_iff
 
-theorem elsewhere_applies (e : E) (n : Neighborhood (Finset F)) :
-    Applies ((∅ : Finset F) ⟷ e) n := by
-  simp [applies_iff]
+theorem elsewhere_applies (e : E) (n : Neighborhood F) : Applies ((∅ : Finset F) ⟷ e) n :=
+  Finset.empty_subset n
 
 /-- An item is context-free when its site mentions its own terminal only, so that it has no
 context of insertion. -/
@@ -151,23 +141,20 @@ theorem isContextFree_ofFeatures (fs : Finset F) (e : E) : (fs ⟷ e).IsContextF
   fun _ hx ↦ (mem_site_ofFeatures.1 hx).1
 
 /-- A context-free item applies by the terminal alone. -/
-theorem IsContextFree.applies_congr {n' : Neighborhood (Finset F)} (hi : i.IsContextFree)
-    (h : n.focus = n'.focus) : Applies i n ↔ Applies i n' := by
-  simp only [applies_iff]
-  refine forall₂_congr fun x hx ↦ ?_
-  obtain ⟨o, f⟩ := x
-  obtain rfl : o = 0 := hi _ hx
-  simp [Neighborhood.mem_def, h]
+theorem IsContextFree.applies_iff_focus (hi : i.IsContextFree) : Applies i n ↔ Applies i n.focus :=
+  ⟨fun h _ hx ↦ Neighborhood.mem_focus.2 ⟨h hx, hi _ hx⟩, fun h ↦ h.trans n.focus_subset⟩
 
-theorem applies_mono {n' : Neighborhood (Finset F)} (h : Applies i n) (hn : n ⊆ n') :
-    Applies i n' :=
-  fun _ hx ↦ Neighborhood.mem_of_subset hn (h _ hx)
+theorem IsContextFree.applies_congr {n' : Neighborhood F} (hi : i.IsContextFree)
+    (h : n.focus = n'.focus) : Applies i n ↔ Applies i n' := by
+  rw [hi.applies_iff_focus, h, ← hi.applies_iff_focus]
+
+theorem applies_mono {n' : Neighborhood F} (h : Applies i n) (hn : n ⊆ n') : Applies i n' :=
+  h.trans hn
 
 /-- An item applies in fewer neighborhoods than another exactly when its site is larger, since
-principal up-sets are ordered reversely to their generators. -/
-theorem applySet_subset_iff : applySet i ⊆ applySet j ↔ j.site ⊆ i.site := by
-  classical
-  rw [applySet_eq, applySet_eq, Set.Ici_subset_Ici, Neighborhood.ofFinset_subset_ofFinset]
+principal upper sets are ordered reversely to their generators. -/
+theorem applySet_subset_iff : applySet i ⊆ applySet j ↔ j.site ⊆ i.site :=
+  Set.Ici_subset_Ici
 
 theorem applySet_ssubset_iff : applySet i ⊂ applySet j ↔ j.site ⊂ i.site := by
   simp only [Set.ssubset_def, Finset.ssubset_def, applySet_subset_iff]
@@ -196,8 +183,8 @@ theorem specificity_lt_of_applySet_ssubset (hij : applySet i ⊂ applySet j) :
   simp [specificity, Prod.Lex.toLex_lt_toLex]
 
 instance [DecidableEq F] :
-    DecidableRel (Applies : VocabularyItem F E → Neighborhood (Finset F) → Prop) :=
-  fun i n ↦ inferInstanceAs (Decidable (∀ x ∈ i.site, x ∈ n))
+    DecidableRel (Applies : VocabularyItem F E → Neighborhood F → Prop) :=
+  fun i n ↦ inferInstanceAs (Decidable (i.site ⊆ n))
 
 end DistributedMorphology.VocabularyItem
 
@@ -210,17 +197,17 @@ open Morphology
 section SubsetPrinciple
 
 variable {F E : Type*} [DecidableEq F] {items : RuleSet (VocabularyItem F E)}
-  {n n' : Neighborhood (Finset F)} {i i' : VocabularyItem F E} {e : E}
+  {n n' : Neighborhood F} {i i' : VocabularyItem F E} {e : E}
 
 /-- The Subset Principle's winning item is the applicable item of greatest `specificity`, the
 earliest under ties. -/
-def winner? (items : RuleSet (VocabularyItem F E)) (n : Neighborhood (Finset F)) :
+def winner? (items : RuleSet (VocabularyItem F E)) (n : Neighborhood F) :
     Option (VocabularyItem F E) :=
   items.selectBy VocabularyItem.specificity n
 
 /-- The **Subset Principle** yields the exponent of the most specific item whose site the
 neighborhood contains, and `none` iff no item applies. -/
-def subsetPrinciple (items : RuleSet (VocabularyItem F E)) (n : Neighborhood (Finset F)) :
+def subsetPrinciple (items : RuleSet (VocabularyItem F E)) (n : Neighborhood F) :
     Option E :=
   items.realize VocabularyItem.specificity n
 

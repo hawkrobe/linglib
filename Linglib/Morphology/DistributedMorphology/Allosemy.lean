@@ -72,19 +72,19 @@ inductive Feature where
   deriving DecidableEq, Repr
 
 /-- A specification on the complement, the terminal below the head. -/
-def complement (fs : Finset Feature) : Neighborhood (Finset Feature) := ⟨∅, [fs], []⟩
+def complement (fs : Finset Feature) : Neighborhood Feature := .ofBundle (-1) fs
 
 /-- A specification on the embedding head, the terminal above. -/
-def embedding (fs : Finset Feature) : Neighborhood (Finset Feature) := ⟨∅, [], [fs]⟩
+def embedding (fs : Finset Feature) : Neighborhood Feature := .ofBundle 1 fs
 
 section Licensed
 
 variable {F Sem : Type*} [DecidableEq F] {v : RuleSet (VocabularyItem F Sem)}
-  {n n' : Neighborhood (Finset F)} {s : Sem}
+  {n n' : Neighborhood F} {s : Sem}
 
 /-- The denotations a vocabulary licenses in a context, the exponents of its applicable items. A
 head is ambiguous in a context that licenses several. -/
-def licensed (v : RuleSet (VocabularyItem F Sem)) (n : Neighborhood (Finset F)) : List Sem :=
+def licensed (v : RuleSet (VocabularyItem F Sem)) (n : Neighborhood F) : List Sem :=
   (v.applicable n).map (·.exponent)
 
 @[simp] theorem mem_licensed : s ∈ licensed v n ↔ ∃ i ∈ v, Applies i n ∧ i.exponent = s := by
@@ -118,7 +118,7 @@ abbrev Verbalizer.Alloseme := WithZero Verbalizer.Contentful
 /-- The alloseme vocabulary of v. The eventive alloseme requires an eventive complement and the
 zero alloseme is the elsewhere case. -/
 def Verbalizer.vocabulary : RuleSet (VocabularyItem Feature Verbalizer.Alloseme) :=
-  [⟨(complement {.eventive}).toFinset, .eventive⟩, ∅ ⟷ 0]
+  [⟨complement {.eventive}, .eventive⟩, ∅ ⟷ 0]
 
 /-! ### n allosemy -/
 
@@ -152,12 +152,12 @@ end Nominalizer.Alloseme
 /-- The alloseme vocabulary of n. Every alloseme requires a verbal complement, and the zero and
 result allosemes an eventive one. -/
 def Nominalizer.vocabulary : RuleSet (VocabularyItem Feature Nominalizer.Alloseme) :=
-  [⟨(complement {.cat .v}).toFinset, .content⟩,
-    ⟨(complement {.cat .v, .eventive}).toFinset, 0⟩,
-    ⟨(complement {.cat .v}).toFinset, .simpleEvent⟩,
-    ⟨(complement {.cat .v, .eventive}).toFinset, .result⟩,
-    ⟨(complement {.cat .v}).toFinset, .state⟩,
-    ⟨(complement {.cat .v}).toFinset, .entity⟩]
+  [⟨complement {.cat .v}, .content⟩,
+    ⟨complement {.cat .v, .eventive}, 0⟩,
+    ⟨complement {.cat .v}, .simpleEvent⟩,
+    ⟨complement {.cat .v, .eventive}, .result⟩,
+    ⟨complement {.cat .v}, .state⟩,
+    ⟨complement {.cat .v}, .entity⟩]
 
 /-! ### Voice allosemy -/
 
@@ -188,10 +188,9 @@ end Voice.Alloseme
 stative one; the engineer takes the copula over an eventive VoiceP; expletive Voice is the
 elsewhere case. -/
 def Voice.vocabulary : RuleSet (VocabularyItem Feature Voice.Alloseme) :=
-  [⟨(⟨∅, [{.cat .v}, {.cat .Voice, .eventive}], []⟩ : Neighborhood (Finset Feature)).toFinset,
-      .engineer⟩,
-    ⟨(complement {.agentive}).toFinset, .agent⟩,
-    ⟨(complement {.stative}).toFinset, .holder⟩, ∅ ⟷ 0]
+  [⟨complement {.cat .v} ∪ .ofBundle (-2) {.cat .Voice, .eventive}, .engineer⟩,
+    ⟨complement {.agentive}, .agent⟩,
+    ⟨complement {.stative}, .holder⟩, ∅ ⟷ 0]
 
 /-! ### Nominalization readings -/
 
