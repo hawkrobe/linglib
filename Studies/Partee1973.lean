@@ -16,7 +16,9 @@ time at which the speaker did not is too weak. In *Sheila had a party last Frida
 drunk* the second tense picks up the time of the first, as an anaphoric pronoun picks up its
 antecedent, which two existential pasts do not require. In *Richard always gave assignments that
 were due the next day* the adverb binds the tenses, as a quantifier binds a pronoun, and they
-range together over the past times.
+range together over the past times. In *If you were king, you could cut off the heads of everyone
+who offended you* the tense of *offended* is linked to the time of the modal and names no past
+time: it is a pro-form, a variable that presupposes nothing.
 
 ## Implementation notes
 
@@ -84,8 +86,8 @@ theorem deictic_entails_sometime_not (h : ((Past n).toTrivalent P g w)ᶜ = .tru
   obtain ⟨hR, rfl⟩ := mem_pronoun.1 ht
   exact ⟨_, hR, hP⟩
 
-/-- The sentence is true of a speaker who turned off the stove on an earlier occasion and not at
-the salient time, so the reading on which the speaker never turned it off is too strong. -/
+-- the sentence is true of a speaker who turned off the stove on an earlier occasion and not at
+-- the salient time, so the reading on which the speaker never turned it off is too strong
 theorem never_too_strong :
     ∃ (g : ℕ → NonemptyInterval ℤ) (P : NonemptyInterval ℤ → W → Prop), ∀ w,
       ((Past 1).toTrivalent P g w)ᶜ = .true ∧
@@ -143,5 +145,30 @@ theorem always_past_iff (hn : n ≠ 0) :
   simp only [Box, mem_pronoun, Function.update_self, Function.update_of_ne hn.symm, and_imp,
     forall_apply_eq_imp_iff, IntervalAlgebra.mem_toSetRel_precedes]
   exact forall_congr' fun t ↦ ⟨fun h hR hP ↦ h hR hP hR, fun h hR hP _ ↦ h hR hP⟩
+
+/-! ### Pro-forms
+
+*If you were king, you could cut off the heads of everyone who offended you*, with `R` relating
+the speech time to the times of the modal and `P` the times at which the people offend. On the
+reading that links the offending to the cutting, the modal binds the index of the tense of
+*offended*. -/
+
+variable {R : SetRel (NonemptyInterval T) (NonemptyInterval T)} {t : NonemptyInterval T}
+
+/-- The pro-form of an auxiliary denotes the time of its index and presupposes nothing. -/
+abbrev Proform (n : ℕ) : Definite (ℕ → NonemptyInterval T) W (NonemptyInterval T) :=
+  pronoun (IntervalAlgebra.toSetRel ⊤) n 0
+
+/-- A past tense linked to the time of a modal is undefined at each time of the modal that does
+not precede the speech time, so the linked tense is not the past tense. -/
+theorem linked_past_eq_undefined (hn : n ≠ 0) (ht : ¬ t.Precedes (g 0)) :
+    Λ[n] (fun g ↦ (Past n).toTrivalent P g w) g t = .undefined := by
+  simpa [Function.update_of_ne hn.symm] using ht
+
+-- a pro-form linked to the time of a modal locates its clause at the times of the modal
+theorem linked_proform_iff :
+    ◇[R] (Λ[n] (fun g ↦ (Proform n).toTrivalent P g w = .true) g) (g 0) ↔
+      ◇[R] (P · w) (g 0) := by
+  simp [Diamond]
 
 end Partee1973
