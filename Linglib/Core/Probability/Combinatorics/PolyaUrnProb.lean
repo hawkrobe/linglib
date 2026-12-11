@@ -7,7 +7,6 @@ module
 
 public import Linglib.Core.Analysis.SpecialFunctions.Gamma.Basic
 public import Linglib.Core.Data.Nat.Choose.Multinomial
-public import Linglib.Core.RingTheory.Polynomial.Pochhammer
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Tactic.FieldSimp
@@ -95,9 +94,12 @@ theorem polyaUrnProb_comp_equiv {β : Type*} [Fintype β] (e : β ≃ α) (x : �
 
 variable {θ}
 
-theorem polyaUrnProb_nonneg (hθ : ∀ i, 0 ≤ θ i) (x : α → ℕ) : 0 ≤ polyaUrnProb θ x :=
-  div_nonneg (prod_nonneg fun i _ ↦ ascPochhammer_nonneg _ (hθ i))
-    (ascPochhammer_nonneg _ (sum_nonneg fun i _ ↦ hθ i))
+theorem polyaUrnProb_nonneg (hθ : ∀ i, 0 ≤ θ i) (x : α → ℕ) : 0 ≤ polyaUrnProb θ x := by
+  have h (n : ℕ) {a : ℝ} (ha : 0 ≤ a) : 0 ≤ (ascPochhammer ℝ n).eval a := by
+    rcases ha.eq_or_lt with rfl | ha
+    · rw [ascPochhammer_eval_zero]; positivity
+    · exact (ascPochhammer_pos n a ha).le
+  exact div_nonneg (prod_nonneg fun i _ ↦ h _ (hθ i)) (h _ (sum_nonneg fun i _ ↦ hθ i))
 
 theorem polyaUrnProb_pos (hθ : ∀ i, 0 < θ i) (x : α → ℕ) : 0 < polyaUrnProb θ x := by
   refine div_pos (prod_pos fun i _ ↦ ascPochhammer_pos _ _ (hθ i)) ?_

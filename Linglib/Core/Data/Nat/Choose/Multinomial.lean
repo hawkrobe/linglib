@@ -24,15 +24,11 @@ open Finset Nat
 theorem Nat.multinomial_add_single_mul {α : Type*} [DecidableEq α] {s : Finset α} {b : α}
     (hb : b ∈ s) (f : α → ℕ) :
     multinomial s (f + Pi.single b 1) * (f b + 1) = (∑ c ∈ s, f c + 1) * multinomial s f := by
-  have h := multinomial_spec s (f + Pi.single b 1)
-  have hprod : ∏ c ∈ s, ((f + Pi.single b 1 : α → ℕ) c)! = (f b + 1) * ∏ c ∈ s, (f c)! := by
-    rw [← mul_prod_erase s _ hb, ← mul_prod_erase s (fun c ↦ (f c)!) hb, ← mul_assoc]
-    congr 1
-    · simp [Nat.factorial_succ]
-    · exact prod_congr rfl fun c hc ↦ by simp [(mem_erase.1 hc).1]
-  have hsum : ∑ c ∈ s, (f + Pi.single b 1 : α → ℕ) c = ∑ c ∈ s, f c + 1 := by
-    simp [sum_add_distrib, hb]
-  rw [hprod, hsum, Nat.factorial_succ, ← multinomial_spec s f] at h
-  have hpos : 0 < ∏ c ∈ s, (f c)! := prod_pos fun c _ ↦ Nat.factorial_pos (f c)
-  exact Nat.eq_of_mul_eq_mul_left hpos (by
-    rw [show ∀ P M B : ℕ, P * (M * B) = B * P * M from fun _ _ _ ↦ by ring, h, mul_left_comm])
+  have hf : ∀ c ∈ s.erase b, (f + Pi.single b 1 : α → ℕ) c = f c := fun c hc ↦ by
+    simp [(mem_erase.1 hc).1]
+  have h := add_one_mul_choose_eq (f b + ∑ c ∈ s.erase b, f c) (f b)
+  have hb' := notMem_erase b s
+  rw [← insert_erase hb, multinomial_insert hb', multinomial_insert hb', sum_insert hb',
+    multinomial_congr hf, sum_congr rfl hf, Pi.add_apply, Pi.single_eq_same,
+    add_right_comm (f b) 1, ← mul_assoc _ _ (multinomial _ _), h]
+  ring
