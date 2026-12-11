@@ -21,6 +21,12 @@ at every accessible world at least as good as `v`.
 * `Background.possibility f g w p`: `pᶜ` is not a necessity at `w`.
 * `Background.goodPossibility f g w p`: some accessible world `u` is such that `p` is true at every
   accessible world at least as good as `u`.
+* `Background.atLeastAsGoodPossibility f g w p q`: every accessible world of `q` has an accessible
+  world of `p` at least as good.
+* `Background.betterPossibility f g w p q`: `p` is at least as good a possibility as `q` and not
+  conversely.
+* `Background.weakNecessity f g w p`: `p` is a better possibility than `pᶜ`.
+* `Background.slightPossibility f g w p`: `p` is a possibility and `pᶜ` a weak necessity.
 * `f.LimitAssumption g w`: every world accessible from `w` has a best world at least as good.
 * `Background.simpleNecessity f w`: the filter of propositions true at every world accessible
   from `w`.
@@ -29,6 +35,11 @@ at every accessible world at least as good as `v`.
 
 * `Background.necessity_neBot_iff`: the necessities at `w` are consistent if and only if some
   world is accessible from `w`.
+* `Background.weakNecessity_of_mem_necessity`, `Background.goodPossibility_of_weakNecessity`: where
+  some world is accessible a necessity is a weak necessity, and a weak necessity is a good
+  possibility.
+* `Background.weakNecessity_iff_goodPossibility`: when any two accessible worlds compare, weak
+  necessity is good possibility.
 * `Background.necessity_eq_principal`: under the Limit Assumption, a proposition is a necessity if
   and only if it is true at every best world.
 * `Background.necessity_bot`: over the empty ordering source, necessity is simple necessity.
@@ -44,8 +55,9 @@ The necessities at a world are a filter, and membership in it unfolds to Kratzer
 necessary are then statements about a filter, as for the neighbourhoods of a point. Good
 possibility need not be closed under conjunction, so it is a proposition and not a filter.
 
-Kratzer's earlier name for necessity and possibility is human necessity and human possibility. Her
-weak necessity and slight possibility are not formalized here.
+Kratzer's earlier name for necessity and possibility is human necessity and human possibility.
+Comparative possibility is Lewis's, restricted to the accessible worlds; the revised notion of
+[kratzer-2012] is not stated relative to backgrounds here.
 
 ## References
 
@@ -151,6 +163,66 @@ theorem Background.possibility_of_goodPossibility (h : f.goodPossibility g w s) 
   let ⟨u, hu, hs⟩ := h
   let ⟨v, hv, hvu, hz⟩ := Background.mem_necessity.1 hN u hu
   hz v hv (@le_refl _ (≤[g w]) v) (hs v hv hvu)
+
+/-! ### Comparative possibility and the graded notions -/
+
+/-- `p` is at least as good a possibility as `q` at `w` when every accessible world of `q` has an
+accessible world of `p` at least as good, Definition 9 of [kratzer-1991]. -/
+def Background.atLeastAsGoodPossibility (f g : Background W) (w : W) (p q : Set W) : Prop :=
+  ComparativePossibility.Lewis (≤[g w]).le (f.accessibleWorlds w ∩ p) (f.accessibleWorlds w ∩ q)
+
+theorem Background.atLeastAsGoodPossibility_iff {p q : Set W} :
+    f.atLeastAsGoodPossibility g w p q ↔ ∀ u ∈ f.accessibleWorlds w, u ∈ q →
+      ∃ v ∈ f.accessibleWorlds w, (v ≤[g w] u) ∧ v ∈ p :=
+  ⟨fun h _ hu huq ↦ let ⟨v, hv, hvu⟩ := h ⟨hu, huq⟩; ⟨v, hv.1, hvu, hv.2⟩,
+    fun h u hu ↦ let ⟨v, hv, hvu, hvp⟩ := h u hu.1 hu.2; ⟨v, ⟨hv, hvp⟩, hvu⟩⟩
+
+/-- `p` is a better possibility than `q` at `w` when it is at least as good a possibility as `q`
+and `q` is not at least as good a possibility as `p`, Definition 10 of [kratzer-1991]. -/
+def Background.betterPossibility (f g : Background W) (w : W) (p q : Set W) : Prop :=
+  AsymmRel (f.atLeastAsGoodPossibility g w) p q
+
+/-- `s` is a weak necessity at `w` when it is a better possibility than its negation,
+Definition 11 of [kratzer-1991]. -/
+def Background.weakNecessity (f g : Background W) (w : W) (s : Set W) : Prop :=
+  f.betterPossibility g w s sᶜ
+
+/-- `s` is a slight possibility at `w` when it is a possibility and its negation is a weak
+necessity, Definition 12 of [kratzer-1991]. -/
+def Background.slightPossibility (f g : Background W) (w : W) (s : Set W) : Prop :=
+  f.possibility g w s ∧ f.weakNecessity g w sᶜ
+
+/-- Where some world is accessible, a necessity is a weak necessity. -/
+theorem Background.weakNecessity_of_mem_necessity (hne : (f.accessibleWorlds w).Nonempty)
+    (h : s ∈ f.necessity g w) : f.weakNecessity g w s := by
+  refine ⟨fun b hb ↦ ?_, fun h' ↦ ?_⟩
+  · obtain ⟨v, hv, hvb, hz⟩ := Background.mem_necessity.1 h b hb.1
+    exact ⟨v, ⟨hv, hz v hv (@le_refl _ (≤[g w]) v)⟩, hvb⟩
+  · obtain ⟨u, hu⟩ := hne
+    obtain ⟨v, hv, -, hz⟩ := Background.mem_necessity.1 h u hu
+    obtain ⟨b, hb, hbv⟩ := h' ⟨hv, hz v hv (@le_refl _ (≤[g w]) v)⟩
+    exact hb.2 (hz b hb.1 hbv)
+
+/-- A weak necessity is a good possibility. -/
+theorem Background.goodPossibility_of_weakNecessity (h : f.weakNecessity g w s) :
+    f.goodPossibility g w s :=
+  let ⟨a, ha, hall⟩ := ComparativePossibility.not_lewis_iff.1 h.2
+  ⟨a, ha.1, fun v hv hva ↦ by_contra fun hvs ↦ hall v ⟨hv, hvs⟩ hva⟩
+
+/-- When any two accessible worlds compare, weak necessity is good possibility. -/
+theorem Background.weakNecessity_iff_goodPossibility
+    (htot : ∀ u ∈ f.accessibleWorlds w, ∀ v ∈ f.accessibleWorlds w, (u ≤[g w] v) ∨ (v ≤[g w] u)) :
+    f.weakNecessity g w s ↔ f.goodPossibility g w s := by
+  refine ⟨Background.goodPossibility_of_weakNecessity, fun ⟨u, hu, hs⟩ ↦ ?_⟩
+  have hus : u ∈ s := hs u hu (@le_refl _ (≤[g w]) u)
+  exact ⟨fun b hb ↦ ⟨u, ⟨hu, hus⟩, (htot u hu b hb.1).resolve_right fun hbu ↦ hb.2 (hs b hb.1 hbu)⟩,
+    fun h' ↦ let ⟨b, hb, hbu⟩ := h' ⟨hu, hus⟩; hb.2 (hs b hb.1 hbu)⟩
+
+theorem Background.weakNecessity.not_compl (h : f.weakNecessity g w s) :
+    ¬ f.weakNecessity g w sᶜ := fun h' ↦ h.2 (by simpa only [compl_compl] using h'.1)
+
+theorem Background.slightPossibility.not_weakNecessity (h : f.slightPossibility g w s) :
+    ¬ f.weakNecessity g w s := fun h' ↦ h'.not_compl h.2
 
 /-! ### The Limit Assumption -/
 
