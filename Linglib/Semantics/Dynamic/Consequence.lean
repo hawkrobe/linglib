@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Semantics.Dynamic.ContextChange
+public import Mathlib.Order.FixedPoints
 public import Mathlib.Data.Set.Piecewise
 public import Mathlib.Dynamics.FixedPoints.Basic
 public import Mathlib.Order.BoundedOrder.Lattice
@@ -17,9 +18,11 @@ the minimal state with the premises yields a state that accepts the conclusion, 
 any state does, and valid₃ when every state that accepts the premises accepts the conclusion.
 
 Validity₂ [implies validity₃](##Entails.preservesAcceptance) in every update system, and each
-converse needs only part of Veltman's four constraints. Together the constraints say [that an
-update is additive](##isAdditive_iff), meeting its input with a fixed content, and then [the three
-notions coincide](##tfae_entails). Each notion is characterized by its structural rules:
+converse needs only part of Veltman's four constraints. Strengthening and Monotony alone give
+each state [a greatest state below it](##isGreatest_gfp_inf_const) that accepts the sentence, a
+greatest fixed point. Together the constraints say [that an update is
+additive](##isAdditive_iff), meeting its input with a fixed content, and then [the three notions
+coincide](##tfae_entails). Each notion is characterized by its structural rules:
 [validity₁](##exists_update_entailsFrom_iff) by Reflexivity, Sequential Monotony and Sequential
 Cut, [validity₂](##exists_update_entails_iff) by these and Left Monotony, and
 [validity₃](##exists_update_preservesAcceptance_iff) by the rules of a classical consequence
@@ -171,6 +174,16 @@ theorem isFixedPt_text_of_mem (h : ∀ ψ ∈ ψs, ψ ≤ id) (hψ : ψ ∈ ψs)
   simpa using hpers (text_le (fun χ hχ ↦ h χ (by simp [hχ])) _) (hidem _)
 
 end Constraints
+
+/-! ### Monotone updates -/
+
+/-- Under Strengthening and Monotony the greatest state below `σ` that accepts a sentence is the
+greatest fixed point of the update met with `σ`. -/
+theorem isGreatest_gfp_inf_const [CompleteLattice α] (f : α →o α) (hle : ⇑f ≤ id) (σ : α) :
+    IsGreatest (Set.Iic σ ∩ fixedPoints f) (f ⊓ OrderHom.const α σ).gfp := by
+  convert OrderHom.isGreatest_gfp_le (f ⊓ OrderHom.const α σ) using 1
+  exact Set.ext fun a ↦ ⟨fun h ↦ le_inf h.2.ge h.1, fun h ↦
+    ⟨(le_inf_iff.1 h).2, le_antisymm (hle a) (le_inf_iff.1 h).1⟩⟩
 
 /-! ### Additive updates -/
 
