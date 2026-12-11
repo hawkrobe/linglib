@@ -19,6 +19,8 @@ theorem), which fixes a unit. The similarities are the changes of scale of exten
   differ by a similarity.
 * `MeasurementTheory.exists_orderAddMonoidHom_eq_comp`: a similarity carries an additive measure to
   an additive measure.
+* `MeasurementTheory.orderAddMonoidHom_apply_eq_mul_iff`: a ratio between two quantities is the same
+  under any two additive measures.
 
 ## Implementation notes
 
@@ -61,5 +63,12 @@ theorem exists_mem_similarity_eq_comp (f g : M →+o ℝ) (hf : Injective f) (hg
     ∃ u ∈ (similarity : Set (ℝ ≃o ℝ)), ⇑g = u ∘ f := by
   obtain ⟨c, hc, h⟩ := f.exists_pos_forall_eq_mul g hf hg
   exact ⟨OrderIso.mulLeft₀ c hc, ⟨c, hc, fun t ↦ by simp⟩, funext fun x ↦ by simp [h]⟩
+
+/-- A ratio between two quantities is the same under any two additive measures of them, so ratios
+are meaningful in extensive measurement. -/
+theorem orderAddMonoidHom_apply_eq_mul_iff (f g : M →+o ℝ) (hf : Injective f) (hg : Injective g)
+    (x y : M) (n : ℝ) : g x = n * g y ↔ f x = n * f y := by
+  obtain ⟨c, hc, h⟩ := f.exists_pos_forall_eq_mul g hf hg
+  rw [h, h, mul_left_comm, mul_right_inj' hc.ne']
 
 end MeasurementTheory
