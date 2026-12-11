@@ -16,8 +16,9 @@ about its arguments gives more information about its value. Among the regular op
 with a classical one on classical arguments there is a greatest, the supervaluation of the classical
 operation over the classical values its arguments leave open. For a binary Boolean operation this is
 its strong extension, and for a quantifier it is its deployment. Kleene's strong tables are the
-strong extensions of the classical ones, his weak tables are regular extensions that say less, and
-Haug's universal is not regular.
+strong extensions of the classical ones, and his weak tables are regular extensions that say less.
+The Middle Kleene tables are the greatest regular extensions that are undefined wherever their first
+argument is. Haug's universal is not regular.
 
 ## Main definitions
 
@@ -33,6 +34,9 @@ Haug's universal is not regular.
   connectives are the strong extensions of `&&`, `||`, the material conditional and `==`.
 * `Trivalent.meetWeak_kLE_inf`, `Trivalent.joinWeak_kLE_sup`: the Weak Kleene connectives say at
   most what the strong ones do.
+* `Trivalent.kLE_meetMiddle`, `Trivalent.kLE_joinMiddle`, `Trivalent.kLE_joinMiddle_compl`: the
+  Middle Kleene connectives are the greatest regular extensions that are undefined wherever their
+  first argument is.
 * `Trivalent.IsRegular.kLE_deployQuantifier`: the deployment of a quantifier is its greatest
   regular extension.
 * `Trivalent.not_isRegular_forallHaug`: Haug's universal is not regular.
@@ -125,6 +129,48 @@ theorem meetWeak_kLE_inf (a b : Trivalent) : meetWeak a b ≤ₖ a ⊓ b :=
 disjunction does. -/
 theorem joinWeak_kLE_sup (a b : Trivalent) : joinWeak a b ≤ₖ a ⊔ b :=
   strongExtension₂_or a b ▸ kLE_strongExtension₂ (by decide) (by decide) a b
+
+/-- Middle Kleene conjunction is regular. -/
+theorem meetMiddle_kLE_meetMiddle (ha : a ≤ₖ a') (hb : b ≤ₖ b') :
+    meetMiddle a b ≤ₖ meetMiddle a' b' := by
+  revert ha hb; revert a a' b b'; decide
+
+/-- Middle Kleene disjunction is regular. -/
+theorem joinMiddle_kLE_joinMiddle (ha : a ≤ₖ a') (hb : b ≤ₖ b') :
+    joinMiddle a b ≤ₖ joinMiddle a' b' := by
+  revert ha hb; revert a a' b b'; decide
+
+variable {g : Trivalent → Trivalent → Trivalent}
+
+/-- Middle Kleene conjunction is the greatest regular extension of `&&` that is undefined wherever
+its first conjunct is. -/
+theorem kLE_meetMiddle (hg : ∀ ⦃a a' b b'⦄, a ≤ₖ a' → b ≤ₖ b' → g a b ≤ₖ g a' b')
+    (hf : ∀ x y : Bool, g (ofProp x) (ofProp y) = ofProp (x && y))
+    (hu : ∀ b, g .undefined b = .undefined) (a b : Trivalent) : g a b ≤ₖ meetMiddle a b := by
+  have h := kLE_strongExtension₂ hg hf a b
+  rw [strongExtension₂_and] at h
+  cases a
+  exacts [h, by rw [hu]; exact undefined_kLE _, h]
+
+/-- Middle Kleene disjunction is the greatest regular extension of `||` that is undefined wherever
+its first disjunct is. -/
+theorem kLE_joinMiddle (hg : ∀ ⦃a a' b b'⦄, a ≤ₖ a' → b ≤ₖ b' → g a b ≤ₖ g a' b')
+    (hf : ∀ x y : Bool, g (ofProp x) (ofProp y) = ofProp (x || y))
+    (hu : ∀ b, g .undefined b = .undefined) (a b : Trivalent) : g a b ≤ₖ joinMiddle a b := by
+  have h := kLE_strongExtension₂ hg hf a b
+  rw [strongExtension₂_or] at h
+  cases a
+  exacts [h, by rw [hu]; exact undefined_kLE _, h]
+
+/-- The Middle Kleene conditional is the greatest regular extension of the material conditional that
+is undefined wherever its antecedent is. -/
+theorem kLE_joinMiddle_compl (hg : ∀ ⦃a a' b b'⦄, a ≤ₖ a' → b ≤ₖ b' → g a b ≤ₖ g a' b')
+    (hf : ∀ x y : Bool, g (ofProp x) (ofProp y) = ofProp (!x || y))
+    (hu : ∀ b, g .undefined b = .undefined) (a b : Trivalent) : g a b ≤ₖ joinMiddle aᶜ b := by
+  have h := kLE_strongExtension₂ hg hf a b
+  rw [strongExtension₂_imp] at h
+  cases a
+  exacts [h, by rw [hu]; exact undefined_kLE _, h]
 
 /-- Weak Kleene conjunction is the strong extension of no Boolean operation, since an undefined
 operand makes it undefined even where every way of settling the operand gives the same value. -/
