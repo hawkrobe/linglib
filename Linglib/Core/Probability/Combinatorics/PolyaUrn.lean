@@ -31,8 +31,8 @@ sequence depends only on its counts, so the sequence is exchangeable.
 * `ProbabilityTheory.smulInvariantMeasure_polyaUrn`: the drawn sequence is exchangeable.
 * `ProbabilityTheory.polyaUrn_real_setOf_countVec_eq`: the law of the counts is
   `polyaUrnCountProb`.
-* `ProbabilityTheory.argmax_polyaUrn_const`: with equal weights the most probable sequences are
-  the constant ones.
+* `ProbabilityTheory.argmax_polyaUrn`: the most probable sequences are the constant ones at a
+  colour of greatest weight.
 
 ## Implementation notes
 
@@ -142,46 +142,49 @@ section Argmax
 variable [DecidableEq α] [Fintype α] [Nonempty α] [MeasurableSpace α]
   [MeasurableSingletonClass α]
 
-/-- Under the same positive weight on every colour, the most probable sequences of `n` draws from
-the Pólya urn are the constant ones. -/
-theorem argmax_polyaUrn_const {a : ℝ} (ha : 0 < a) (n : ℕ) :
-    univ.argmax (fun s : Fin n → α ↦ polyaUrn (fun _ ↦ a) n {s}) = univ.image fun c _ ↦ c := by
-  have hk : (0 : ℝ) < Fintype.card α := by exact_mod_cast Fintype.card_pos
-  have hD : 0 < (ascPochhammer ℝ n).eval (Fintype.card α * a) :=
-    ascPochhammer_pos _ _ (mul_pos hk ha)
-  have hF (s : Fin n → α) : 0 < ∏ c, (ascPochhammer ℝ (countVec s c)).eval a :=
-    prod_pos fun _ _ ↦ ascPochhammer_pos _ _ ha
-  have hmass (s : Fin n → α) : polyaUrn (fun _ ↦ a) n {s} = ENNReal.ofReal
-      ((∏ c, (ascPochhammer ℝ (countVec s c)).eval a) /
-        (ascPochhammer ℝ n).eval (Fintype.card α * a)) := by
-    rw [polyaUrn_singleton (fun _ ↦ ha.le), polyaUrnProb, sum_countVec, sum_const, card_univ,
-      nsmul_eq_mul]
+/-- The most probable sequences of `n` draws from the Pólya urn are the constant ones at a colour
+of greatest weight. -/
+theorem argmax_polyaUrn {θ : α → ℝ} (hθ : ∀ i, 0 < θ i) (n : ℕ) :
+    univ.argmax (fun s : Fin n → α ↦ polyaUrn θ n {s}) =
+      (univ.argmax θ).image fun c _ ↦ c := by
+  have hD : 0 < (ascPochhammer ℝ n).eval (∑ c, θ c) :=
+    ascPochhammer_pos _ _ (sum_pos (fun c _ ↦ hθ c) univ_nonempty)
+  have hle (s t : Fin n → α) : polyaUrn θ n {s} ≤ polyaUrn θ n {t} ↔
+      ∏ c, (ascPochhammer ℝ (countVec s c)).eval (θ c) ≤
+        ∏ c, (ascPochhammer ℝ (countVec t c)).eval (θ c) := by
+    rw [polyaUrn_singleton fun c ↦ (hθ c).le, polyaUrn_singleton fun c ↦ (hθ c).le,
+      ENNReal.ofReal_le_ofReal_iff (polyaUrnProb_nonneg (fun c ↦ (hθ c).le) _), polyaUrnProb,
+      polyaUrnProb, sum_countVec, sum_countVec, div_le_div_iff_of_pos_right hD]
   have hconst (c₀ : α) :
-      ∏ c, (ascPochhammer ℝ (countVec (fun _ : Fin n ↦ c₀) c)).eval a =
-        (ascPochhammer ℝ n).eval a := by
+      ∏ c, (ascPochhammer ℝ (countVec (fun _ : Fin n ↦ c₀) c)).eval (θ c) =
+        (ascPochhammer ℝ n).eval (θ c₀) := by
     rw [prod_eq_single c₀ (fun c _ hc ↦ by simp [countVec, Ne.symm hc]) (by simp)]
     simp [countVec]
-  have hlt (s : Fin n → α) {i₁ i₂ : Fin n} (hne : s i₁ ≠ s i₂) :
-      ∏ c, (ascPochhammer ℝ (countVec s c)).eval a < (ascPochhammer ℝ n).eval a := by
-    simpa [sum_countVec] using prod_ascPochhammer_eval_lt ha (c := countVec s) (mem_univ _)
-      (mem_univ _) hne (card_ne_zero.2 ⟨i₁, by simp⟩) (card_ne_zero.2 ⟨i₂, by simp⟩)
   ext s
-  simp only [mem_argmax, mem_univ, true_and, mem_image]
+  simp only [mem_argmax, mem_univ, true_and, forall_true_left, mem_image, hle]
   refine ⟨fun hmax ↦ ?_, ?_⟩
-  · by_contra hnc
-    obtain ⟨i₁, i₂, hne⟩ : ∃ i₁ i₂, s i₁ ≠ s i₂ := by
-      by_contra! hall
-      rcases isEmpty_or_nonempty (Fin n) with hn | ⟨⟨i₀⟩⟩
-      · exact hnc ⟨Classical.arbitrary α, funext fun i ↦ isEmptyElim i⟩
-      · exact hnc ⟨s i₀, funext fun i ↦ hall i₀ i⟩
-    have := hmax (fun _ ↦ s i₁) trivial
-    rw [hmass, hmass, ENNReal.ofReal_le_ofReal_iff (div_pos (hF s) hD).le,
-      div_le_div_iff_of_pos_right hD, hconst] at this
-    exact (hlt s hne).not_ge this
-  · rintro ⟨c, rfl⟩ s' _
-    rw [hmass, hmass, hconst]
-    exact ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right
-      (by simpa [sum_countVec] using prod_ascPochhammer_eval_le ha.le univ (countVec s')) hD.le)
+  · obtain ⟨b, -, hb⟩ := exists_max_image univ θ univ_nonempty
+    rcases n.eq_zero_or_pos with rfl | hn
+    · exact ⟨b, fun c ↦ hb c (mem_univ c), Subsingleton.elim _ _⟩
+    have hs (i j : Fin n) : s i = s j := by
+      by_contra hne
+      refine (hmax fun _ ↦ b).not_gt ?_
+      rw [hconst]
+      simpa [sum_countVec] using prod_ascPochhammer_eval_lt (c := countVec s)
+        (fun c _ ↦ (hθ c).le) (fun c _ ↦ hb c (mem_univ c)) (hθ b) (mem_univ _) (mem_univ _) hne
+        (card_ne_zero.2 ⟨i, by simp⟩) (card_ne_zero.2 ⟨j, by simp⟩)
+    obtain ⟨c₀, rfl⟩ : ∃ c₀, s = fun _ ↦ c₀ := ⟨s ⟨0, hn⟩, funext fun i ↦ hs i _⟩
+    refine ⟨c₀, fun c ↦ le_of_not_gt fun hc ↦ (hmax fun _ ↦ c).not_gt ?_, rfl⟩
+    rw [hconst, hconst]
+    exact strictMonoOn_ascPochhammer_eval hn.ne' (hθ _).le (hθ c).le hc
+  · rintro ⟨c, hc, rfl⟩ t
+    rw [hconst]
+    simpa [sum_countVec] using prod_ascPochhammer_eval_le (s := univ) (c := countVec t)
+      (fun i _ ↦ (hθ i).le) fun i _ ↦ hc i
+
+theorem argmax_polyaUrn_const {a : ℝ} (ha : 0 < a) (n : ℕ) :
+    univ.argmax (fun s : Fin n → α ↦ polyaUrn (fun _ ↦ a) n {s}) = univ.image fun c _ ↦ c := by
+  rw [argmax_polyaUrn (fun _ ↦ ha), argmax_const]
 
 end Argmax
 

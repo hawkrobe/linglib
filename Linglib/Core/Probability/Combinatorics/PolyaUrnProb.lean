@@ -73,11 +73,8 @@ theorem polyaUrnProb_single [DecidableEq α] (c : α) :
 under the urn whose weights are raised by `x`. -/
 theorem polyaUrnProb_add (x y : α → ℕ) :
     polyaUrnProb θ (x + y) = polyaUrnProb θ x * polyaUrnProb (θ + fun c ↦ (x c : ℝ)) y := by
-  have hasc (a : ℝ) (m k : ℕ) : (ascPochhammer ℝ (m + k)).eval a =
-      (ascPochhammer ℝ m).eval a * (ascPochhammer ℝ k).eval (a + m) := by
-    rw [← ascPochhammer_mul, Polynomial.eval_mul, Polynomial.eval_comp, Polynomial.eval_add,
-      Polynomial.eval_X, Polynomial.eval_natCast]
-  simp only [polyaUrnProb, Pi.add_apply, sum_add_distrib, hasc, prod_mul_distrib, Nat.cast_sum]
+  simp only [polyaUrnProb, Pi.add_apply, sum_add_distrib, ascPochhammer_add_eval,
+    prod_mul_distrib, Nat.cast_sum]
   rw [div_mul_div_comm]
 
 /-- Drawing colour `c` after the counts `x` multiplies the probability by the share of `c` in the
