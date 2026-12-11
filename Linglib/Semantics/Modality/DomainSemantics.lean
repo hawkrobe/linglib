@@ -4,7 +4,6 @@ public import Mathlib.Data.Set.Insert
 public import Mathlib.Order.Heyting.Basic
 public import Mathlib.Order.Hom.BoundedLattice
 public import Linglib.Logic.Consequence.Basic
-public import Linglib.Semantics.Dynamic.Consequence
 
 /-!
 # Domain semantics
@@ -26,7 +25,6 @@ $\Diamond\varphi$ still does not entail $\varphi$.
 * `DomainSemantics.Sentence`: a function of an information state and a world.
 * `DomainSemantics.Sentence.might`, `DomainSemantics.Sentence.must`: the epistemic modals.
 * `DomainSemantics.Sentence.AcceptedIn`: acceptance of a sentence by an information state.
-* `DomainSemantics.Sentence.update`: the update of a state with a sentence.
 * `DomainSemantics.StandardConsequence`, `DomainSemantics.DiagonalConsequence`,
   `DomainSemantics.InformationalConsequence`: the three consequence relations.
 
@@ -41,11 +39,6 @@ $\Diamond\varphi$ still does not entail $\varphi$.
   chain.
 * `DomainSemantics.informationalConsequence_iff_standardConsequence_must`: informational
   consequence is standard consequence between the *must* of the premises and of the conclusion.
-* `DomainSemantics.Sentence.isFixedPt_update_iff`,
-  `DomainSemantics.informationalConsequence_iff_preservesAcceptance`: the accepting states are
-  the fixed points of the update that keeps the worlds verifying the sentence, so informational
-  consequence is the third validity of update semantics; the updates of *might* and *must* are
-  the tests of that semantics.
 * `DomainSemantics.diagonalConsequence_might`,
   `DomainSemantics.standardConsequence_ofProp_might_iff`: $\varphi$ diagonally entails *might
   $\varphi$*, and a proposition entails its own possibility standardly only when it is empty.
@@ -61,7 +54,8 @@ $\Diamond\varphi$ still does not entail $\varphi$.
 ## Implementation notes
 
 * The context of an index is fixed, so a sentence is a function of the information state and the
-  world. Each consequence relation is `Consequence.Entails` for its own models.
+  world. Each consequence relation is `Consequence.Entails` for its own models: pairs of a state
+  and a world, such pairs with the world in the state, and states.
 * The source defines a diagonal point as a context paired with the index it determines, and
   requires of such a point that its world lie in its state. Here every index meeting that
   requirement counts as diagonal, so diagonal consequence is consequence over those indices. The
@@ -70,7 +64,6 @@ $\Diamond\varphi$ still does not entail $\varphi$.
 ## References
 
 * [yalcin-2007]
-* [veltman-1996]
 -/
 
 @[expose] public section
@@ -134,53 +127,15 @@ theorem acceptedIn_might_iff : φ.might.AcceptedIn s ↔ s = ∅ ∨ ∃ w ∈ s
   · simp
   · exact ⟨fun h ↦ .inr (h w hw), fun h _ _ ↦ h.resolve_left (Set.nonempty_iff_ne_empty.1 ⟨w, hw⟩)⟩
 
-/-! ### The update of a sentence -/
-
-/-- The update of a state with a sentence keeps the worlds at which the sentence is true relative
-to the state. -/
-def update : DynamicSemantics.CCP W := fun s ↦ {w ∈ s | φ s w}
-
-@[simp] theorem mem_update {w : W} : w ∈ φ.update s ↔ w ∈ s ∧ φ s w := .rfl
-
-/-- A state accepts a sentence exactly when updating with the sentence leaves it unchanged. -/
-theorem isFixedPt_update_iff : Function.IsFixedPt φ.update s ↔ φ.AcceptedIn s :=
-  Set.sep_eq_self_iff_mem_true
-
-theorem update_ofProp (p : Set W) : (ofProp p).update = DynamicSemantics.CCP.up p := rfl
-
-theorem update_might : φ.might.update = DynamicSemantics.CCP.might φ.update := rfl
-
-theorem update_must : φ.must.update = DynamicSemantics.CCP.must φ.update := by
-  ext s w
-  simp [update, must, DynamicSemantics.CCP.must, Set.sep_eq_self_iff_mem_true]
-
 end Sentence
-
-/-- An index pairs an information state with a world of evaluation. -/
-structure Index (W : Type*) where
-  /-- The information state, over which epistemic modals quantify. -/
-  state : Set W
-  /-- The world of evaluation. -/
-  world : W
-
-namespace Index
-
-/-- An index satisfies a sentence when the sentence is true at its world relative to its
-state. -/
-def Satisfies (i : Index W) (φ : Sentence W) : Prop := φ i.state i.world
-
-/-- An index is diagonal when its world lies in its information state. -/
-def IsDiagonal (i : Index W) : Prop := i.world ∈ i.state
-
-end Index
 
 /-- Standard consequence preserves truth at every index. -/
 def StandardConsequence (Γ : Set (Sentence W)) (φ : Sentence W) : Prop :=
-  Γ ⊨[Index.Satisfies] φ
+  Γ ⊨[fun (i : Set W × W) (ψ : Sentence W) ↦ ψ i.fst i.snd] φ
 
 /-- Diagonal consequence preserves truth at the diagonal indices. -/
 def DiagonalConsequence (Γ : Set (Sentence W)) (φ : Sentence W) : Prop :=
-  Γ ⊨[fun i : {i : Index W // i.IsDiagonal} ↦ i.val.Satisfies] φ
+  Γ ⊨[fun (i : {i : Set W × W // i.snd ∈ i.fst}) (ψ : Sentence W) ↦ ψ i.val.fst i.val.snd] φ
 
 /-- Informational consequence preserves acceptance in an information state. -/
 def InformationalConsequence (Γ : Set (Sentence W)) (φ : Sentence W) : Prop :=
@@ -190,11 +145,11 @@ variable {Γ : Set (Sentence W)} {φ ψ : Sentence W}
 
 theorem standardConsequence_iff :
     StandardConsequence Γ φ ↔ ∀ s w, (∀ γ ∈ Γ, γ s w) → φ s w :=
-  ⟨fun h s w ↦ h ⟨s, w⟩, fun h i ↦ h i.state i.world⟩
+  ⟨fun h s w ↦ h ⟨s, w⟩, fun h i ↦ h i.fst i.snd⟩
 
 theorem diagonalConsequence_iff :
     DiagonalConsequence Γ φ ↔ ∀ s, ∀ w ∈ s, (∀ γ ∈ Γ, γ s w) → φ s w :=
-  ⟨fun h s w hw ↦ h ⟨⟨s, w⟩, hw⟩, fun h i ↦ h i.val.state i.val.world i.property⟩
+  ⟨fun h s w hw ↦ h ⟨⟨s, w⟩, hw⟩, fun h i ↦ h i.val.fst i.val.snd i.property⟩
 
 theorem informationalConsequence_iff :
     InformationalConsequence Γ φ ↔ ∀ s, (∀ γ ∈ Γ, γ.AcceptedIn s) → φ.AcceptedIn s :=
@@ -203,7 +158,7 @@ theorem informationalConsequence_iff :
 /-- The diagonal indices are among the indices, so standard consequence is diagonal. -/
 theorem StandardConsequence.diagonalConsequence (h : StandardConsequence Γ φ) :
     DiagonalConsequence Γ φ :=
-  h.restrict Index.IsDiagonal
+  h.restrict fun i : Set W × W ↦ i.snd ∈ i.fst
 
 theorem informationalConsequence_singleton_iff :
     InformationalConsequence {φ} ψ ↔ ∀ s, φ.AcceptedIn s → ψ.AcceptedIn s := by
@@ -219,17 +174,10 @@ theorem DiagonalConsequence.informationalConsequence (h : DiagonalConsequence Γ
 *must* of the conclusion. -/
 theorem informationalConsequence_iff_standardConsequence_must :
     InformationalConsequence Γ φ ↔ StandardConsequence (Sentence.must '' Γ) φ.must := by
-  refine ⟨fun h i hi ↦ h i.state fun γ hγ ↦ hi γ.must ⟨γ, hγ, rfl⟩, fun h s hs ↦ ?_⟩
+  refine ⟨fun h i hi ↦ h i.fst fun γ hγ ↦ hi γ.must ⟨γ, hγ, rfl⟩, fun h s hs ↦ ?_⟩
   rcases s.eq_empty_or_nonempty with rfl | ⟨w, -⟩
   · exact φ.acceptedIn_empty
   · exact h ⟨s, w⟩ (by rintro _ ⟨γ, hγ, rfl⟩; exact hs γ hγ)
-
-/-- Informational consequence is preservation of acceptance by the updates of the sentences. -/
-theorem informationalConsequence_iff_preservesAcceptance {ψs : List (Sentence W)} :
-    InformationalConsequence {ψ | ψ ∈ ψs} φ ↔
-      DynamicSemantics.PreservesAcceptance (ψs.map Sentence.update) φ.update := by
-  simp [InformationalConsequence, Entails, DynamicSemantics.PreservesAcceptance,
-    Sentence.isFixedPt_update_iff]
 
 /-! ### The three relations differ -/
 
@@ -244,7 +192,7 @@ private theorem exists_mem_notMem (h : ¬ (p = ∅ ∨ p = Set.univ)) : ∃ w �
 
 /-- What is true at a diagonal index is possible there. -/
 theorem diagonalConsequence_might (φ : Sentence W) : DiagonalConsequence {φ} φ.might :=
-  fun i h ↦ ⟨i.val.world, i.property, h φ rfl⟩
+  fun i h ↦ ⟨i.val.snd, i.property, h φ rfl⟩
 
 theorem standardConsequence_ofProp_might_iff :
     StandardConsequence {ofProp p} (ofProp p).might ↔ p = ∅ := by
