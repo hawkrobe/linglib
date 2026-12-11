@@ -92,17 +92,17 @@ open scoped Assignment Denotes SetRel
 
 section ReferenceInterval
 
-variable {T : Type*} [LinearOrder T] {P : NonemptyInterval T → Prop} {K σ : NonemptyInterval T}
-  {g : ℕ → NonemptyInterval T} {n : ℕ}
+variable {W T : Type*} [LinearOrder T] {P : NonemptyInterval T → Prop} {K : NonemptyInterval T}
+  {g : ℕ → NonemptyInterval T} {w : W} {n : ℕ}
 
 /-- The past restricted to the salient interval `K` holds when the clause held at a past
 subinterval of `K`, as *Yes, I saw her* (`Examples.ex_1_57`) says of the day, (58) of chapter 1. It
 is Partee's past tense with its index bound by an existential quantifier over the subintervals of
 `K`. -/
-theorem restricted_iff_exists_past :
-    ◇[IntervalAlgebra.toSetRel .precedes] (fun t ↦ t ≤ K ∧ P t) σ ↔
-      ∃ t ≤ K, Λ[n] (Past n P σ) g t := by
-  simp [Past, Diamond, and_left_comm]
+theorem restricted_iff_exists_past (hn : n ≠ 0) :
+    ◇[IntervalAlgebra.toSetRel .precedes] (fun t ↦ t ≤ K ∧ P t) (g 0) ↔
+      ∃ t ≤ K, Λ[n] (fun g ↦ ∃ s ∈ Past n g w, P s) g t := by
+  simp [Diamond, Function.update_of_ne hn.symm, and_left_comm]
 
 /-! ### The stove
 
@@ -112,40 +112,42 @@ interval is past and has no subinterval at which the speaker turned off the stov
 
 -- (56): the salient interval is past, and the past restricted to it is denied
 theorem no_subinterval_iff_not_restricted :
-    Past n (fun t ↦ ¬ ∃ t' ≤ t, P t') σ g ↔
-      σ ~[IntervalAlgebra.toSetRel .precedes] g n ∧
-        ¬ ◇[IntervalAlgebra.toSetRel .precedes] (fun t ↦ t ≤ g n ∧ P t) σ :=
-  ⟨fun h ↦ ⟨h.1, fun ⟨t, _, hle, hP⟩ ↦ h.2 ⟨t, hle, hP⟩⟩, fun h ↦ ⟨h.1, fun ⟨t, hle, hP⟩ ↦
+    (∃ s ∈ Past n g w, ¬ ∃ t' ≤ s, P t') ↔
+      g 0 ~[IntervalAlgebra.toSetRel .precedes] g n ∧
+        ¬ ◇[IntervalAlgebra.toSetRel .precedes] (fun t ↦ t ≤ g n ∧ P t) (g 0) := by
+  rw [exists_mem_pronoun_iff (P := fun s ↦ ¬ ∃ t' ≤ s, P t')]
+  exact ⟨fun h ↦ ⟨h.1, fun ⟨t, _, hle, hP⟩ ↦ h.2 ⟨t, hle, hP⟩⟩, fun h ↦ ⟨h.1, fun ⟨t, hle, hP⟩ ↦
     h.2 ⟨t, IntervalAlgebra.mem_toSetRel_precedes.2 (NonemptyInterval.precedes_of_le_of_precedes hle
       (IntervalAlgebra.mem_toSetRel_precedes.1 h.1)), hle, hP⟩⟩⟩
 
 -- p. 49: a speaker who turned off the stove at no subinterval did not at the interval
-theorem no_subinterval_entails_deictic (h : Past n (fun t ↦ ¬ ∃ t' ≤ t, P t') σ g) :
-    Past n (fun t ↦ ¬ P t) σ g :=
-  ⟨h.1, fun hP ↦ h.2 ⟨_, le_rfl, hP⟩⟩
+theorem no_subinterval_entails_deictic (h : ∃ s ∈ Past n g w, ¬ ∃ t' ≤ s, P t') :
+    ∃ s ∈ Past n g w, ¬ P s :=
+  let ⟨s, hs, h⟩ := h
+  ⟨s, hs, fun hP ↦ h ⟨_, le_rfl, hP⟩⟩
 
 -- p. 49: a speaker who turned off the stove within the interval did not at the interval, so
 -- the referential reading is true where the sentence is false
 theorem deictic_too_weak :
-    ∃ (σ : NonemptyInterval ℤ) (g : ℕ → NonemptyInterval ℤ)
-      (P : NonemptyInterval ℤ → Prop),
-      Past 0 (fun t ↦ ¬ P t) σ g ∧ ¬ Past 0 (fun t ↦ ¬ ∃ t' ≤ t, P t') σ g :=
-  ⟨.pure 10, fun _ ↦ ⟨(0, 5), by decide⟩, (· = .pure 3),
-    ⟨IntervalAlgebra.mem_toSetRel_precedes.2 (by decide), by decide⟩,
-    fun h ↦ h.2 ⟨.pure 3, by decide, rfl⟩⟩
+    ∃ (g : ℕ → NonemptyInterval ℤ) (P : NonemptyInterval ℤ → Prop),
+      (∃ s ∈ Past 1 g w, ¬ P s) ∧ ¬ ∃ s ∈ Past 1 g w, ¬ ∃ t' ≤ s, P t' :=
+  ⟨fun | 0 => .pure 10 | _ => ⟨(0, 5), by decide⟩, (· = .pure 3),
+    ⟨_, mem_pronoun.2 ⟨IntervalAlgebra.mem_toSetRel_precedes.2 (by decide), rfl⟩, by decide⟩,
+    fun ⟨_, hs, h⟩ ↦ h ⟨.pure 3, (mem_pronoun.1 hs).2 ▸ by decide, rfl⟩⟩
 
 -- (46b) entails (56)
-theorem never_entails_no_subinterval (hn : σ ~[IntervalAlgebra.toSetRel .precedes] g n)
-    (h : ¬ ◇[IntervalAlgebra.toSetRel .precedes] P σ) : Past n (fun t ↦ ¬ ∃ t' ≤ t, P t') σ g :=
+theorem never_entails_no_subinterval (hn : g 0 ~[IntervalAlgebra.toSetRel .precedes] g n)
+    (h : ¬ ◇[IntervalAlgebra.toSetRel .precedes] P (g 0)) :
+    ∃ s ∈ Past n g w, ¬ ∃ t' ≤ s, P t' :=
   no_subinterval_iff_not_restricted.2 ⟨hn, fun ⟨t, ht, _, hP⟩ ↦ h ⟨t, ht, hP⟩⟩
 
 -- p. 41: the sentence is true of a speaker who turned off the stove before the interval
 theorem never_too_strong :
-    ∃ (σ : NonemptyInterval ℤ) (g : ℕ → NonemptyInterval ℤ)
-      (P : NonemptyInterval ℤ → Prop),
-      Past 0 (fun t ↦ ¬ ∃ t' ≤ t, P t') σ g ∧ ◇[IntervalAlgebra.toSetRel .precedes] P σ := by
-  refine ⟨.pure 10, fun _ ↦ ⟨(5, 6), by decide⟩, (· = .pure 1),
-    ⟨IntervalAlgebra.mem_toSetRel_precedes.2 (by decide), ?_⟩, .pure 1,
+    ∃ (g : ℕ → NonemptyInterval ℤ) (P : NonemptyInterval ℤ → Prop),
+      (∃ s ∈ Past 1 g w, ¬ ∃ t' ≤ s, P t') ∧
+        ◇[IntervalAlgebra.toSetRel .precedes] P (g 0) := by
+  refine ⟨fun | 0 => .pure 10 | _ => ⟨(5, 6), by decide⟩, (· = .pure 1),
+    ⟨_, mem_pronoun.2 ⟨IntervalAlgebra.mem_toSetRel_precedes.2 (by decide), rfl⟩, ?_⟩, .pure 1,
     IntervalAlgebra.mem_toSetRel_precedes.2 (by decide), rfl⟩
   rintro ⟨t, ht, rfl⟩
   exact absurd ht (by decide)
