@@ -31,12 +31,12 @@ The chapter's revised comparative possibility (§2.4) compares two propositions 
 where they differ. Along a ranking of worlds without ties, the probability measures that preserve
 it are exactly those in which each world outweighs all worse worlds together, and Kratzer's toy
 measure, giving the world `wᵢ` the probability `2ⁱ/15`, is one of them. Once two worlds are
-unranked and a third is not above them, no measure giving that third world weight preserves it, as
-the chapter observes for ties. Under the Limit Assumption a ranking without ties has a single best
-world, so necessity and possibility collapse (§2.5). With a tie they come apart. The necessary
-propositions are then those necessary however the tie is resolved, a supervaluation that Stalnaker
-proposed for counterfactuals, and the merely possible ones are those holding at exactly one of the
-tied best worlds.
+unranked and a third is not above them the comparison is no longer transitive, so no measure
+preserves it; the chapter observes this of its own measure for a ranking with a tie. Under the
+Limit Assumption a ranking without ties has a single best world, so necessity and possibility
+collapse (§2.5). With a tie they come apart. The necessary propositions are then those necessary
+however the tie is resolved, a supervaluation that Stalnaker proposed for counterfactuals, and the
+merely possible ones are those holding at exactly one of the tied best worlds.
 
 ## Implementation notes
 
@@ -206,6 +206,9 @@ theorem atLeastAsGoodAs_ideal_iff (v w z : World) : (w ≤[ideal v] z) ↔ z ≤
     forall_eq_or_imp, forall_eq, Set.mem_Ici]
   fin_omega
 
+theorem le_ideal_eq : (≤[ideal 0]).le = (· ≥ ·) :=
+  funext₂ fun w z ↦ propext (atLeastAsGoodAs_ideal_iff 0 w z)
+
 /-- Kratzer's probability measure gives `wᵢ` the probability `2ⁱ/15`. -/
 noncomputable def prob : Measure World :=
   ∑ i : World, (2 ^ (i : ℕ) / 15 : ℝ≥0∞) • Measure.dirac i
@@ -231,10 +234,11 @@ theorem superincreasing_prob : Superincreasing prob := by
 -- in the revised sense and not conversely.
 theorem betterPossibility_iff (p q : Set World) :
     AsymmRel (Kratzer (≤[ideal 0]).le) p q ↔ prob q < prob p := by
-  have hr : (≤[ideal 0]).le = (· ≥ ·) :=
-    funext₂ fun w z ↦ propext (atLeastAsGoodAs_ideal_iff 0 w z)
   have h := kratzer_iff_measure_le_iff.2 superincreasing_prob
-  rw [AsymmRel, hr, h, h, lt_iff_le_not_ge]
+  rw [AsymmRel, le_ideal_eq, h, h, lt_iff_le_not_ge]
+
+theorem isTrans_kratzer_ideal : IsTrans (Set World) (Kratzer (≤[ideal 0]).le) :=
+  le_ideal_eq ▸ inferInstance
 
 /-! #### The rankings of §2.5 -/
 
@@ -366,10 +370,10 @@ theorem possibility_tied_iff_probTied (s : Set World) :
   simp
 
 -- p. 46
-theorem not_kratzer_tied_iff (μ : Measure World) [IsFiniteMeasure μ] (h : μ {1} ≠ 0) :
+theorem not_kratzer_tied_iff (μ : Measure World) :
     ¬ ∀ A B : Set World, Kratzer (≤[tied 0]).le A B ↔ μ B ≤ μ A := by
-  refine not_kratzer_iff_measure_le (a := 2) (b := 3) (c := 1) (by decide) (by decide)
-    (by decide) ?_ ?_ ?_ h <;>
+  refine not_forall_kratzer_iff_le (a := 2) (b := 3) (c := 1) (by decide) (by decide)
+    (by decide) ?_ ?_ ?_ μ <;>
   simp [AsymmRel, Preorder.ofLowerSets_le_iff, tied]
 
 end Grades
