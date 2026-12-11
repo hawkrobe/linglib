@@ -12,8 +12,7 @@ public import Mathlib.Tactic.DeriveFintype
 This file defines the vocabulary of modal typology. A modal force is a quantificational
 strength, necessity, weak necessity or possibility, ordered by strength. A modal flavor is a
 source of modality, epistemic, deontic, bouletic or circumstantial, after Kratzer, and a
-force-flavor pair is one point of the space of modal meanings. Condoravdi's temporal perspective
-and orientation locate a modal claim in time.
+force-flavor pair is one point of the space of modal meanings.
 
 ## Main definitions
 
@@ -21,7 +20,6 @@ and orientation locate a modal claim in time.
   `Polarity`; `Modality.ModalForce.quantificational` reads a force's.
 * `Modality.ModalForce`, with the strength order `possibility < weakNecessity < necessity`.
 * `Modality.ModalFlavor` and the pair type `Modality.ForceFlavor`.
-* `Modality.TemporalPerspective`, `Modality.TemporalOrientation`.
 
 ## References
 
@@ -34,7 +32,6 @@ and orientation locate a modal claim in time.
 * [zeijlstra-2007]
 * [nauze-2008]
 * [matthewson-2016]
-* [condoravdi-2002]
 -/
 
 @[expose] public section
@@ -150,30 +147,5 @@ abbrev ForceFlavor.force : ForceFlavor → ModalForce := Prod.fst
 
 /-- The flavor of a force-flavor pair. -/
 abbrev ForceFlavor.flavor : ForceFlavor → ModalFlavor := Prod.snd
-
-/-! ### Modal-temporal axes
-
-The two temporal axes of modal interpretation ([condoravdi-2002] §2): the perspective is the
-time at which the modal base and ordering source are evaluated, the orientation the relation
-between the perspective time and the prejacent's time. [condoravdi-2002] uses only the future
-and past orientations. -/
-
-/-- The time at which a modal base and ordering source are evaluated. -/
-inductive TemporalPerspective where
-  /-- Evaluation at the utterance time. -/
-  | present
-  /-- Evaluation at a prior time, as under a perfect. -/
-  | past
-  deriving DecidableEq, Repr, Inhabited, Fintype
-
-/-- The relation between the perspective time and the prejacent's instantiation time. -/
-inductive TemporalOrientation where
-  /-- The prejacent is instantiated before the perspective time. -/
-  | past
-  /-- The prejacent coincides with the perspective time. -/
-  | present
-  /-- The prejacent is instantiated at or after the perspective time. -/
-  | future
-  deriving DecidableEq, Repr, Inhabited, Fintype
 
 end Modality

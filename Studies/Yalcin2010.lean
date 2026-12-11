@@ -5,7 +5,7 @@ public import Linglib.Semantics.Modality.ComparativeLikelihood
 public import Linglib.Logic.ComparativeProbability.Induced
 public import Linglib.Logic.Nonmonotonic.Probability
 public import Linglib.Core.Probability.UniformOn
-public import Linglib.Semantics.Modality.Necessity
+public import Linglib.Semantics.Modality.Background.Necessity
 public import Linglib.Data.Examples.Yalcin2010
 public import Mathlib.Order.Hom.BoundedLattice
 public import Mathlib.Order.CompleteLatticeIntervals

@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Modality.Background
+public import Linglib.Semantics.Modality.Background.Basic
 public import Linglib.Semantics.Dynamic.Consequence
 
 /-!

@@ -5,7 +5,7 @@ public import Linglib.Semantics.Modality.ComparativeLikelihood
 public import Linglib.Logic.ComparativeProbability.Induced
 public import Linglib.Core.MeasureTheory.Measure.Dirac
 public import Linglib.Core.Probability.UniformOn
-public import Linglib.Semantics.Modality.Necessity
+public import Linglib.Semantics.Modality.Background.Necessity
 public import Studies.HollidayIcard2013
 public import Studies.Kratzer2012
 public import Studies.Yalcin2010

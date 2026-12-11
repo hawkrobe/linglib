@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Exhaustification.Basic
-public import Linglib.Semantics.Modality.Necessity
+public import Linglib.Semantics.Modality.Background.Necessity
 public import Linglib.Semantics.Modality.QuantificationalForce
 public import Linglib.Semantics.Polarity.Basic
 public import Linglib.Languages.NezPerce.Modals
@@ -24,7 +24,7 @@ flexible](##flexible_iff) in upward-entailing contexts only, as [*o'qa* is](##oq
 ## Implementation notes
 
 * The necessities at a world are a filter of propositions, as in
-  `Semantics/Modality/Necessity.lean`, consistent when it is `NeBot`: [kratzer-1981]'s simple
+  `Semantics/Modality/Background/Necessity.lean`, consistent when it is `NeBot`: [kratzer-1981]'s simple
   necessity over a consistent modal base and her necessity over an ordering source are
   both instances. Negation acts on a claim by complement, the negative `Polarity`.
 * The scalar implicature is [chierchia-2006]'s exhaustification, the grammatical view of the two

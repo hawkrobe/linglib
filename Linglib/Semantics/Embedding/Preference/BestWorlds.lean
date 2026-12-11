@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Modality.Background
+public import Linglib.Semantics.Modality.Background.Basic
 public import Linglib.Logic.Trivalent.Proposition
 public import Linglib.Semantics.Embedding.Preference.Conditional
 public import Linglib.Semantics.Presupposition.Strawson

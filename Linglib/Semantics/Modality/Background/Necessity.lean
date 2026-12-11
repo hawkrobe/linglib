@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Modality.Background
+public import Linglib.Semantics.Modality.Background.Basic
 public import Linglib.Core.Order.Filter.AtBotOn
 public import Linglib.Logic.Modal.Definability
 

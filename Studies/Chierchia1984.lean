@@ -2,7 +2,7 @@ module
 
 public import Linglib.Semantics.ArgumentStructure.Relation.Control
 public import Linglib.Syntax.Category.Verb.Diathesis.Denotation
-public import Linglib.Semantics.Modality.Necessity
+public import Linglib.Semantics.Modality.Background.Necessity
 public import Linglib.Semantics.Modality.QuantificationalForce
 public import Linglib.Languages.English.Verbs.Inventory
 public import Linglib.Data.Examples.Chierchia1984

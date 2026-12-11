@@ -3,7 +3,7 @@ module
 public import Linglib.Logic.Modal.Definability
 public import Linglib.Logic.Modal.Index
 public import Linglib.Semantics.Aspect.Viewpoint.Basic
-public import Linglib.Semantics.Modality.Basic
+public import Linglib.Semantics.Modality.ForceFlavor
 public import Linglib.Semantics.Reference.Context.Basic
 public import Linglib.Syntax.Spine.Basic
 public import Linglib.Data.Examples.RamchandSvenonius2014

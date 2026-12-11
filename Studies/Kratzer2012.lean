@@ -3,7 +3,7 @@ module
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-public import Linglib.Semantics.Modality.Necessity
+public import Linglib.Semantics.Modality.Background.Necessity
 public import Linglib.Semantics.Modality.ComparativeLikelihood
 
 /-!

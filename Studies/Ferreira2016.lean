@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Aspect.Viewpoint.Basic
-public import Linglib.Semantics.Modality.Necessity
+public import Linglib.Semantics.Modality.Background.Necessity
 public import Linglib.Semantics.Mereology.Basic
 public import Linglib.Data.Examples.Ferreira2016
 public import Linglib.Data.Examples.Readers

@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Modality.Necessity
+public import Linglib.Semantics.Modality.Background.Necessity
 public import Linglib.Semantics.Conditionals.VariablyStrict
 
 /-!
