@@ -6,27 +6,30 @@ public import Linglib.Logic.Trivalent.Proposition
 /-!
 # Repetitive *again*
 
-This file defines the meaning of the repetitive presupposition trigger *again*. Following the
-simplification of von Stechow's entry that Beavers and Koontz-Garboden use, *again* takes a
+This file defines the meaning of the repetitive presupposition trigger *again*: it takes a
 predicate `P` of eventualities, asserts `P` of an eventuality and presupposes that `P` held of an
 earlier one. The eventualities may be events ordered by their run times, states, or times
 themselves, so the relation `R` of an eventuality to the earlier ones is a parameter.
 
-The presupposition is possibility along `R`, so its theory is that of `◇` in `Logic/Modal`. It is
-monotone in the predicate (`ModalLogic.diamond_mono`): the readings of *again* differ in the
-constituent it modifies, repetitive on a change-of-state predicate and restitutive on the result
-state inside it, and a predicate that entails another gives the stronger presupposition, which
-is why the repetitive reading entails the restitutive one. It is monotone in the relation
-(`ModalLogic.diamond_le_diamond_iff`), and where the eventualities are times and `R` relates a
-time to the earlier times it is the past of tense logic (`Tense.diamond_toSetRel_past`). The
-earlier eventuality may be separated from the one asserted, where the phasal verbs *stop*,
-*start* and *continue* presuppose an unbroken stretch up to the time of evaluation
-(`Semantics/Aspect/Phasal.lean`).
+The presupposition is possibility along `R`, and so is monotone in the predicate and in the
+relation. Where the eventualities are times and `R` relates a time to the earlier times it is
+the past of tense logic. The readings of *again* differ in the constituent it modifies,
+repetitive on a change-of-state predicate and restitutive on the result state inside it. The two
+predicates hold of different eventualities, an event and the state it gives rise to, so the
+relation between the readings depends on how precedence among events relates to precedence among
+their result states (`Semantics/ArgumentStructure/EventStructure/Again.lean`).
 
 ## Main definitions
 
 * `Presupposition.again`: the trivalent proposition asserting `P` and presupposing an earlier
   eventuality of which `P` holds.
+
+## Implementation notes
+
+The entry has no maximality condition: von Stechow's entry requires the earlier eventuality to be
+a maximal one of which `P` holds. Without the condition the earlier eventuality may be an earlier
+part of one unbroken stretch, so over times *again* is true wherever a continuation in the sense
+of the phasal verbs is (`Semantics/Aspect/Phasal/Basic.lean`).
 
 ## References
 
