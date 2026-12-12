@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Core.ModelTheory.ManySorted.Signature
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # Many-sorted languages with binding
@@ -22,11 +23,14 @@ captures nothing.
 * `ManySorted.Binding.Language.Term`: the terms in a context.
 * `ManySorted.Binding.Language.Term.realize`: the value of a term at an assignment.
 * `ManySorted.Binding.Language.Term.subst`: substitution of terms for variables.
+* `ManySorted.Binding.Language.Term.Occurs`: a variable occurs free in a term.
 
 ## Main results
 
 * `ManySorted.Binding.Language.Term.realize_subst`: a substituted term has the value of the term
   at the values of the substitutes.
+* `ManySorted.Binding.Language.Term.realize_congr`: the value of a term depends on an assignment
+  only at the variables that occur in it.
 
 ## Implementation notes
 
@@ -82,6 +86,11 @@ inductive Var : List S → S → Type u
   | zero {Γ : List S} {s : S} : Var (s :: Γ) s
   /-- A variable of the context before the newest was added. -/
   | succ {Γ : List S} {s a : S} (x : Var Γ s) : Var (a :: Γ) s
+
+/-- The position of a variable in its context. -/
+def Var.index : {Γ : List S} → {s : S} → Var Γ s → ℕ
+  | _, _, .zero => 0
+  | _, _, .succ x => x.index + 1
 
 /-- A renaming: a variable of `Δ` for each variable of `Γ`, of the same sort. -/
 abbrev Renaming (Γ Δ : List S) : Type u := ∀ s, Var Γ s → Var Δ s
@@ -218,6 +227,33 @@ theorem realize_subst_single {a : S} {σ : Signature S} (b : L.Term α (a :: Γ)
   congr 1
   funext s y
   cases y <;> rfl
+
+/-- A variable occurs free in a term. -/
+def Occurs : {Γ : List S} → {σ : Signature S} → {s : S} → Var Γ s → L.Term α Γ σ → Prop
+  | _, _, _, _, .leaf _ => False
+  | _, _, _, x, .var y => x.index = y.index
+  | _, _, _, x, .func _ r => Occurs x r
+  | _, _, _, x, .prod a b => Occurs x a ∨ Occurs x b
+  | _, _, _, _, .nil => False
+  | _, _, _, x, .bind b => Occurs (.succ x) b
+
+/-- The value of a term depends on an assignment only at the variables that occur in it. -/
+theorem realize_congr (M : L.Structure D) (ρ : ∀ s, α s → D s) {σ : Signature S}
+    (t : L.Term α Γ σ) {g g' : Env D Γ} (h : ∀ s (x : Var Γ s), t.Occurs x → g s x = g' s x) :
+    t.realize M ρ g = t.realize M ρ g' := by
+  induction t with
+  | leaf x => rfl
+  | var y => exact h _ y rfl
+  | func f r ih => exact congrArg (M.funMap f) (ih h)
+  | prod a b iha ihb =>
+    exact Prod.ext (iha fun s x hx ↦ h s x (.inl hx)) (ihb fun s x hx ↦ h s x (.inr hx))
+  | nil => rfl
+  | bind b ih =>
+    funext v
+    refine ih fun s x hx ↦ ?_
+    cases x with
+    | zero => rfl
+    | succ x => exact h s x hx
 
 end Language.Term
 
