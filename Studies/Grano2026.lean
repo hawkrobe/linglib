@@ -2,7 +2,6 @@ module
 
 public import Linglib.Data.Examples.Grano2026
 public import Linglib.Data.Examples.Readers
-public import Linglib.Core.Order.UpperLower.Principal
 public import Linglib.Languages.English.Auxiliaries
 public import Linglib.Semantics.Degree.PositiveStandard.Basic
 public import Linglib.Semantics.Modality.ModalItem
@@ -89,8 +88,8 @@ theorem monotone_standard (hθ : ⊥ < θ) (hθθ' : θ ≤ θ') : Monotone (sta
   cases f <;> cases g <;> first
     | exact le_rfl
     | exact absurd hfg (by decide)
-    | exact UpperSet.Ioi_le_Ici hθ
-    | exact UpperSet.Ioi_le_Ici (hθ.trans_le hθθ')
+    | exact Set.Ici_subset_Ioi.2 hθ
+    | exact Set.Ici_subset_Ioi.2 (hθ.trans_le hθθ')
     | exact (UpperSet.Ici_strictMono D).monotone hθθ'
 
 /-- `standard` as an order homomorphism from the forces to the standards. -/
@@ -142,8 +141,10 @@ theorem closure_iff (μ : α → D) (x : α) :
 
 -- p. 729: existential closure above the least degree only just escapes triviality
 theorem closure_covBy : (⊥ : UpperSet D) ⋖ standard θ θ' Binder.closure.force := by
+  have h : Set.Ioi (⊥ : D) ⋖ Set.Ici ⊥ :=
+    Set.Ici_sdiff_left (a := (⊥ : D)) ▸ Set.sdiff_singleton_covBy Set.self_mem_Ici
   rw [← UpperSet.Ici_bot]
-  exact UpperSet.Ici_covBy_Ioi ⊥
+  exact ⟨h.lt, fun _ h₁ h₂ ↦ h.2 h₂ h₁⟩
 
 -- (62) is local existential closure, (63)–(65)
 theorem unselective_iff (μ : α → D) (A B : α → Prop) :

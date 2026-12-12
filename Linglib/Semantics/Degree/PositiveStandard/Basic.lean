@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Core.Order.UpperLower.Principal
 public import Linglib.Semantics.Degree.Boundedness.Order
 public import Linglib.Semantics.Degree.PositiveStandard.Defs
 public import Mathlib.Order.UpperLower.CompleteLattice
@@ -428,7 +427,7 @@ theorem le_of_mem_standards_defaultStandard (hb : b ≠ .open_) (hs : b.Admits s
     obtain ⟨t, ht, rfl⟩ := hV
   · rw [le_antisymm (hm t) (ht m)]
   · rw [le_antisymm (ht m) (hm t)]
-  · exact UpperSet.Ioi_le_Ici ((hm t).lt_of_ne fun h ↦ hxb fun y ↦ (ht x).trans (h ▸ hm y))
+  · exact Set.Ici_subset_Ioi.2 ((hm t).lt_of_ne fun h ↦ hxb fun y ↦ (ht x).trans (h ▸ hm y))
   · rw [le_antisymm (ht m) (hm t)]
 
 /-- The default standards of a scale and its dual are complementary exactly when the scale has one
