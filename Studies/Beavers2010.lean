@@ -3,7 +3,6 @@ module
 public import Linglib.Semantics.ArgumentStructure.Affectedness
 public import Linglib.Semantics.ArgumentStructure.LevinClass.Properties
 public import Linglib.Logic.Modal.Basic
-public import Linglib.Core.Order.UpperLower.Cover
 public import Linglib.Data.Examples.Beavers2010
 public import Linglib.Data.Examples.Readers
 public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.Basic
@@ -317,13 +316,11 @@ theorem entailments_wcovBy_entailments_iff (d d' : AffectednessDegree) :
 -- p. 849: a minimal contrast drops one entailment of the direct role, its strongest
 theorem exists_eq_insert_of_covBy {o d : AffectednessDegree} (h : o ⋖ d) :
     ∃ e ∉ o.entailments, e.1 = d ∧
-      (d.entailments : Set AffectednessEntailment) = insert e (o.entailments : Set _) := by
-  obtain ⟨e, he, hd⟩ :=
-    LowerSet.covBy_iff_exists_insert.1 ((apply_covBy_apply_iff AffectednessDegree.entailments).2 h)
-  have hmax := LowerSet.maximal_of_coe_eq_insert he hd
-  have he₁ : e.1 ≤ d := hmax.1
-  exact ⟨e, he, le_antisymm he₁ (hmax.2 (y := ⟨d, AffectednessDegree.supIrred_iff_ne_bot.2
-    (ne_bot_of_gt h.lt)⟩) (show d ≤ d from le_rfl) he₁), hd⟩
+      (d.entailments : Set AffectednessEntailment) = insert e (o.entailments : Set _) :=
+  ⟨⟨d, AffectednessDegree.supIrred_iff_ne_bot.2 (ne_bot_of_gt h.lt)⟩, h.lt.not_ge, rfl,
+    Set.ext fun e ↦ by
+      simp only [AffectednessDegree.coe_entailments, Set.mem_ofPred_eq, Set.mem_insert_iff,
+        Subtype.ext_iff, ← h.lt_iff_le_left, le_iff_eq_or_lt]⟩
 
 theorem card_entailments (d : AffectednessDegree) : Nat.card d.entailments = d.strength := by
   rw [show Nat.card d.entailments = Nat.card {e : AffectednessEntailment // e.1 ≤ d} from rfl,
