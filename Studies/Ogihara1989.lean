@@ -14,6 +14,7 @@ public import Linglib.Semantics.Tense.Embedding
 public import Linglib.Semantics.Tense.Reichenbach
 public import Linglib.Syntax.Command.Tree
 public import Studies.Partee1973
+public import Linglib.Semantics.Composition.Interpret
 
 /-!
 # Ogihara (1989): Temporal Reference in English and Japanese
@@ -599,7 +600,7 @@ def lex : Word → Σ a : Ty Base, a.Dom (domains E W T).Dom
 
 /-- The rules: Functional Application, the two rules of the fragment, and abstraction over the
 index of a trace, a variable over individuals. -/
-abbrev rules : Interpreter ((application.sum fragment).withAbstraction fun _ ↦ Ty.e) Node :=
+abbrev rules : Interpreter ((application.sum fragment).withAbstraction fun _ ↦ Ty.e) ℕ :=
   (typeDriven (application.sum fragment)).withAbstraction fun _ ↦ Ty.e
 
 /-- The translations of an LF, relative to an assignment: a word has its translation, and a trace

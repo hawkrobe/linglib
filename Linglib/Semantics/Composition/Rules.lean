@@ -2,17 +2,35 @@ module
 
 public import Linglib.Semantics.Composition.Effect
 public import Linglib.Semantics.Composition.Basic
-public import Linglib.Semantics.ArgumentStructure.EventIdentification
+public import Linglib.Semantics.Composition.Mode.Basic
+public import Linglib.Semantics.Modification.Basic
 
 /-!
 # The basic rules of composition
 
-The three rules by which sisters combine without effects, each a language over the types:
-Functional Application in either order, Predicate Modification of two predicates of one type, and
-Kratzer's Event Identification of a relation of individuals to events with a predicate of
-events. Each has its structure on the domains of the types and the list of the rules that apply
-to two types, and [no two of application and predicate modification apply to the same
-daughters](##Interpreter.length_binaryRules_application_sum_predicateModification_le_one).
+We define the rules by which sisters combine without effects, each a language over the
+types. They are Functional Application in either order, Predicate Modification of two predicates
+of one type, Kratzer's Event Identification of a relation of individuals to events with a
+predicate of events, and the modification of one such relation by another.
+
+Each rule has its structure on the domains of the types and the list of the rules that apply to
+two types. No two of application and predicate modification apply to the same daughters.
+
+A relation of individuals to events has the domain of a computation that reads an individual and
+returns a predicate of events. At that type Event Identification is not a further rule: it is
+Predicate Modification under the Map Left or Map Right of reading, and the modification of two
+relations is Predicate Modification under the Structured App of reading.
+
+## Implementation notes
+
+Kratzer's predicates are partial functions, defined on one sort of events, and Event
+Identification is undefined when its two inputs are defined on disjoint sorts. Here predicates
+are total and such inputs yield the empty relation. The rule is stated for any two types, as the
+relation restriction of Bumford and Charlow is.
+
+Pylkkänen conjoins two relations of individuals to events under the name of Predicate
+Modification. It is a rule of its own here, which a grammar adds, so that Predicate Modification
+stays the rule of Heim and Kratzer at predicates.
 
 ## Main definitions
 
@@ -20,13 +38,26 @@ daughters](##Interpreter.length_binaryRules_application_sum_predicateModificatio
 * `Interpreter.PredicateModification`, `Interpreter.predicateModification`: predicate
   modification.
 * `Interpreter.EventIdentification`, `Interpreter.eventIdentification`: event identification,
-  whose meaning is `ArgumentStructure.eventIdentification`.
+  whose meaning is predicate modification at each individual.
+* `Interpreter.RelationModification`, `Interpreter.relationModification`: the modification of
+  two relations of individuals to events, predicate modification at each individual.
+
+## Main results
+
+* `Interpreter.length_binaryRules_application_sum_predicateModification_le_one`: at most one rule
+  of application and predicate modification applies to two types.
+* `Interpreter.EventIdentification.eval_left_eq_eval_mapL`,
+  `Interpreter.EventIdentification.eval_right_eq_eval_mapR`: event identification is predicate
+  modification mapped under the reading of the individual.
+* `Interpreter.RelationModification.eval_eq_eval_ap`: relation modification is the Structured App
+  of predicate modification through the reading of the individual.
 
 ## References
 
 * [heim-kratzer-1998]
 * [kratzer-1996]
 * [bumford-charlow-2026]
+* [pylkkanen-2008]
 -/
 
 @[expose] public section
@@ -44,10 +75,20 @@ inductive Application : Ty B → Ty B → Ty B → Type
   /-- Backward application. -/
   | ba {a b : Ty B} : Application a (a ⇒ b) b
 
+instance (f g : Eff B) (l r u : Ty B) : IsEmpty (Application (.comp f l) (.comp g r) u) :=
+  ⟨nofun⟩
+
 /-- Predicate modification, the conjunction of two predicates of one type. -/
 inductive PredicateModification : Ty B → Ty B → Ty B → Type
   /-- Predicate modification. -/
   | pm {a : Ty B} : PredicateModification (a ⇒ .t) (a ⇒ .t) (a ⇒ .t)
+
+instance (f : Eff B) (l r u : Ty B) : IsEmpty (PredicateModification (.comp f l) r u) :=
+  ⟨nofun⟩
+
+instance {L L' : Language (Ty B)} {σ : Signature (Ty B)} {u : Ty B} [IsEmpty (L.Functions σ u)]
+    [IsEmpty (L'.Functions σ u)] : IsEmpty (Language.Sum L L' σ u) :=
+  ⟨fun | .inl f => isEmptyElim f | .inr f => isEmptyElim f⟩
 
 /-- The meaning of application. -/
 @[simp] def Application.eval (D : B → Type) :
@@ -198,11 +239,28 @@ inductive EventIdentification (x s : Ty B) : Ty B → Ty B → Ty B → Type
   /-- Event identification, the relation on the right. -/
   | right : EventIdentification x s (s ⇒ .t) (x ⇒ s ⇒ .t) (x ⇒ s ⇒ .t)
 
-/-- The meaning of event identification. -/
+/-- The meaning of event identification, $\lambda x\,\lambda e.\ f(x)(e) \wedge g(e)$: predicate
+modification of the relation at each individual with the predicate. -/
 def EventIdentification.eval (D : B → Type) {x s : Ty B} :
     {l r u : Ty B} → EventIdentification x s l r u → l.Dom D → r.Dom D → u.Dom D
-  | _, _, _, .left, f, g => ArgumentStructure.eventIdentification f g
-  | _, _, _, .right, g, f => ArgumentStructure.eventIdentification f g
+  | _, _, _, .left, f, g => fun i ↦ PredicateModification.eval D .pm (f i) g
+  | _, _, _, .right, g, f => fun i ↦ PredicateModification.eval D .pm g (f i)
+
+/-- Event identification with the relation on the left is the Map Left of predicate modification
+through the reading of the individual. -/
+theorem EventIdentification.eval_left_eq_eval_mapL (D : B → Type) {x s : Ty B}
+    (f : (x ⇒ s ⇒ .t).Dom D) (g : (s ⇒ .t).Dom D) :
+    EventIdentification.eval D (.left (x := x) (s := s)) f g =
+      Mode.eval (G := predicateModification) D (.mapL (f := .R x) (.basic .pm)) f g :=
+  rfl
+
+/-- Event identification with the relation on the right is the Map Right of predicate modification
+through the reading of the individual. -/
+theorem EventIdentification.eval_right_eq_eval_mapR (D : B → Type) {x s : Ty B}
+    (g : (s ⇒ .t).Dom D) (f : (x ⇒ s ⇒ .t).Dom D) :
+    EventIdentification.eval D (.right (x := x) (s := s)) g f =
+      Mode.eval (G := predicateModification) D (.mapR (f := .R x) (.basic .pm)) g f :=
+  rfl
 
 /-- A relation of individuals to events is identified with a predicate of events, in either
 order. -/
@@ -232,5 +290,46 @@ instance [DecidableEq B] (x s : Ty B) : (eventIdentification x s).LocallyFinite 
 @[simp] theorem symbols_eventIdentification [DecidableEq B] (x s l r : Ty B) :
     Language.LocallyFinite.symbols (L := eventIdentification x s) (.prod (.of l) (.of r)) =
       EventIdentification.rules x s l r := rfl
+
+/-- Relation modification, for individuals of type `x` and events of type `s`: two relations of
+individuals to events are conjoined at the individual and the event. -/
+inductive RelationModification (x s : Ty B) : Ty B → Ty B → Ty B → Type
+  /-- Relation modification. -/
+  | rm : RelationModification x s (x ⇒ s ⇒ .t) (x ⇒ s ⇒ .t) (x ⇒ s ⇒ .t)
+
+/-- The meaning of relation modification, $\lambda x\,\lambda e.\ f(x)(e) \wedge g(x)(e)$:
+predicate modification of the two relations at each individual. -/
+def RelationModification.eval (D : B → Type) {x s : Ty B} :
+    {l r u : Ty B} → RelationModification x s l r u → l.Dom D → r.Dom D → u.Dom D
+  | _, _, _, .rm, f, g => fun i ↦ PredicateModification.eval D .pm (f i) (g i)
+
+/-- Relation modification is the Structured App of predicate modification through the reading of
+the individual. -/
+theorem RelationModification.eval_eq_eval_ap (D : B → Type) {x s : Ty B}
+    (f g : (x ⇒ s ⇒ .t).Dom D) :
+    RelationModification.eval D (.rm (x := x) (s := s)) f g =
+      Mode.eval (G := predicateModification) D (.ap (f := .R x) (.basic .pm)) f g :=
+  rfl
+
+/-- Two relations of individuals to events modify one another. -/
+def RelationModification.rules [DecidableEq B] (x s l r : Ty B) :
+    List (Σ u, RelationModification x s l r u) :=
+  if h : l = (x ⇒ s ⇒ .t) ∧ r = (x ⇒ s ⇒ .t) then
+    [⟨x ⇒ s ⇒ .t, by obtain ⟨rfl, rfl⟩ := h; exact .rm⟩]
+  else []
+
+theorem RelationModification.mem_rules [DecidableEq B] {x s l r u : Ty B}
+    (m : RelationModification x s l r u) : ⟨u, m⟩ ∈ RelationModification.rules x s l r := by
+  cases m; simp [RelationModification.rules]
+
+/-- Relation modification, as a language over the types. -/
+@[reducible] def relationModification (x s : Ty B) : Language (Ty B) :=
+  .mk₂ (fun _ _ ↦ PEmpty) (RelationModification x s)
+
+instance (x s : Ty B) (D : B → Type) : (relationModification x s).Structure (Ty.Dom D) :=
+  .mk₂ nofun (RelationModification.eval D)
+
+instance [DecidableEq B] (x s : Ty B) : (relationModification x s).LocallyFinite :=
+  .mk₂ (fun _ ↦ []) (RelationModification.rules x s) nofun RelationModification.mem_rules
 
 end Interpreter

@@ -1,8 +1,8 @@
 module
 
+public import Linglib.Core.ModelTheory.ManySorted.Binding
 public import Linglib.Semantics.Composition.Sorts
-public import Linglib.Logic.Assignment
-public import Mathlib.Data.Finset.Basic
+public import Linglib.Semantics.Reference.Rigidity
 
 /-!
 # Gallin (1975): Intensional and Higher-Order Modal Logic
@@ -14,25 +14,35 @@ index under an assignment, a constant denoting at each index what its meaning gi
 Gallin translates IL into the two-sorted type theory Ty₂, where indices are the values of
 variables of type $s$: a constant becomes a constant of type $⟨s,α⟩$ applied to a distinguished
 index variable, `^A` the abstraction of the translate of `A` over that variable, and `ˇA` the
-application of the translate of `A` to it. [The translation preserves the
-semantics](##eval_toTy2): the value of a term at an index is the value of its translate with the
-index variable sent to that index, so [a formula is valid in IL exactly when its translate is valid
-in Ty₂](##valid_iff_valid_toTy2).
+application of the translate of `A` to it. The translation preserves the semantics: the value of a
+term at an index is the value of its translate with the index variable sent to that index. Every
+interpretation of the constants of the translates is the meaning of the constants of IL, so a set
+of formulas is satisfiable in IL exactly when its translates are in Ty₂, and likewise for
+consequence and validity.
 
-λ-conversion holds in Ty₂ wherever the argument is free for the variable, and in IL only where in
-addition the variable is free in no scope of `^` or the argument is modally closed. Since `^`
-translates to an abstraction over the index variable, and [a term is modally closed exactly when its
-translate does not read that variable](##modallyClosed_iff),
-[IL's law is Ty₂'s, pulled back along the translation](##value_app_lam).
+λ-conversion holds in Ty₂, and in IL where the variable is free in no scope of `^` or the argument
+is modally closed. It is the case of one variable of the substitution lemma of IL: a term with
+terms substituted for its variables has the value of the term at the values of the substitutes,
+where the substitute for each variable free in a scope of `^` has the same value at every index.
+The modally closed terms have, and they are the terms whose translates do not read the index
+variable.
 
 ## Implementation notes
 
+Ty₂ and IL are many-sorted languages whose abstraction binds a variable, over the types as sorts,
+and their terms are the terms of such a language over the constants: a term is a term in a
+context, and substitution captures no variable, so the condition of the book's λ-conversion that
+the argument be free for the variable has nothing to exclude. The model of IL is a structure on
+intensions, the functions from indices, in which an abstract is given only rigid values of its
+variable; the value of a term at an index is its intension there, its variables rigid. The
+translation takes the variable that is to be the index variable, which under `^` is the variable
+the abstraction binds.
+
 The types of IL and of Ty₂ are the library's, of which the book's are those over individuals
 and indices, the intension type $⟨s,α⟩$ being `intens α`; a term of IL may here have any type of
-Ty₂, where the book's have `s` only as the argument of an intension. The models are the standard ones.
-Variables are typed by a typing of their indices. The index variable is the variable `0` of the
-translate, and the variables of the term being translated are shifted up by one, so the
-translation is defined on every term and captures no variable.
+Ty₂, where the book's have `s` only as the argument of an intension. The models are the standard
+ones. The translates are terms over the constants of type $⟨s,α⟩$ that name the intensions of the
+constants of IL, and their satisfiability is over every interpretation of those.
 
 ## References
 
@@ -43,7 +53,7 @@ translation is defined on every term and captures no variable.
 
 namespace Gallin1975
 
-open Interpreter
+open Interpreter ManySorted.Binding
 
 universe u
 
@@ -54,180 +64,319 @@ abbrev Ty := Interpreter.Ty Base
 (p. 59). -/
 abbrev Ty.Domain (E W : Type) (α : Ty) : Type := α.Dom (Domains.Dom { entity := E, world := W })
 
+variable {K : Ty → Type u} {E W : Type} {Γ Δ : List Ty}
+
 /-! ### Ty₂ -/
 
-/-- The terms of Ty₂ over the constants `K`, under a typing `Γ` of the variable indices:
-constants and variables, application, abstraction and identity (p. 59). -/
-inductive Ty2.Term (Γ : ℕ → Ty) (K : Ty → Type u) : Ty → Type u
-  | const {α : Ty} (c : K α) : Ty2.Term Γ K α
-  | var (n : ℕ) : Ty2.Term Γ K (Γ n)
-  | lam {β : Ty} (n : ℕ) (b : Ty2.Term Γ K β) : Ty2.Term Γ K (Γ n ⇒ β)
-  | app {α β : Ty} (f : Ty2.Term Γ K (α ⇒ β)) (a : Ty2.Term Γ K α) : Ty2.Term Γ K β
-  | ident {α : Ty} (a b : Ty2.Term Γ K α) : Ty2.Term Γ K .t
+/-- The symbols of Ty₂ (p. 59): abstraction, which binds a variable of its body, application and
+identity. -/
+inductive Ty2.Sym : Signature Ty → Ty → Type
+  /-- Abstraction over a variable of type `α` in a body of type `β`. -/
+  | lam (α β : Ty) : Sym (.of ([α], β)) (α ⇒ β)
+  /-- Application of a function to an argument. -/
+  | app (α β : Ty) : Sym (.prod (.of ([], α ⇒ β)) (.of ([], α))) β
+  /-- Identity of two terms of one type. -/
+  | ident (α : Ty) : Sym (.prod (.of ([], α)) (.of ([], α))) .t
 
-namespace Ty2.Term
+/-- The language of Ty₂. Its terms are over constants, which are leaves, in a context. -/
+abbrev Ty2 : Language Ty := ⟨Ty2.Sym⟩
 
-variable {Γ : ℕ → Ty} {K : Ty → Type u} {E W : Type}
+/-- An abstraction. -/
+abbrev Ty2.lam {α β : Ty} (b : Ty2.Term K (α :: Γ) (.of ([], β))) :
+    Ty2.Term K Γ (.of ([], α ⇒ β)) :=
+  .func (.lam α β) (.abs b)
+
+/-- An application. -/
+abbrev Ty2.app {α β : Ty} (f : Ty2.Term K Γ (.of ([], α ⇒ β))) (a : Ty2.Term K Γ (.of ([], α))) :
+    Ty2.Term K Γ (.of ([], β)) :=
+  .func (.app α β) (.prod f a)
+
+/-- An identity. -/
+abbrev Ty2.ident {α : Ty} (a b : Ty2.Term K Γ (.of ([], α))) : Ty2.Term K Γ (.of ([], .t)) :=
+  .func (.ident α) (.prod a b)
+
+/-- The standard model of Ty₂ based on individuals `E` and indices `W` (pp. 59-60): an abstract is
+the function its body is of the value of its variable, and identity is equality. -/
+@[instance_reducible]
+def Ty2.std (E W : Type) : Ty2.Structure (Ty.Domain E W) where
+  funMap
+    | .lam _ _, F => F
+    | .app _ _, p => p.1 p.2
+    | .ident _, p => p.1 = p.2
 
 /-- The value of a term in a standard model, under an interpretation of the constants and an
 assignment (pp. 59-60). -/
-noncomputable def eval (I : ∀ {α : Ty}, K α → Ty.Domain E W α) :
-    {α : Ty} → Ty2.Term Γ K α → (∀ n, Ty.Domain E W (Γ n)) → Ty.Domain E W α
-  | _, .const c, _ => I c
-  | _, .var n, g => g n
-  | _, .lam n b, g => fun x ↦ b.eval I (Function.update g n x)
-  | _, .app f a, g => f.eval I g (a.eval I g)
-  | _, .ident a b, g => a.eval I g = b.eval I g
+abbrev Ty2.eval (I : ∀ {α : Ty}, K α → Ty.Domain E W α) {σ : Signature Ty} (t : Ty2.Term K Γ σ)
+    (g : Env (Ty.Domain E W) Γ) : Args (Ty.Domain E W) σ :=
+  t.realize (Ty2.std E W) (fun c ↦ I c) g
 
-/-- The variables free in a term. -/
-def freeVars : {α : Ty} → Ty2.Term Γ K α → Finset ℕ
-  | _, .const _ => ∅
-  | _, .var n => {n}
-  | _, .lam n b => b.freeVars.erase n
-  | _, .app f a => f.freeVars ∪ a.freeVars
-  | _, .ident a b => a.freeVars ∪ b.freeVars
+-- λ-conversion, AS4 of Ty₂ (p. 60)
+theorem Ty2.eval_beta (I : ∀ {α : Ty}, K α → Ty.Domain E W α) {α β : Ty}
+    (b : Ty2.Term K (α :: Γ) (.of ([], β))) (a : Ty2.Term K Γ (.of ([], α)))
+    (g : Env (Ty.Domain E W) Γ) :
+    Ty2.eval I (Ty2.app (Ty2.lam b) a) g =
+      Ty2.eval I (b.subst (.single a)) g :=
+  (Language.Term.realize_subst_single _ _ b a g).symm
 
-/-- The term with each free variable `n` replaced by `σ n`. -/
-def subst : {α : Ty} → Ty2.Term Γ K α → (∀ n, Ty2.Term Γ K (Γ n)) → Ty2.Term Γ K α
-  | _, .const c, _ => .const c
-  | _, .var n, σ => σ n
-  | _, .lam n b, σ => .lam n (b.subst (Function.update σ n (.var n)))
-  | _, .app f a, σ => .app (f.subst σ) (a.subst σ)
-  | _, .ident a b, σ => .ident (a.subst σ) (b.subst σ)
+/-! ### IL -/
 
-/-- The replacements `σ` are free for a term when no binder in it captures a free variable of the
-replacement for a variable free below it. -/
-def FreeFor : {α : Ty} → Ty2.Term Γ K α → (∀ n, Ty2.Term Γ K (Γ n)) → Prop
-  | _, .const _, _ | _, .var _, _ => True
-  | _, .lam n b, σ => (∀ m ∈ b.freeVars, m ≠ n → n ∉ (σ m).freeVars) ∧
-      b.FreeFor (Function.update σ n (.var n))
-  | _, .app f a, σ => f.FreeFor σ ∧ a.FreeFor σ
-  | _, .ident a b, σ => a.FreeFor σ ∧ b.FreeFor σ
+/-- The symbols of IL (p. 11): abstraction, application, identity, the intension `^A` of a term
+and the value `ˇA` at the current index of an intension. -/
+inductive IL.Sym : Signature Ty → Ty → Type
+  /-- Abstraction over a variable of type `α` in a body of type `β`. -/
+  | lam (α β : Ty) : Sym (.of ([α], β)) (α ⇒ β)
+  /-- Application of a function to an argument. -/
+  | app (α β : Ty) : Sym (.prod (.of ([], α ⇒ β)) (.of ([], α))) β
+  /-- Identity of two terms of one type. -/
+  | ident (α : Ty) : Sym (.prod (.of ([], α)) (.of ([], α))) .t
+  /-- The intension `^A` of a term. -/
+  | up (α : Ty) : Sym (.of ([], α)) (.intens α)
+  /-- The value `ˇA` at the current index of an intension. -/
+  | down (α : Ty) : Sym (.of ([], .intens α)) α
 
-theorem freeFor_var {α : Ty} (t : Ty2.Term Γ K α) : t.FreeFor fun n ↦ .var n := by
-  induction t with
-  | const c => trivial
-  | var n => trivial
-  | lam n b ih =>
-    refine ⟨fun m _ hmn h ↦ hmn (Finset.mem_singleton.1 h).symm, ?_⟩
-    rwa [Function.update_eq_self_iff.2 rfl]
-  | app f a ihf iha => exact ⟨ihf, iha⟩
-  | ident a b iha ihb => exact ⟨iha, ihb⟩
+/-- The language of IL. Its terms are over constants, which are leaves, in a context. -/
+abbrev IL : Language Ty := ⟨IL.Sym⟩
 
-variable (I : ∀ {α : Ty}, K α → Ty.Domain E W α)
+/-- An abstraction. -/
+abbrev IL.lam {α β : Ty} (b : IL.Term K (α :: Γ) (.of ([], β))) : IL.Term K Γ (.of ([], α ⇒ β)) :=
+  .func (.lam α β) (.abs b)
 
--- a term's value depends on the assignment only at its free variables
-theorem eval_congr_of_agree {α : Ty} (t : Ty2.Term Γ K α) {g g' : ∀ n, Ty.Domain E W (Γ n)}
-    (hg : ∀ n ∈ t.freeVars, g n = g' n) : t.eval I g = t.eval I g' := by
-  induction t generalizing g g' with
-  | const c => rfl
-  | var n => exact hg n (Finset.mem_singleton_self n)
-  | lam n b ih =>
-    refine funext fun x ↦ ih fun m hm ↦ ?_
-    by_cases hmn : m = n
-    · subst hmn; simp
-    · simp [Function.update_of_ne hmn, hg m (Finset.mem_erase.2 ⟨hmn, hm⟩)]
-  | app f a ihf iha =>
-    simp only [freeVars, Finset.mem_union] at hg
-    simp only [eval, ihf fun n hn ↦ hg n (.inl hn), iha fun n hn ↦ hg n (.inr hn)]
-  | ident a b iha ihb =>
-    simp only [freeVars, Finset.mem_union] at hg
-    simp only [eval, iha fun n hn ↦ hg n (.inl hn), ihb fun n hn ↦ hg n (.inr hn)]
+/-- An application. -/
+abbrev IL.app {α β : Ty} (f : IL.Term K Γ (.of ([], α ⇒ β))) (a : IL.Term K Γ (.of ([], α))) :
+    IL.Term K Γ (.of ([], β)) :=
+  .func (.app α β) (.prod f a)
 
--- the substitution lemma: where no binder captures, a substituted term has the value of the
--- original at the values of the replacements
-theorem eval_subst {α : Ty} {t : Ty2.Term Γ K α} {σ : ∀ n, Ty2.Term Γ K (Γ n)}
-    (ht : t.FreeFor σ) (g : ∀ n, Ty.Domain E W (Γ n)) :
-    (t.subst σ).eval I g = t.eval I fun n ↦ (σ n).eval I g := by
-  suffices h : ∀ {v : ∀ n, Ty.Domain E W (Γ n)}, (∀ n ∈ t.freeVars, (σ n).eval I g = v n) →
-      (t.subst σ).eval I g = t.eval I v from h fun _ _ ↦ rfl
-  induction t generalizing σ g with
-  | const c => exact fun _ ↦ rfl
-  | var n => exact fun hv ↦ hv n (Finset.mem_singleton_self n)
-  | lam n b ih =>
-    refine fun hv ↦ funext fun x ↦ ih ht.2 _ fun m hm ↦ ?_
-    obtain rfl | hmn := eq_or_ne m n
-    · simp [eval]
-    · rw [Function.update_of_ne hmn, Function.update_of_ne hmn,
-        eval_congr_of_agree I (σ m) (g' := g) fun k hk ↦ Function.update_of_ne
-          (fun hkn : k = n ↦ ht.1 m hm hmn (hkn ▸ hk)) x g]
-      exact hv m (Finset.mem_erase.2 ⟨hmn, hm⟩)
-  | app f a ihf iha =>
-    intro _ hv
-    simp only [subst, eval, ihf ht.1 g fun n hn ↦ hv n (Finset.mem_union_left _ hn),
-      iha ht.2 g fun n hn ↦ hv n (Finset.mem_union_right _ hn)]
-  | ident a b iha ihb =>
-    intro _ hv
-    simp only [subst, eval, iha ht.1 g fun n hn ↦ hv n (Finset.mem_union_left _ hn),
-      ihb ht.2 g fun n hn ↦ hv n (Finset.mem_union_right _ hn)]
+/-- The intension `^A`. -/
+abbrev IL.up {α : Ty} (a : IL.Term K Γ (.of ([], α))) : IL.Term K Γ (.of ([], .intens α)) :=
+  .func (.up α) a
 
--- λ-conversion, AS4 of Ty₂ (p. 60): a function abstracted over `n` applied to `a` has the value
--- of its body with `a` for `n`, where `a` is free for `n` in the body
-theorem eval_beta {n : ℕ} {β : Ty} {b : Ty2.Term Γ K β} {a : Ty2.Term Γ K (Γ n)}
-    (hb : b.FreeFor (Function.update (fun k ↦ .var k) n a)) (g : ∀ n, Ty.Domain E W (Γ n)) :
-    (Ty2.Term.app (.lam n b) a).eval I g =
-      (b.subst (Function.update (fun k ↦ .var k) n a)).eval I g := by
-  rw [eval_subst I hb]
-  refine congrArg (b.eval I) (funext fun k ↦ ?_)
-  obtain rfl | hk := eq_or_ne k n
-  · rw [Function.update_self, Function.update_self]
-  · simp [Function.update_of_ne hk, eval]
+/-- The value `ˇA` at the current index. -/
+abbrev IL.down {α : Ty} (a : IL.Term K Γ (.of ([], .intens α))) : IL.Term K Γ (.of ([], α)) :=
+  .func (.down α) a
 
-end Ty2.Term
+/-- The intensions of a type: the functions from indices. -/
+abbrev Ty.Intension (E W : Type) (α : Ty) : Type := W → Ty.Domain E W α
 
-/-! ### IL and its translation -/
+/-- The model of IL on intensions (p. 13): an abstract is at each index the function its body is of
+a rigid value of its variable, application and identity are at one index, `^A` has at every
+index the intension of `A`, and `ˇA` has at an index the value there of what `A` has there. -/
+@[instance_reducible]
+def IL.std (E W : Type) : IL.Structure (Ty.Intension E W) where
+  funMap
+    | .lam _ _, F => fun i ↦ Args.app (σ := .of ([_], _)) F i
+    | .app _ _, p => fun i ↦ p.1 i (p.2 i)
+    | .ident _, p => fun i ↦ p.1 i = p.2 i
+    | .up _, a => fun _ ↦ a
+    | .down _, a => fun i ↦ a i i
 
-/-- The terms of IL over the constants `K`, under a typing `Γ` of the variable indices: variables,
-constants, application, abstraction, identity, the intension `^A` of a term and the value `ˇA` at
-the current index of an intension (p. 11). -/
-inductive IL.Term (Γ : ℕ → Ty) (K : Ty → Type u) : Ty → Type u
-  | var (n : ℕ) : IL.Term Γ K (Γ n)
-  | const {α : Ty} (c : K α) : IL.Term Γ K α
-  | app {α β : Ty} (f : IL.Term Γ K (α ⇒ β)) (a : IL.Term Γ K α) : IL.Term Γ K β
-  | lam {β : Ty} (n : ℕ) (b : IL.Term Γ K β) : IL.Term Γ K (Γ n ⇒ β)
-  | ident {α : Ty} (a b : IL.Term Γ K α) : IL.Term Γ K .t
-  | up {α : Ty} (a : IL.Term Γ K α) : IL.Term Γ K (.intens α)
-  | down {α : Ty} (a : IL.Term Γ K (.intens α)) : IL.Term Γ K α
+/-- The assignment of intensions that gives each variable its value at every index. -/
+def rigid (g : Env (Ty.Domain E W) Γ) : Env (Ty.Intension E W) Γ := fun _ x _ ↦ g _ x
 
-variable {K : Ty → Type u} {E W : Type} {Γ : ℕ → Ty}
+theorem rigid_cons {α : Ty} (x : Ty.Domain E W α) (g : Env (Ty.Domain E W) Γ) :
+    rigid (g.cons x) = Env.cons (fun _ ↦ x) (rigid g) := by
+  funext β y; cases y <;> rfl
+
+/-- The intension of a term, given the meaning `m` of the constants, a function from indices,
+under an assignment of intensions to its variables. -/
+abbrev IL.realize (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α) {σ : Signature Ty}
+    (A : IL.Term K Γ σ) (e : Env (Ty.Intension E W) Γ) : Args (Ty.Intension E W) σ :=
+  A.realize (IL.std E W) (fun c ↦ m c) e
 
 /-- The value of a term at the index `i` under the assignment `g`, given the meaning `m` of the
-constants, a function from indices (p. 13): a constant denotes its meaning at `i`, identity is
-equality, `^A` denotes the function from each index to the value of `A` there, and `ˇA` the value
-of `A` at `i` applied to `i`. -/
-noncomputable def IL.Term.value (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α) :
-    (∀ n, Ty.Domain E W (Γ n)) → W → {α : Ty} → IL.Term Γ K α → Ty.Domain E W α
-  | g, _, _, .var n => g n
-  | _, i, _, .const c => m c i
-  | g, i, _, .app f a => f.value m g i (a.value m g i)
-  | g, i, _, .lam n b => fun x ↦ b.value m (Function.update g n x) i
-  | g, i, _, .ident a b => a.value m g i = b.value m g i
-  | g, _, _, .up a => fun j ↦ a.value m g j
-  | g, i, _, .down a => a.value m g i i
+constants (p. 13): the intension of the term at `i`, its variables rigid. -/
+def IL.value (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α) {σ : Signature Ty}
+    (A : IL.Term K Γ σ) (g : Env (Ty.Domain E W) Γ) (i : W) : Args (Ty.Domain E W) σ :=
+  Args.app (IL.realize m A (rigid g)) i
+
+/-- A symbol applied to modally closed arguments is modally closed. -/
+def IL.Sym.ModallyClosed : {σ : Signature Ty} → {τ : Ty} → IL.Sym σ τ → Prop → Prop
+  | _, _, .lam _ _, p => p
+  | _, _, .app _ _, p => p
+  | _, _, .ident _, p => p
+  | _, _, .up _, _ => True
+  | _, _, .down _, _ => False
+
+/-- The modally closed terms, the smallest class holding the variables and every `^A`, and closed
+under application, identity and abstraction (p. 14). -/
+def IL.ModallyClosed : {Γ : List Ty} → {σ : Signature Ty} → IL.Term K Γ σ → Prop
+  | _, _, .leaf _ => False
+  | _, _, .var _ => True
+  | _, _, .func f r => f.ModallyClosed (ModallyClosed r)
+  | _, _, .prod a b => ModallyClosed a ∧ ModallyClosed b
+  | _, _, .nil => True
+  | _, _, .abs b => ModallyClosed b
+
+/-- Whether a variable is in a scope of `^` in a symbol applied to arguments, given whether it
+occurs in them and whether it is in such a scope in them. -/
+def IL.Sym.InUp : {σ : Signature Ty} → {τ : Ty} → IL.Sym σ τ → Prop → Prop → Prop
+  | _, _, .lam _ _, _, p => p
+  | _, _, .app _ _, _, p => p
+  | _, _, .ident _, _, p => p
+  | _, _, .up _, o, _ => o
+  | _, _, .down _, _, p => p
+
+/-- A variable occurs free within the scope of `^` in a term. -/
+def IL.InUp : {Γ : List Ty} → {σ : Signature Ty} → {β : Ty} → Var Γ β → IL.Term K Γ σ → Prop
+  | _, _, _, _, .leaf _ => False
+  | _, _, _, _, .var _ => False
+  | _, _, _, x, .func f r => f.InUp (r.Occurs x) (InUp x r)
+  | _, _, _, x, .prod a b => InUp x a ∨ InUp x b
+  | _, _, _, _, .nil => False
+  | _, _, _, x, .abs b => InUp (.succ x) b
+
+section
+
+variable (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
+
+theorem IL.InUp.occurs {σ : Signature Ty} {β : Ty} {x : Var Γ β} {A : IL.Term K Γ σ}
+    (h : IL.InUp x A) : A.Occurs x := by
+  induction A with
+  | leaf c => exact h.elim
+  | var y => exact h.elim
+  | func f r ih =>
+    cases f with
+    | lam α β => exact ih h
+    | app α β => exact ih h
+    | ident α => exact ih h
+    | up α => exact h
+    | down α => exact ih h
+  | prod a b iha ihb => exact h.imp iha ihb
+  | nil => exact h.elim
+  | abs b ih => exact ih h
+
+-- the value of a term at an index depends on an assignment of intensions only through its values
+-- at the index, where the intension of each variable free in a scope of `^` is rigid
+theorem IL.app_realize {σ : Signature Ty} (A : IL.Term K Γ σ) (e : Env (Ty.Intension E W) Γ)
+    (h : ∀ β (x : Var Γ β), IL.InUp x A → IsRigid (e β x)) (i : W) :
+    Args.app (IL.realize m A e) i = Args.app (IL.realize m A fun β x _ ↦ e β x i) i := by
+  induction A with
+  | leaf c => rfl
+  | var y => rfl
+  | nil => rfl
+  | prod a b iha ihb =>
+    exact Prod.ext (iha e (fun β x hx ↦ h β x (.inl hx))) (ihb e (fun β x hx ↦ h β x (.inr hx)))
+  | abs b ih =>
+    funext v
+    refine (ih (Env.cons (fun _ ↦ v) e) (fun β x hx ↦ ?_)).trans ?_
+    · cases x with
+      | zero => exact fun _ _ ↦ rfl
+      | succ x => exact h β x hx
+    · refine congrArg (fun e' ↦ Args.app (IL.realize m b e') i) ?_
+      funext β x
+      cases x <;> rfl
+  | func f r ih =>
+    cases f with
+    | lam α β => exact ih e h
+    | app α β =>
+      have := ih e h
+      exact congrArg (fun p : Ty.Domain E W (α ⇒ _) × Ty.Domain E W α ↦ p.1 p.2) this
+    | ident α =>
+      have := ih e h
+      exact congrArg (fun p : Ty.Domain E W α × Ty.Domain E W α ↦ (p.1 = p.2 : Prop)) this
+    | up α =>
+      show IL.realize m r e = IL.realize m r fun β x _ ↦ e β x i
+      refine Language.Term.realize_congr _ _ r fun β x hx ↦ ?_
+      funext j
+      exact h β x hx j i
+    | down α =>
+      have := ih e h
+      exact congrFun this i
+
+-- p. 14: the value of a modally closed term is independent of the index
+theorem IL.ModallyClosed.value_eq {σ : Signature Ty} {A : IL.Term K Γ σ}
+    (h : IL.ModallyClosed A) (g : Env (Ty.Domain E W) Γ) (i j : W) :
+    IL.value m A g i = IL.value m A g j := by
+  induction A with
+  | leaf c => exact h.elim
+  | var y => rfl
+  | nil => rfl
+  | prod a b iha ihb => exact Prod.ext (iha h.1 g) (ihb h.2 g)
+  | abs b ih =>
+    funext v
+    have := ih h (g.cons v)
+    rw [IL.value, IL.value, rigid_cons] at this
+    exact this
+  | func f r ih =>
+    cases f with
+    | lam α β => exact ih h g
+    | app α β =>
+      exact congrArg (fun p : Ty.Domain E W (α ⇒ _) × Ty.Domain E W α ↦ p.1 p.2) (ih h g)
+    | ident α =>
+      exact congrArg (fun p : Ty.Domain E W α × Ty.Domain E W α ↦ (p.1 = p.2 : Prop)) (ih h g)
+    | up α => rfl
+    | down α => exact h.elim
+
+theorem IL.ModallyClosed.isRigid_value {α : Ty} {A : IL.Term K Γ (.of ([], α))}
+    (h : IL.ModallyClosed A) (g : Env (Ty.Domain E W) Γ) : IsRigid (IL.value m A g) :=
+  h.value_eq m g
+
+/-- The substitution lemma of IL: a substituted term has the value of the term at the values of
+the substitutes, where the substitute for each variable free in a scope of `^` is rigid. -/
+theorem IL.value_subst {σ : Signature Ty} (A : IL.Term K Γ σ) (θ : IL.Substitution K Γ Δ)
+    (h : ∀ β (x : Var Γ β), IL.InUp x A →
+      ∀ g : Env (Ty.Domain E W) Δ, IsRigid (IL.value m (θ β x) g))
+    (g : Env (Ty.Domain E W) Δ) (i : W) :
+    IL.value m (A.subst θ) g i = IL.value m A (fun β x ↦ IL.value m (θ β x) g i) i := by
+  rw [IL.value, IL.realize, Language.Term.realize_subst]
+  exact IL.app_realize m A _ (fun β x hx ↦ h β x hx g) i
+
+/-- AS4 of IL (p. 19): λ-conversion, where no free occurrence of the variable lies within the scope
+of `^` or the argument is modally closed. -/
+theorem IL.value_app_lam {α β : Ty} (A : IL.Term K (β :: Γ) (.of ([], α)))
+    (B : IL.Term K Γ (.of ([], β)))
+    (h : ¬ IL.InUp .zero A ∨ IL.ModallyClosed B) (g : Env (Ty.Domain E W) Γ) (i : W) :
+    IL.value m (IL.app (IL.lam A) B) g i =
+      IL.value m (A.subst (.single B)) g i := by
+  rw [IL.value_subst m A _ (fun γ x hx g' ↦ ?_) g i]
+  · show Args.app (IL.realize m A (Env.cons (fun _ ↦ IL.value m B g i) (rigid g))) i =
+      Args.app (IL.realize m A (rigid _)) i
+    rw [← rigid_cons]
+    refine congrArg (fun e ↦ Args.app (IL.realize m A (rigid e)) i) ?_
+    funext γ x
+    cases x <;> rfl
+  · cases x with
+    | zero => exact fun j k ↦ (h.resolve_left (not_not_intro hx)).value_eq m g' j k
+    | succ x => exact fun _ _ ↦ rfl
 
 -- p. 14: `ˇ^A` always has the value of `A`
-theorem value_down_up (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
-    (g : ∀ n, Ty.Domain E W (Γ n)) (i : W) {α : Ty} (A : IL.Term Γ K α) :
-    (IL.Term.down (.up A)).value m g i = A.value m g i :=
+theorem IL.value_down_up {α : Ty} (A : IL.Term K Γ (.of ([], α))) (g : Env (Ty.Domain E W) Γ)
+    (i : W) :
+    IL.value m (IL.down (IL.up A)) g i = IL.value m A g i :=
   rfl
+
+end
 
 /-- The constant of the model for `^ˇA`: an individual concept. -/
 inductive Concept : Ty → Type
+  /-- The concept. -/
   | c : Concept (.intens .e)
 
 -- p. 14: `^ˇA` need not have the value of `A`, here for a concept whose meaning at each index is
 -- the concept constant at that index
-theorem value_up_down_ne :
-    (IL.Term.up (.down (.const Concept.c)) : IL.Term (fun _ ↦ .e) Concept _).value
-        (E := Bool) (fun | .c => fun i _ ↦ i) (fun _ ↦ false) true ≠
-      (IL.Term.const Concept.c : IL.Term (fun _ ↦ .e) Concept _).value (fun | .c => fun i _ ↦ i)
-        (fun _ ↦ false) true := by
-  intro h
-  simpa [IL.Term.value] using congrFun h false
+theorem IL.value_up_down_ne :
+    IL.value (E := Bool) (W := Bool) (K := Concept) (Γ := []) (fun | .c => fun i _ ↦ i)
+        (IL.up (IL.down (.leaf Concept.c))) (fun _ x ↦ nomatch x) true ≠
+      IL.value (K := Concept) (Γ := []) (fun | .c => fun i _ ↦ i) (.leaf Concept.c)
+        (fun _ x ↦ nomatch x) true :=
+  fun h ↦ Bool.false_ne_true (congrFun h false)
+
+-- unrestricted, the law fails: `(λx. ^x)(ˇc)` differs from `^ˇc` where `ˇc` is not rigid
+theorem IL.value_app_lam_ne :
+    IL.value (E := Bool) (W := Bool) (K := Concept) (Γ := []) (fun | .c => fun i _ ↦ i)
+        (IL.app (IL.lam (IL.up (.var .zero))) (IL.down (.leaf Concept.c)))
+        (fun _ x ↦ nomatch x) true ≠
+      IL.value (K := Concept) (Γ := []) (fun | .c => fun i _ ↦ i)
+        ((IL.up (K := Concept) (Γ := [.e]) (.var .zero)).subst
+          (.single (IL.down (.leaf Concept.c))))
+        (fun _ x ↦ nomatch x) true :=
+  fun h ↦ Bool.false_ne_true (congrFun h false).symm
+
+/-! ### The translation -/
 
 /-- The constants of Ty₂ the translation introduces: for each constant of IL of type `α`, a
 constant of type `⟨s,α⟩` naming its intension (p. 61). -/
 inductive Constant (K : Ty → Type u) : Ty → Type u
+  /-- The constant naming the intension of `c`. -/
   | intension {α : Ty} (c : K α) : Constant K (.intens α)
 
 /-- The interpretation of the constants of Ty₂: a constant's intension is the meaning `m` gives the
@@ -236,288 +385,208 @@ def Constant.interp (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α) :
     ∀ {α : Ty}, Constant K α → Ty.Domain E W α
   | _, .intension c => m c
 
-/-- The typing of the translate's indices: the index variable `0` has type `s`, and the index
-`n + 1` the type `Γ` gives `n`. -/
-def typing (Γ : ℕ → Ty) : ℕ → Ty
-  | 0 => .s
-  | n + 1 => Γ n
+section
 
-/-- The translate of a term of IL into Ty₂ (p. 61): a variable keeps its shape with its index
-shifted, a constant is its intension applied to the index variable, application, abstraction and
-identity keep their shape, `^A` is the abstraction of the translate of `A` over the index variable,
-and `ˇA` its application to that variable. -/
-def IL.Term.toTy2 : {α : Ty} → IL.Term Γ K α → Ty2.Term (typing Γ) (Constant K) α
-  | _, .var n => .var (n + 1)
-  | _, .const c => .app (.const (.intension c)) (.var 0)
-  | _, .app f a => .app f.toTy2 a.toTy2
-  | _, .lam n b => .lam (n + 1) b.toTy2
-  | _, .ident a b => .ident a.toTy2 b.toTy2
-  | _, .up a => .lam 0 a.toTy2
-  | _, .down a => .app a.toTy2 (.var 0)
+variable (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
+
+/-- The translate of a symbol applied to arguments whose translates are given. -/
+def transSym {Γ : List Ty} : {σ : Signature Ty} → {τ : Ty} → IL.Sym σ τ →
+    (∀ Δ : List Ty, Renaming Γ Δ → Var Δ .s → Ty2.Term (Constant K) Δ σ) →
+    ∀ Δ : List Ty, Renaming Γ Δ → Var Δ .s → Ty2.Term (Constant K) Δ (.of ([], τ))
+  | _, _, .lam α β, r, _, ρ, i => .func (.lam α β) (r _ ρ i)
+  | _, _, .app α β, r, _, ρ, i => .func (.app α β) (r _ ρ i)
+  | _, _, .ident α, r, _, ρ, i => .func (.ident α) (r _ ρ i)
+  | _, _, .up α, r, _, ρ, _ => .func (.lam .s α) (.abs (r _ (fun _ x ↦ .succ (ρ _ x)) .zero))
+  | _, _, .down α, r, _, ρ, i => .func (.app .s α) (.prod (r _ ρ i) (.var i))
+
+/-- The translate of a term of IL into Ty₂ (p. 61), its variables renamed by `ρ`, with `i` the
+index variable: a constant is its intension applied to `i`, application, abstraction and identity
+keep their shape, `^A` is the abstraction of the translate of `A` with the bound variable for its
+index variable, and `ˇA` the application of the translate of `A` to `i`. -/
+def toTy2 : {Γ : List Ty} → {σ : Signature Ty} → IL.Term K Γ σ →
+    ∀ Δ : List Ty, Renaming Γ Δ → Var Δ .s → Ty2.Term (Constant K) Δ σ
+  | _, _, .leaf c, _, _, i => .func (.app .s _) (.prod (.leaf (.intension c)) (.var i))
+  | _, _, .var x, _, ρ, _ => .var (ρ _ x)
+  | _, _, .nil, _, _, _ => .nil
+  | _, _, .prod a b, _, ρ, i => .prod (toTy2 a _ ρ i) (toTy2 b _ ρ i)
+  | _, _, .abs b, _, ρ, i => .abs (toTy2 b _ (ρ.lift _) (.succ i))
+  | _, _, .func f r, _, ρ, i => transSym f (toTy2 r) _ ρ i
+
+/-- Gallin's Lemma 8.2.1, that the translation preserves the semantics: under any assignment, the
+translate denotes the value of the term at the index the assignment gives the index variable. -/
+theorem eval_toTy2 {σ : Signature Ty} (A : IL.Term K Γ σ) (ρ : Renaming Γ Δ) (i : Var Δ .s)
+    (g : Env (Ty.Domain E W) Δ) :
+    Ty2.eval (Constant.interp m) (toTy2 A _ ρ i) g =
+      IL.value m A (fun α x ↦ g α (ρ α x)) (g _ i) := by
+  induction A generalizing Δ with
+  | leaf c => rfl
+  | var x => rfl
+  | nil => rfl
+  | prod a b iha ihb => exact Prod.ext (iha ρ i g) (ihb ρ i g)
+  | abs b ih =>
+    funext x
+    refine (ih (ρ.lift _) (.succ i) (g.cons x)).trans ?_
+    rw [IL.value, Env.cons_lift, rigid_cons]
+    rfl
+  | func f r ih =>
+    cases f with
+    | lam α β => exact ih ρ i g
+    | app α β =>
+      simp only [toTy2, transSym, Ty2.eval, Language.Term.realize]
+      rw [show Language.Term.realize (Ty2.std E W) _ (toTy2 r Δ ρ i) g = _ from ih ρ i g]; rfl
+    | ident α =>
+      simp only [toTy2, transSym, Ty2.eval, Language.Term.realize]
+      rw [show Language.Term.realize (Ty2.std E W) _ (toTy2 r Δ ρ i) g = _ from ih ρ i g]; rfl
+    | up α =>
+      funext j
+      exact ih (fun _ x ↦ .succ (ρ _ x)) .zero (g.cons j)
+    | down α =>
+      simp only [toTy2, transSym, Ty2.eval, Language.Term.realize]
+      rw [show Language.Term.realize (Ty2.std E W) _ (toTy2 r Δ ρ i) g = _ from ih ρ i g]; rfl
+
+/-- The translate of a term: the index variable is the newest, and the variables of the term keep
+their order. -/
+abbrev translate {σ : Signature Ty} (A : IL.Term K Γ σ) : Ty2.Term (Constant K) (.s :: Γ) σ :=
+  toTy2 A _ (fun _ ↦ .succ) .zero
 
 -- p. 61, clauses (ii), (iii) and (vi): `A(^B)` goes to `A*(λxₛ B*)`
 example (f : K (.intens .t ⇒ .t)) (p : K .t) :
-    (IL.Term.app (.const f) (.up (.const p)) : IL.Term Γ K .t).toTy2 =
-      .app (.app (.const (.intension f)) (.var 0))
-        (.lam 0 (.app (.const (.intension p)) (.var 0))) :=
+    translate (Γ := Γ) (IL.app (.leaf f) (IL.up (.leaf p))) =
+      Ty2.app (Ty2.app (.leaf (.intension f)) (.var .zero))
+        (Ty2.lam (Ty2.app (.leaf (.intension p)) (.var .zero))) :=
   rfl
 
-/-- Gallin's Lemma 8.2.1, that the translation preserves the semantics: under any assignment `g`
-of the translate's variables, the translate denotes the value of the term at the index `g 0` under
-the assignment `g` makes to the shifted variables. -/
-theorem eval_toTy2 (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
-    (g : ∀ n, Ty.Domain E W (typing Γ n)) {α : Ty} (A : IL.Term Γ K α) :
-    A.toTy2.eval (Constant.interp m) g = A.value m (fun n ↦ g (n + 1)) (g 0) := by
-  induction A generalizing g with
-  | var n => rfl
-  | const c => rfl
-  | app f a ihf iha => simp only [IL.Term.toTy2, Ty2.Term.eval, ihf, iha]; rfl
-  | lam n b ih =>
-    funext x
-    refine (ih (Function.update g (n + 1) x)).trans ?_
-    rw [Function.update_comp_eq_of_injective' g Nat.succ_injective n x,
-      Function.update_of_ne (Nat.succ_ne_zero n).symm]
-    rfl
-  | ident a b iha ihb =>
-    simp only [IL.Term.toTy2, Ty2.Term.eval, iha, ihb]
-    rfl
-  | up a ih =>
-    funext j
-    refine (ih (Function.update g 0 j)).trans ?_
-    rw [Function.update_comp_eq_of_forall_ne' g _ Nat.succ_ne_zero, Function.update_self]
-    rfl
-  | down a ih => simp only [IL.Term.toTy2, Ty2.Term.eval, ih]; rfl
+theorem eval_translate {σ : Signature Ty} (A : IL.Term K Γ σ) (g : Env (Ty.Domain E W) Γ)
+    (i : W) : Ty2.eval (Constant.interp m) (translate A) (g.cons i) = IL.value m A g i :=
+  eval_toTy2 m A _ _ _
 
-/-- Gallin's Theorem 8.2 (i): a formula is valid in IL, true in every model at every index under
-every assignment, exactly when its translate is valid in Ty₂. -/
-theorem valid_iff_valid_toTy2 (A : IL.Term Γ K .t) :
-    (∀ (E W : Type) [Nonempty E] [Nonempty W] (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
-      (g : ∀ n, Ty.Domain E W (Γ n)) (i : W), A.value m g i) ↔
-    ∀ (E W : Type) [Nonempty E] [Nonempty W] (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
-      (g : ∀ n, Ty.Domain E W (typing Γ n)), A.toTy2.eval (Constant.interp m) g := by
-  refine ⟨fun h E W _ _ m g ↦ ?_, fun h E W _ _ m g i ↦ ?_⟩
-  · rw [eval_toTy2]
-    exact h E W m _ _
-  · have := h E W m fun | 0 => i | n + 1 => g n
-    rwa [eval_toTy2] at this
+end
 
-/-! ### λ-conversion -/
+/-! ### Satisfiability, consequence and validity -/
 
-section Conversion
+/-- A set of formulas of Ty₂ is satisfiable when some standard model and assignment make each of
+them true (p. 60). -/
+def Ty2.Satisfiable (S : Set (Ty2.Term K Γ (.of ([], .t)))) : Prop :=
+  ∃ (E W : Type) (_ : Nonempty E) (_ : Nonempty W) (I : ∀ {α : Ty}, K α → Ty.Domain E W α)
+    (g : Env (Ty.Domain E W) Γ), ∀ B ∈ S, Ty2.eval I B g
 
-open Function
+/-- A formula of Ty₂ is a semantical consequence of a set of formulas when it is true in every
+standard model under every assignment that makes each of them true (p. 60). -/
+def Ty2.Entails (S : Set (Ty2.Term K Γ (.of ([], .t)))) (A : Ty2.Term K Γ (.of ([], .t))) : Prop :=
+  ∀ (E W : Type) [Nonempty E] [Nonempty W] (I : ∀ {α : Ty}, K α → Ty.Domain E W α)
+    (g : Env (Ty.Domain E W) Γ), (∀ B ∈ S, Ty2.eval I B g) → Ty2.eval I A g
 
-/-- The variables free in a term. -/
-def IL.Term.freeVars : {α : Ty} → IL.Term Γ K α → Finset ℕ
-  | _, .var n => {n}
-  | _, .const _ => ∅
-  | _, .app f a => f.freeVars ∪ a.freeVars
-  | _, .lam n b => b.freeVars.erase n
-  | _, .ident a b => a.freeVars ∪ b.freeVars
-  | _, .up a => a.freeVars
-  | _, .down a => a.freeVars
+/-- A formula of Ty₂ is valid when it is a semantical consequence of the empty set. -/
+def Ty2.Valid (A : Ty2.Term K Γ (.of ([], .t))) : Prop := Ty2.Entails ∅ A
 
-/-- p. 14: the modally closed terms, the smallest class holding the variables and every `^A`, and
-closed under application, identity and abstraction. -/
-def IL.Term.ModallyClosed : {α : Ty} → IL.Term Γ K α → Prop
-  | _, .var _ | _, .up _ => True
-  | _, .const _ | _, .down _ => False
-  | _, .app f a => f.ModallyClosed ∧ a.ModallyClosed
-  | _, .lam _ b => b.ModallyClosed
-  | _, .ident a b => a.ModallyClosed ∧ b.ModallyClosed
+/-- A set of formulas of IL is satisfiable when some model, index and assignment make each of them
+true (p. 15). -/
+def IL.Satisfiable (S : Set (IL.Term K Γ (.of ([], .t)))) : Prop :=
+  ∃ (E W : Type) (_ : Nonempty E) (_ : Nonempty W) (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
+    (g : Env (Ty.Domain E W) Γ) (i : W), ∀ B ∈ S, IL.value m B g i
 
-/-- The term with each free variable `n` replaced by `σ n`. -/
-def IL.Term.subst : {α : Ty} → IL.Term Γ K α → (∀ n, IL.Term Γ K (Γ n)) → IL.Term Γ K α
-  | _, .var n, σ => σ n
-  | _, .const c, _ => .const c
-  | _, .app f a, σ => .app (f.subst σ) (a.subst σ)
-  | _, .lam n b, σ => .lam n (b.subst (update σ n (.var n)))
-  | _, .ident a b, σ => .ident (a.subst σ) (b.subst σ)
-  | _, .up a, σ => .up (a.subst σ)
-  | _, .down a, σ => .down (a.subst σ)
+/-- A formula of IL is a semantical consequence of a set of formulas when it is true in every
+model at every index under every assignment that make each of them true (p. 15). -/
+def IL.Entails (S : Set (IL.Term K Γ (.of ([], .t)))) (A : IL.Term K Γ (.of ([], .t))) : Prop :=
+  ∀ (E W : Type) [Nonempty E] [Nonempty W] (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
+    (g : Env (Ty.Domain E W) Γ) (i : W), (∀ B ∈ S, IL.value m B g i) → IL.value m A g i
 
-/-- p. 19, condition (i) of AS4: no free occurrence of `x` lies within a part `λy C` where `y` is
-free in `B`. -/
-def IL.Term.FreeFor : {α : Ty} → IL.Term Γ K α → (x : ℕ) → IL.Term Γ K (Γ x) → Prop
-  | _, .var _, _, _ | _, .const _, _, _ => True
-  | _, .app f a, x, B => f.FreeFor x B ∧ a.FreeFor x B
-  | _, .lam y b, x, B => y = x ∨ ((x ∈ b.freeVars → y ∉ B.freeVars) ∧ b.FreeFor x B)
-  | _, .ident a b, x, B => a.FreeFor x B ∧ b.FreeFor x B
-  | _, .up a, x, B => a.FreeFor x B
-  | _, .down a, x, B => a.FreeFor x B
+/-- A formula of IL is valid when it is a semantical consequence of the empty set (p. 15). -/
+def IL.Valid (A : IL.Term K Γ (.of ([], .t))) : Prop := IL.Entails ∅ A
 
-/-- p. 19, the negation of condition (ii) of AS4: a free occurrence of `x` lies within the scope of
-`^`. -/
-def IL.Term.FreeInUp (x : ℕ) : {α : Ty} → IL.Term Γ K α → Prop
-  | _, .var _ | _, .const _ => False
-  | _, .app f a => f.FreeInUp x ∨ a.FreeInUp x
-  | _, .lam y b => y ≠ x ∧ b.FreeInUp x
-  | _, .ident a b => a.FreeInUp x ∨ b.FreeInUp x
-  | _, .up a => x ∈ a.freeVars
-  | _, .down a => a.FreeInUp x
+/-- The interpretations of the constants of the translates are the meanings of the constants of
+IL. -/
+def Constant.interpEquiv : (∀ {α : Ty}, K α → W → Ty.Domain E W α) ≃
+    (∀ {α : Ty}, Constant K α → Ty.Domain E W α) where
+  toFun m := Constant.interp m
+  invFun I := fun c ↦ I (.intension c)
+  left_inv _ := rfl
+  right_inv I := by funext α c; cases c; rfl
 
-theorem IL.Term.FreeInUp.mem_freeVars {x : ℕ} {α : Ty} {A : IL.Term Γ K α} (h : A.FreeInUp x) :
-    x ∈ A.freeVars := by
-  induction A <;> simp_all [IL.Term.FreeInUp, IL.Term.freeVars] <;> tauto
+/-- The translates of a set of formulas. -/
+abbrev translates (S : Set (IL.Term K Γ (.of ([], .t)))) :
+    Set (Ty2.Term (Constant K) (.s :: Γ) (.of ([], .t))) :=
+  (fun B ↦ translate B) '' S
 
-theorem succ_mem_freeVars_toTy2 {k : ℕ} {α : Ty} (A : IL.Term Γ K α) :
-    k + 1 ∈ A.toTy2.freeVars ↔ k ∈ A.freeVars := by
-  induction A <;> simp_all [IL.Term.toTy2, IL.Term.freeVars, Ty2.Term.freeVars]
+/-- Gallin's Theorem 8.2 (iii): a set of formulas is satisfiable in IL exactly when its translates
+are satisfiable in Ty₂. -/
+theorem satisfiable_iff (S : Set (IL.Term K Γ (.of ([], .t)))) :
+    IL.Satisfiable S ↔ Ty2.Satisfiable (translates S) := by
+  constructor
+  · rintro ⟨E, W, hE, hW, m, g, i, h⟩
+    exact ⟨E, W, hE, hW, Constant.interp m, g.cons i,
+      Set.forall_mem_image.2 fun B hB ↦ (eval_translate m B g i).mpr (h B hB)⟩
+  · rintro ⟨E, W, hE, hW, I, g, h⟩
+    obtain ⟨m, rfl⟩ := Constant.interpEquiv.surjective @I
+    exact ⟨E, W, hE, hW, m, _, g _ .zero, fun B hB ↦
+      (eval_toTy2 m B _ _ g).mp (h _ ⟨B, hB, rfl⟩)⟩
+
+-- Theorem 8.2 (ii)
+theorem entails_iff (S : Set (IL.Term K Γ (.of ([], .t)))) (A : IL.Term K Γ (.of ([], .t))) :
+    IL.Entails S A ↔ Ty2.Entails (translates S) (translate A) := by
+  refine ⟨fun h E W _ _ I g hS ↦ ?_, fun h E W _ _ m g i hS ↦ ?_⟩
+  · obtain ⟨m, rfl⟩ := Constant.interpEquiv.surjective @I
+    exact (eval_toTy2 m A _ _ g).mpr
+      (h E W m _ _ fun B hB ↦ (eval_toTy2 m B _ _ g).mp (hS _ ⟨B, hB, rfl⟩))
+  · exact (eval_translate m A g i).mp (h E W (Constant.interp m) (g.cons i)
+      (Set.forall_mem_image.2 fun B hB ↦ (eval_translate m B g i).mpr (hS B hB)))
+
+-- Theorem 8.2 (i)
+theorem valid_iff (A : IL.Term K Γ (.of ([], .t))) : IL.Valid A ↔ Ty2.Valid (translate A) := by
+  rw [IL.Valid, entails_iff, translates, Set.image_empty, Ty2.Valid]
+
+/-! ### Modal closure -/
+
+-- the variables of a translate are the index variable and the renamed variables of the term
+theorem occurs_toTy2 {σ : Signature Ty} {β : Ty} (A : IL.Term K Γ σ) (ρ : Renaming Γ Δ)
+    (i : Var Δ .s) (y : Var Δ β) (h : (toTy2 A _ ρ i).Occurs y) :
+    y.index = i.index ∨ ∃ γ, ∃ x : Var Γ γ, y.index = (ρ γ x).index := by
+  induction A generalizing Δ β with
+  | leaf c => exact .inl (h.resolve_left id)
+  | var x => exact .inr ⟨_, x, h⟩
+  | nil => exact h.elim
+  | prod a b iha ihb => exact h.elim (iha ρ i y) (ihb ρ i y)
+  | abs b ih =>
+    obtain h | ⟨γ, x, h⟩ := ih _ _ _ h
+    · exact .inl (Nat.succ.inj h)
+    · cases x with
+      | zero => cases h
+      | succ x => exact .inr ⟨γ, x, Nat.succ.inj h⟩
+  | func f r ih =>
+    cases f with
+    | lam α β => exact ih ρ i y h
+    | app α β => exact ih ρ i y h
+    | ident α => exact ih ρ i y h
+    | up α =>
+      obtain h | ⟨γ, x, h⟩ := ih _ _ _ h
+      · cases h
+      · exact .inr ⟨γ, x, Nat.succ.inj h⟩
+    | down α => exact h.elim (ih ρ i y) .inl
 
 /-- A term is modally closed exactly when its translate does not read the index variable. -/
-theorem modallyClosed_iff {α : Ty} (A : IL.Term Γ K α) :
-    A.ModallyClosed ↔ 0 ∉ A.toTy2.freeVars := by
-  induction A <;> simp_all [IL.Term.ModallyClosed, IL.Term.toTy2, Ty2.Term.freeVars]
-
--- p. 14: the value of a modally closed term is independent of the index
-theorem value_eq_of_modallyClosed (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
-    (g : ∀ n, Ty.Domain E W (Γ n)) (i j : W) {α : Ty} {A : IL.Term Γ K α}
-    (h : A.ModallyClosed) : A.value m g i = A.value m g j := by
-  have e := fun v : W ↦ eval_toTy2 m (fun | 0 => v | n + 1 => g n) A
-  refine (e i).symm.trans (.trans ?_ (e j))
-  refine Ty2.Term.eval_congr_of_agree _ _ fun n hn ↦ ?_
-  cases n with
-  | zero => exact absurd hn ((modallyClosed_iff A).1 h)
-  | succ n => rfl
-
-/-- The replacements of the translate that correspond to replacements in a term of IL: the index
-variable stays. -/
-def lift (σ : ∀ n, IL.Term Γ K (Γ n)) : ∀ n, Ty2.Term (typing Γ) (Constant K) (typing Γ n)
-  | 0 => .var 0
-  | n + 1 => (σ n).toTy2
-
-theorem toTy2_subst {α : Ty} (A : IL.Term Γ K α) (σ : ∀ n, IL.Term Γ K (Γ n)) :
-    (A.subst σ).toTy2 = A.toTy2.subst (lift σ) := by
-  induction A generalizing σ with
-  | var n => rfl
-  | const c => rfl
-  | app f a ihf iha => simp only [IL.Term.subst, IL.Term.toTy2, Ty2.Term.subst, ihf, iha]
-  | lam n b ih =>
-    simp only [IL.Term.subst, IL.Term.toTy2, Ty2.Term.subst, ih]
-    congr 2
-    funext k
-    cases k with
-    | zero => simp [lift]
-    | succ k =>
-      obtain rfl | hk := eq_or_ne k n
-      · simp [lift, IL.Term.toTy2]
-      · have hk' : k + 1 ≠ n + 1 := by omega
-        simp [lift, update_of_ne hk, update_of_ne hk']
-  | ident a b iha ihb => simp only [IL.Term.subst, IL.Term.toTy2, Ty2.Term.subst, iha, ihb]
-  | up a ih =>
-    simp only [IL.Term.subst, IL.Term.toTy2, Ty2.Term.subst, ih]
-    congr 2
-    funext k
-    cases k <;> simp [lift]
-  | down a ih => simp only [IL.Term.subst, IL.Term.toTy2, Ty2.Term.subst, ih]; rfl
-
-/-- The replacement of the translate's variable `x + 1` by the translate of `B`. -/
-abbrev replacement (x : ℕ) (B : IL.Term Γ K (Γ x)) :
-    ∀ n, Ty2.Term (typing Γ) (Constant K) (typing Γ n) :=
-  update (fun k ↦ .var k) (x + 1) B.toTy2
-
-theorem lift_update_var (x : ℕ) (B : IL.Term Γ K (Γ x)) :
-    lift (update (fun k ↦ .var k) x B) = replacement x B := by
-  funext k
-  cases k with
-  | zero => simp [lift]
-  | succ k =>
-    obtain rfl | hk := eq_or_ne k x
-    · simp [lift]
-    · have hk' : k + 1 ≠ x + 1 := by omega
-      simp [lift, update_of_ne hk, update_of_ne hk', IL.Term.toTy2]
-
-theorem replacement_self (x : ℕ) (B : IL.Term Γ K (Γ x)) :
-    replacement x B (x + 1) = B.toTy2 :=
-  update_self ..
-
-theorem replacement_of_ne {x m : ℕ} (hm : m ≠ x + 1) (B : IL.Term Γ K (Γ x)) :
-    replacement x B m = .var m :=
-  update_of_ne hm ..
-
-theorem update_replacement {x y : ℕ} (hy : y ≠ x + 1) (B : IL.Term Γ K (Γ x)) :
-    update (replacement x B) y (.var y) = replacement x B := by
-  funext k
-  obtain rfl | hk := eq_or_ne k y
-  · simp [update_of_ne hy]
-  · simp [update_of_ne hk]
-
-/-- Conditions (i), and (ii) or (ii'), of AS4 say that `B` is free for `x` in the translate. -/
-theorem freeFor_toTy2 {x : ℕ} {B : IL.Term Γ K (Γ x)} {α : Ty} {A : IL.Term Γ K α}
-    (h₁ : A.FreeFor x B) (h₂ : ¬ A.FreeInUp x ∨ B.ModallyClosed) :
-    A.toTy2.FreeFor (replacement x B) := by
-  induction A with
-  | var n => trivial
-  | const c => exact ⟨trivial, trivial⟩
-  | app f a ihf iha =>
-    simp only [IL.Term.FreeFor] at h₁
-    exact ⟨ihf h₁.1 (h₂.imp (fun h h' ↦ h (Or.inl h')) id),
-      iha h₁.2 (h₂.imp (fun h h' ↦ h (Or.inr h')) id)⟩
-  | lam y b ih =>
-    simp only [IL.Term.FreeFor] at h₁
-    simp only [IL.Term.toTy2, Ty2.Term.FreeFor]
-    obtain rfl | hyx := eq_or_ne y x
-    · refine ⟨fun m _ hm h ↦ ?_, ?_⟩
-      · rw [replacement_of_ne hm] at h
-        exact hm (Finset.mem_singleton.1 h).symm
-      · rw [replacement, update_idem, update_eq_self_iff.2 rfl]
-        exact Ty2.Term.freeFor_var _
-    · have hne : y + 1 ≠ x + 1 := by omega
-      obtain ⟨hcap, hb⟩ := h₁.resolve_left hyx
-      refine ⟨fun m hm hmy h ↦ ?_, ?_⟩
-      · obtain rfl | hmx := eq_or_ne m (x + 1)
-        · rw [replacement_self] at h
-          exact hcap ((succ_mem_freeVars_toTy2 b).1 hm) ((succ_mem_freeVars_toTy2 B).1 h)
-        · rw [replacement_of_ne hmx] at h
-          exact hmy (Finset.mem_singleton.1 h).symm
-      · rw [update_replacement hne]
-        exact ih hb (h₂.imp (fun h h' ↦ h ⟨hyx, h'⟩) id)
-  | ident a b iha ihb =>
-    simp only [IL.Term.FreeFor] at h₁
-    exact ⟨iha h₁.1 (h₂.imp (fun h h' ↦ h (Or.inl h')) id),
-      ihb h₁.2 (h₂.imp (fun h h' ↦ h (Or.inr h')) id)⟩
-  | up a ih =>
-    simp only [IL.Term.FreeFor] at h₁
-    simp only [IL.Term.toTy2, Ty2.Term.FreeFor]
-    refine ⟨fun m hm hm0 h ↦ ?_, ?_⟩
-    · obtain rfl | hmx := eq_or_ne m (x + 1)
-      · rw [replacement_self] at h
-        obtain h' | h' := h₂
-        · exact h' ((succ_mem_freeVars_toTy2 a).1 hm)
-        · exact (modallyClosed_iff B).1 h' h
-      · rw [replacement_of_ne hmx] at h
-        exact hm0 (Finset.mem_singleton.1 h).symm
-    · rw [update_replacement (by omega)]
-      exact ih h₁ (h₂.imp (fun h h' ↦ h h'.mem_freeVars) id)
-  | down a ih =>
-    simp only [IL.Term.FreeFor] at h₁
-    exact ⟨ih h₁ h₂, trivial⟩
-
-/-- p. 19, AS4 of IL: λ-conversion, where `B` is free for `x` in `A` and either no free occurrence
-of `x` lies within the scope of `^` or `B` is modally closed. It is AS4 of Ty₂ (p. 60), pulled back
-along the translation. -/
-theorem value_app_lam (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
-    (g : ∀ n, Ty.Domain E W (Γ n)) (i : W) {x : ℕ} {β : Ty} {A : IL.Term Γ K β}
-    {B : IL.Term Γ K (Γ x)} (h₁ : A.FreeFor x B) (h₂ : ¬ A.FreeInUp x ∨ B.ModallyClosed) :
-    (IL.Term.app (.lam x A) B).value m g i =
-      (A.subst (update (fun k ↦ .var k) x B)).value m g i := by
-  let g' : ∀ n, Ty.Domain E W (typing Γ n) := fun | 0 => i | n + 1 => g n
-  have e := Ty2.Term.eval_beta (Constant.interp m) (freeFor_toTy2 h₁ h₂) g'
-  have e₂ := eval_toTy2 m g' (A.subst (update (fun k ↦ .var k) x B))
-  rw [toTy2_subst, lift_update_var] at e₂
-  exact (eval_toTy2 m g' (.app (.lam x A) B)).symm.trans (e.trans e₂)
-
--- p. 16: unrestricted, the law fails: `(λx. ^x)(ˇc)` differs from `^ˇc` where `ˇc` is not rigid
-theorem value_app_lam_ne :
-    IL.Term.value (E := Bool) (fun | Concept.c => fun i _ ↦ i) (fun _ ↦ false) true
-        (.app (.lam 0 (.up (.var 0))) (.down (.const Concept.c)) :
-          IL.Term (fun _ ↦ .e) Concept _) ≠
-      IL.Term.value (E := Bool) (fun | Concept.c => fun i _ ↦ i) (fun _ ↦ false) true
-        ((.up (.var 0) : IL.Term (fun _ ↦ .e) Concept _).subst
-          (update (fun k ↦ .var k) 0 (.down (.const Concept.c)))) := by
-  intro h
-  simpa [IL.Term.value, IL.Term.subst] using congrFun h false
-
-end Conversion
+theorem modallyClosed_iff {σ : Signature Ty} (A : IL.Term K Γ σ) (ρ : Renaming Γ Δ)
+    (i : Var Δ .s) (hρ : ∀ β (x : Var Γ β), (ρ β x).index ≠ i.index) :
+    IL.ModallyClosed A ↔ ¬ (toTy2 A _ ρ i).Occurs i := by
+  induction A generalizing Δ with
+  | leaf c => exact iff_of_false id fun h ↦ h (.inr rfl)
+  | var x => exact iff_of_true trivial fun h ↦ hρ _ x h.symm
+  | nil => exact iff_of_true trivial id
+  | prod a b iha ihb => exact (and_congr (iha ρ i hρ) (ihb ρ i hρ)).trans not_or.symm
+  | abs b ih =>
+    refine ih _ _ fun β x h ↦ ?_
+    cases x with
+    | zero => cases h
+    | succ x => exact hρ β x (Nat.succ.inj h)
+  | func f r ih =>
+    cases f with
+    | lam α β => exact ih ρ i hρ
+    | app α β => exact ih ρ i hρ
+    | ident α => exact ih ρ i hρ
+    | up α =>
+      refine iff_of_true trivial fun h ↦ ?_
+      obtain h | ⟨γ, x, h⟩ := occurs_toTy2 r _ _ _ h
+      · cases h
+      · exact hρ γ x (Nat.succ.inj h).symm
+    | down α => exact iff_of_false id fun h ↦ h (.inr rfl)
 
 end Gallin1975

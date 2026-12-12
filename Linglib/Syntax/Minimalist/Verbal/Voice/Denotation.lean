@@ -6,10 +6,10 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Minimalist.Verbal.Voice
-public import Linglib.Semantics.ArgumentStructure.EventIdentification
 public import Linglib.Semantics.Composition.Rules
-public import Linglib.Semantics.Composition.Mode
+public import Linglib.Semantics.Composition.Mode.Basic
 public import Linglib.Semantics.Composition.Sorts
+public import Linglib.Semantics.Composition.Constituency
 
 /-!
 # The denotation of Voice
@@ -28,6 +28,12 @@ Modification](##Minimalist.Voice.binary_implicit); and to an expletive head, [Fu
 Application](##Minimalist.Voice.binary_expletive): the external argument is not an argument of
 the verb.
 
+## TODO
+
+* Kratzer ties a head to the Aktionsart of its verb phrase, the agent relation to actions and the
+  holder relation to states, by Event Identification being undefined on predicates of disjoint
+  sorts of eventualities. The eventualities here are one sort, so this is not stated.
+
 ## References
 
 * [kratzer-1996]
@@ -38,7 +44,7 @@ the verb.
 
 namespace Minimalist.Voice
 
-open ManySorted Interpreter ArgumentStructure
+open ManySorted Interpreter
 
 /-- The semantic type of a Voice head with the given variable, implicit or not. -/
 def tyOf : Option Instruction → Bool → Ty Base
@@ -74,26 +80,26 @@ abbrev grammar : ManySorted.Language (Ty Base) :=
 /-- A thematic head with its variable saturated and a predicate of eventualities combine by Event
 Identification and no other rule. -/
 theorem binary_thematic (i : Instruction) :
-    (typeDriven grammar).binary () (tyOf (some i) false) .vt = [⟨.evt, .inr .left⟩] :=
+    (typeDriven (N := Unit) grammar).binary (tyOf (some i) false) .vt = [⟨.evt, .inr .left⟩] :=
   rfl
 
 /-- Event Identification gives the head's relation conjoined with the verb phrase's predicate at
 the eventuality, the individual left open. -/
 theorem funMap_thematic (i : Instruction) (P : M.eventuality → Prop) :
     EventIdentification.eval M.Dom (.left (x := .e) (s := .v))
-      (valOf ρ (some i) false) P = eventIdentification (ρ i) P :=
+      (valOf ρ (some i) false) P = fun x e ↦ ρ i x e ∧ P e :=
   rfl
 
 /-- A thematic head with its variable implicit and a predicate of eventualities combine by
 Predicate Modification and no other rule. -/
 theorem binary_implicit (i : Instruction) :
-    (typeDriven grammar).binary () (tyOf (some i) true) .vt = [⟨.vt, .inl (.inr .pm)⟩] :=
+    (typeDriven (N := Unit) grammar).binary (tyOf (some i) true) .vt = [⟨.vt, .inl (.inr .pm)⟩] :=
   rfl
 
 /-- An expletive head takes a predicate of eventualities by Functional Application and no other
 rule. -/
 theorem binary_expletive (b : Bool) :
-    (typeDriven grammar).binary () (tyOf none b) .vt = [⟨.vt, .inl (.inl .fa)⟩] := by
+    (typeDriven (N := Unit) grammar).binary (tyOf none b) .vt = [⟨.vt, .inl (.inl .fa)⟩] := by
   cases b <;> rfl
 
 end Minimalist.Voice

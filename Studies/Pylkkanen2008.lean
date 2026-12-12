@@ -2,7 +2,6 @@ module
 
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Model
 public import Linglib.Semantics.ArgumentStructure.ThematicRole
-public import Linglib.Semantics.ArgumentStructure.EventIdentification
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Composition.Constituency
 public import Linglib.Semantics.Composition.Sorts
@@ -48,9 +47,8 @@ type `s`, so the book's `⟨s,t⟩` is `Ty.vt` and `⟨e,⟨s,t⟩⟩` is `Ty.ev
 compose exactly when the grammar has no rule at their types.
 
 Voice denotes what `Minimalist.Voice.Head.denote` gives the agentive head, the model's agent
-relation, and a transitive verb such as *eat*, the book's `λx.λe. eating(e) & theme(e,x)`, the
-Event Identification of its theme with its event predicate, so the conjuncts come in another
-order than the book's. In (16b) the theme is asserted twice, once from the verb and once from
+relation, and a transitive verb such as *eat*, the book's `λx.λe. eating(e) & theme(e,x)`.
+In (16b) the theme is asserted twice, once from the verb and once from
 the low applicative, where the book writes it once.
 
 Over an unergative the high applicative is built in its position of (6a), `unergative`, and the
@@ -61,9 +59,12 @@ unergative test and (102) rest on it (`Construction.ApplicativizesUnergative`).
 
 The third applicative diagnostic, the availability of the applied argument for depictive
 modification, is also a typing fact in the book: a depictive phrase is of type ⟨e,⟨s,t⟩⟩ and
-combines by Predicate Modification with constituents of that type, which a high Appl' is and a
-low Appl' is not. Predicate modification here conjoins predicates `⟨a,t⟩`, which `⟨e,⟨s,t⟩⟩` is
-not, so that diagnostic is recorded in the data rows only.
+combines with constituents of that type, which the verb, Voice′ and a high Appl′ are and a low
+Appl′ is not. The book calls the rule Predicate Modification; here it is the modification of two
+relations, `Interpreter.relationModification`, which the grammar adds to the rules of Voice. A
+depictive phrase and a predicate of events, as passive Voice′ is, combine by Event
+Identification alone, which leaves the individual of the depictive open. A saturated low ApplP
+takes a depictive phrase as its argument, in the place of the verb.
 
 The Voice-bundling status of the Bemba, Luganda, and Venda causatives is unknown (Table 3.1,
 note a), so only the English, Japanese, and Finnish heads are given as `CauseHead` values.
@@ -112,12 +113,14 @@ def lowAppl (theme : Entity → E → Prop) (poss : Entity → Entity → Prop) 
 /-- `lowApplTy` is the type of the low applicative head (15), `⟨e,⟨e,⟨⟨e,⟨s,t⟩⟩,⟨s,t⟩⟩⟩⟩`. -/
 abbrev lowApplTy : Ty Base := .e ⇒ .e ⇒ .evt ⇒ .vt
 
-/-- The book's rules of composition: Functional Application, Predicate Modification, and Event
-Identification of a relation of individuals to events with a predicate of events. -/
-abbrev grammar : ManySorted.Language (Ty Base) := Voice.grammar
+/-- The book's rules of composition: Functional Application, Predicate Modification, Event
+Identification of a relation of individuals to events with a predicate of events, and the
+modification of one such relation by another. -/
+abbrev grammar : ManySorted.Language (Ty Base) :=
+  Voice.grammar.sum (relationModification .e .v)
 
 /-- The rules a node admits, by the types of its daughters: every rule that applies. -/
-abbrev rules {N : Type} : Interpreter grammar N := typeDriven grammar
+abbrev rules : Interpreter grammar ℕ := typeDriven grammar
 
 -- (17): no rule combines a low applicative, at any stage of saturation, with an unergative verb
 theorem lowAppl_not_composes_unergative :
@@ -126,18 +129,55 @@ theorem lowAppl_not_composes_unergative :
   intro τ hτ u
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hτ
   rcases hτ with rfl | rfl | rfl <;>
-    exact ⟨⟨by rintro ((m | m) | m) <;> cases m⟩, ⟨by rintro ((m | m) | m) <;> cases m⟩⟩
+    exact ⟨⟨by rintro (((m | m) | m) | m) <;> cases m⟩, ⟨by rintro (((m | m) | m) | m) <;> cases m⟩⟩
 
 -- (18): the low ApplP takes a transitive verb by Functional Application
 theorem lowApplP_composes_transitive :
-    rules.binary () (.evt ⇒ .vt) .evt = [⟨.vt, .inl (.inl .fa)⟩] :=
+    rules.binary (.evt ⇒ .vt) .evt = [⟨.vt, .inl (.inl (.inl .fa))⟩] :=
   rfl
+
+/-! ### Depictives: a relation modifies a relation -/
+
+/-- `depTy` is the type of a depictive phrase (31), `⟨e,⟨s,t⟩⟩`. -/
+abbrev depTy : Ty Base := .evt
+
+/-- The type of Appl′, the applicative head with its first argument: `⟨e,⟨s,t⟩⟩` for the high
+head (13) with its verb phrase, and `⟨e,⟨⟨e,⟨s,t⟩⟩,⟨s,t⟩⟩⟩` for a low head (15) with its theme. -/
+def applBarTy : Appl.Head → Ty Base
+  | .high => .evt
+  | .low _ => .e ⇒ .evt ⇒ .vt
+
+-- (33), (34): a depictive phrase modifies a transitive verb or Voice′, and no other rule applies
+theorem depictive_composes :
+    rules.binary .evt depTy = [⟨.evt, .inr .rm⟩] :=
+  rfl
+
+-- (33): the modified relation holds of an individual and an event of which both the relation
+-- and the depictive hold, so the depictive is predicated of the open argument of its sister
+theorem depictive_apply {D : Base → Type} (f g : (Ty.evt).Dom D) (x : D .e) (e : D .v) :
+    RelationModification.eval D (.rm (x := .e) (s := .v)) f g x e ↔ f x e ∧ g x e :=
+  Iff.rfl
+
+-- (35): a predicate of events, as passive Voice′ is, takes a depictive phrase by Event
+-- Identification alone, the individual of the depictive left open
+theorem passive_depictive :
+    rules.binary .vt depTy = [⟨.evt, .inl (.inr .right)⟩] :=
+  rfl
+
+/-- §2.1.3.2: a depictive phrase combines with Appl′ exactly when the head is high. -/
+theorem applBar_depictive_iff (a : Appl.Head) :
+    (∃ u, Nonempty (grammar.Binary (applBarTy a) depTy u) ∨
+      Nonempty (grammar.Binary depTy (applBarTy a) u)) ↔ a = .high := by
+  rcases a with _ | _
+  · exact iff_of_true ⟨.evt, .inl ⟨.inr .rm⟩⟩ rfl
+  · refine iff_of_false ?_ nofun
+    rintro ⟨u, ⟨(((m | m) | m) | m)⟩ | ⟨(((m | m) | m) | m)⟩⟩ <;> cases m
 
 -- (103b): over a constituent whose open argument is the agent, the low ApplP holds of no event
 -- exactly when, if `x` passes to `y`, `x` is the theme of no event of which it is the agent
-theorem lowAppl_eventIdentification_eq_bot_iff {agent theme : Entity → E → Prop}
+theorem lowAppl_agent_eq_bot_iff {agent theme : Entity → E → Prop}
     {poss : Entity → Entity → Prop} {run : E → Prop} {x y : Entity} :
-    lowAppl theme poss x y (eventIdentification agent run) = ⊥ ↔
+    lowAppl theme poss x y (fun x e ↦ agent x e ∧ run e) = ⊥ ↔
       (poss x y → ∀ e, run e → agent x e → ¬ theme x e) := by
   refine ⟨fun h hp e hr ha ht ↦ (congrFun h e).mp ⟨⟨ha, hr⟩, ht, hp⟩,
     fun h ↦ funext fun e ↦ eq_false fun ⟨⟨ha, hr⟩, ht, hp⟩ ↦ h hp e hr ha ht⟩
@@ -268,8 +308,8 @@ def Word.val : {a : Ty Base} → Word a → a.Dom (Domains.Dom { entity := Entit
   | _, .applBen => M.benefactive
   | _, .applTo => lowAppl M.theme M.toPossession
   | _, .applFrom => lowAppl M.theme M.fromPossession
-  | _, .eat => eventIdentification M.theme M.eating
-  | _, .buy => eventIdentification M.theme M.buying
+  | _, .eat => fun x e ↦ M.eating e ∧ M.theme x e
+  | _, .buy => fun x e ↦ M.buying e ∧ M.theme x e
   | _, .run => M.running
   | _, .he => M.he
   | _, .wife => M.wife
@@ -282,23 +322,21 @@ def Word.val : {a : Ty Base} → Word a → a.Dom (Domains.Dom { entity := Entit
 /-- The meanings of a syntactic object in a model, by the book's rules. -/
 def meanings (t : PlanarSyntacticObject Minimalist.TokenLeaf) :
     List (Denotation { entity := Entity, eventuality := V }) :=
-  match t.toTree.skeleton (fun _ ↦ false) with
-  | some s => rules.values (D := Ty.Dom (Domains.Dom { entity := Entity, eventuality := V }))
-      inferInstance (Word.val M) words s
-  | none => []
+  t.toTree.values rules (D := Ty.Dom (Domains.Dom { entity := Entity, eventuality := V }))
+    inferInstance (Word.val M) words
 
 /-- (3): the Chaga benefactive means the event of eating the food of which he is the agent and
 his wife the beneficiary, by Functional Application of *eat* to *food*, Event Identification of
 the high applicative, Functional Application to *wife*, Event Identification of Voice and
 Functional Application to *he*. -/
 theorem meanings_chaga : meanings M chaga = [⟨.vt, fun e ↦
-    M.role .agent M.he e ∧ M.benefactive M.wife e ∧ M.theme M.food e ∧ M.eating e⟩] :=
+    M.role .agent M.he e ∧ M.benefactive M.wife e ∧ M.eating e ∧ M.theme M.food e⟩] :=
   rfl
 
 /-- (16b): *Mary bought John the book*, the low ApplP taking the verb as its argument, means the
 event of buying the book of which Mary is the agent, the book being to John's possession. -/
 theorem meanings_buyTree : meanings M buyTree = [⟨.vt, fun e ↦
-    M.role .agent M.mary e ∧ (M.theme M.book e ∧ M.buying e) ∧ M.theme M.book e ∧
+    M.role .agent M.mary e ∧ (M.buying e ∧ M.theme M.book e) ∧ M.theme M.book e ∧
       M.toPossession M.book M.john⟩] :=
   rfl
 
@@ -307,9 +345,7 @@ theorem meanings_unergative : meanings M unergative = [⟨.vt, fun e ↦
     M.role .agent M.he e ∧ M.benefactive M.wife e ∧ M.running e⟩] :=
   rfl
 
-/-- (103b): the low recipient applicative over the unergative *run*, its ApplP merged above
-Voice′, composes to the events of running of which Mary is the agent and the theme, Mary passing
-to the speaker's possession; the book boxes the agent and theme conjuncts as a contradiction. -/
+-- (103b)
 theorem meanings_ranMary : meanings M (ranMary applTo) = [⟨.vt, fun e ↦
     (M.role .agent M.mary e ∧ M.running e) ∧ M.theme M.mary e ∧
       M.toPossession M.mary M.speaker⟩] :=
@@ -318,7 +354,7 @@ theorem meanings_ranMary : meanings M (ranMary applTo) = [⟨.vt, fun e ↦
 -- (103b), with the source head
 theorem meanings_ranMary_applFrom : meanings M (ranMary applFrom) = [⟨.vt,
     lowAppl M.theme M.fromPossession M.mary M.speaker
-      (eventIdentification (M.role .agent) M.running)⟩] :=
+      (fun x e ↦ M.role .agent x e ∧ M.running e)⟩] :=
   rfl
 
 section CCommand
@@ -365,12 +401,12 @@ private def highModel : Model Unit Unit :=
 private theorem not_satisfiable_ranMary {h : LexicalItem.Token}
     (hh : ∀ (Entity V : Type) (M : Model Entity V), ∃ poss, meanings M (ranMary h) =
       [⟨.vt, lowAppl M.theme poss M.mary M.speaker
-        (eventIdentification (M.role .agent) M.running)⟩]) :
+        (fun x e ↦ M.role .agent x e ∧ M.running e)⟩]) :
     ¬ Satisfiable (ranMary h) := by
   rintro ⟨Entity, V, M, hM, P, hP, e, he⟩
   obtain ⟨poss, hposs⟩ := hh Entity V M
   rw [hposs, List.mem_singleton, Sigma.mk.inj_iff] at hP
-  have hbot := (lowAppl_eventIdentification_eq_bot_iff (poss := poss) (y := M.speaker)).2
+  have hbot := (lowAppl_agent_eq_bot_iff (poss := poss) (y := M.speaker)).2
     fun _ e hr ha ↦ hM M.mary e hr ha
   exact (congrFun ((eq_of_heq hP.2).trans hbot) e).mp he
 
@@ -446,6 +482,23 @@ theorem table21_static_iff_unergative :
     ∀ t ∈ table21, t.2.2.judgment = .acceptable ↔ t.2.1.judgment = .acceptable := by
   decide
 
+/-- A construction's applied argument takes a depictive, the third diagnostic, when a rule
+combines Appl′ with a depictive phrase. -/
+def Construction.DepictiveOfApplied (c : Construction) : Prop :=
+  0 < (rules.binary (applBarTy c.head) depTy).length
+
+instance : DecidablePred Construction.DepictiveOfApplied := fun _ ↦ Nat.decLt ..
+
+/-- The depictives of an applied argument, (26b), (40a) and (43a), with the construction of
+each. -/
+def depictiveRows : List (Construction × Datum) :=
+  [(.englishDOC, ex26b), (.japaneseDOC, ex40a), (.lugandaBenefactive, ex43a)]
+
+-- §2.1.3.2
+theorem depictiveRows_predicted :
+    ∀ t ∈ depictiveRows, t.2.judgment = .acceptable ↔ t.1.DepictiveOfApplied := by
+  decide
+
 -- Table 2.5
 theorem adversity_passives :
     Construction.japaneseGaplessAdversity.ApplicativizesUnergative ∧
@@ -459,28 +512,25 @@ theorem possessor_dative_transitivity :
 
 /-! ### Cause introduces a causing event, not a causer -/
 
--- (9), (14), (13b), (16), (15b)
-theorem melted_readings (M : EventStructure.Model E E)
-    (agent causer : Entity → E → Prop) (melt : E → Prop) (john : Entity) (e : E) :
-    (eventIdentification agent (ModalLogic.Diamond M.cause melt) john e ↔
-        agent john e ∧ ∃ e', e ~[M.cause] e' ∧ melt e') ∧
-      (eventIdentification causer melt john e ↔ causer john e ∧ melt e) :=
-  ⟨Iff.rfl, Iff.rfl⟩
+-- (9)
+theorem melted_causative (M : EventStructure.Model E E) (melt : E → Prop) (e : E) :
+    ModalLogic.Diamond M.cause melt e ↔ ∃ e', e ~[M.cause] e' ∧ melt e' :=
+  Iff.rfl
 
 /-- `causeTy` is the type of Cause (9), `⟨⟨s,t⟩,⟨s,t⟩⟩`. -/
 abbrev causeTy : Ty Base := .vt ⇒ .vt
 
 -- (18), (16a), §3.2: Cause applies to an unaccusative, and Voice is identified with it
 theorem unaccusative_causative :
-    rules.binary () causeTy .vt = [⟨.vt, .inl (.inl .fa)⟩] ∧
-      rules.binary () .evt .vt = [⟨.evt, .inr .left⟩] :=
+    rules.binary causeTy .vt = [⟨.vt, .inl (.inl (.inl .fa))⟩] ∧
+      rules.binary .evt .vt = [⟨.evt, .inl (.inr .left)⟩] :=
   ⟨rfl, rfl⟩
 
 -- (42), §3.3: no rule combines Cause with what Voice has been identified with, so that Voice
 -- is above Cause
 theorem cause_voice_order (u : Ty Base) :
     IsEmpty (grammar.Binary causeTy .evt u) ∧ IsEmpty (grammar.Binary .evt causeTy u) :=
-  ⟨⟨by rintro ((m | m) | m) <;> cases m⟩, ⟨by rintro ((m | m) | m) <;> cases m⟩⟩
+  ⟨⟨by rintro (((m | m) | m) | m) <;> cases m⟩, ⟨by rintro (((m | m) | m) | m) <;> cases m⟩⟩
 
 /-! ### Selection: Cause takes a root, a verb, or a phase -/
 
