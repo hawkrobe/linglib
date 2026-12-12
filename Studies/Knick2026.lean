@@ -180,9 +180,9 @@ theorem not_mem_present_perfective_of_subsingleton (hu : u.fst < u.snd)
   exact hu.ne (by simpa [he, he'] using congrArg (·.fst) (h e e' hP hP'))
 
 -- (48b), (51)
-theorem mem_present_perfective_of_unbounded (h : HasSubintervalProperty τ (P w))
+theorem mem_present_perfective_of_unbounded (h : Antitone (Event.runTimes τ (P w)))
     (hu : unbounded τ (P w) u) : w ∈ present u (fun w ↦ perfective τ (P w)) :=
-  h.unbounded_le_durative_perfective u hu
+  unbounded_le_durative_perfective (h.hasSubintervalProperty _) u hu
 
 /-! ### The modal -/
 
@@ -299,7 +299,7 @@ theorem exists_prospective_compl_perfective :
 /-- A predicate is of an Aktionsart when it is stative and has the subinterval property, or
 eventive and its events take time. -/
 def Describes : Dynamicity → (Unit → NonemptyInterval ℤ → Prop) → Prop
-  | .stative, P => ∀ w, HasSubintervalProperty id (P w)
+  | .stative, P => ∀ w, Antitone (P w)
   | .dynamic, P => ∀ w e, P w e → e.fst < e.snd
 
 /-- A bare verb of an Aktionsart has a present reading when some predicate of the Aktionsart
@@ -312,7 +312,7 @@ def Available (c : Dynamicity) : Tense → Prop
 
 -- the predicate true of every interval is stative
 private theorem describes_stative_true : Describes .stative fun _ _ ↦ True :=
-  fun _ ↦ hasSubintervalProperty_iff_witnesses.2 fun _ _ t _ ↦ ⟨t, rfl, trivial⟩
+  fun _ _ _ _ _ ↦ trivial
 
 theorem available_iff {c : Dynamicity} {t : Tense} :
     Available c t ↔ t = .future ∨ t = .present ∧ c = .stative := by

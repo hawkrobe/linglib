@@ -27,8 +27,8 @@ be](##exists_kelh_not_precedes), the reading of English *would*.
 * The paper gives the entry of the English past and none for the present; the present is taken to
   denote a reference time that is the utterance time.
 * Both conjuncts of (16)–(18) are perfective. The one in progress has the subinterval property, so
-  that a part of it lies within the reference time
-  (`Aspect.HasSubintervalProperty.unbounded_le_perfective`); the theorem takes that part as the
+  that a part of it lies within the reference time (`Aspect.unbounded_le_perfective_iff`); the
+  theorem takes that part as the
   event at the utterance time.
 * *Kelh* is the temporal operator of (36), `Aspect.prospective`; its modality and the enclitic
   *tu7* are not represented.

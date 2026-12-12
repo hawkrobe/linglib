@@ -96,9 +96,10 @@ theorem not_durative_perfective (h : ∀ e, P e → (τ e).fst < (τ e).snd) :
   (h e hP).not_ge ((NonemptyInterval.le_def.1 hle).2.trans (NonemptyInterval.le_def.1 hle).1)
 
 -- (44d)
-theorem durative_perfective_of_eq (hP : HasSubintervalProperty τ P) {e : E} (he : P e)
+theorem durative_perfective_of_eq (hP : Antitone (Event.runTimes τ P)) {e : E} (he : P e)
     (hτ : τ e = i) : durative (perfective τ P) i :=
-  unbounded_le_iff.1 hP.unbounded_le_perfective i (hτ ▸ Event.runTimes_τ he)
+  unbounded_le_iff.1 (unbounded_le_perfective_iff.2 (hP.hasSubintervalProperty _)) i
+    (hτ ▸ Event.runTimes_τ he)
 
 /-! ### Point 1: the universal perfect at both boundaries -/
 
@@ -175,7 +176,7 @@ theorem no_universal_of_perfective (h : ∀ e, P e → (τ e).fst < (τ e).snd) 
 
 /-- A perfective activity with *apo 1990 mexri tora* 'from 1990 until now' is true when an
 eventuality fills the span exactly (45). -/
-theorem bounded_activity_fills {e : E} (hP : HasSubintervalProperty τ P) (he : P e)
+theorem bounded_activity_fills {e : E} (hP : Antitone (Event.runTimes τ P)) (he : P e)
     (h₀ : t₀ ≤ t) (hτ : τ e = ⟨(t₀, t), h₀⟩) :
     perfect ((fun pts ↦ pts.fst = t₀) ⊓ durative (perfective τ P)) (.pure t) ∧
       ∃ e', P e' ∧ t ∈ τ e' :=

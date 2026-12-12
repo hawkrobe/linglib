@@ -14,8 +14,8 @@ Zhao's dissertation analyzes the Mandarin particles *le*, *méi-yǒu* and *guò*
 event in time with verbs and a degree on a scale in comparatives. A verbal projection denotes a
 quantifier over events, atomically distributive when the traces it applies at form a lower set,
 which for an existential quantifier is [the subinterval
-property](##Aspect.hasSubintervalProperty_iff_atomDist). *Le* is defined only of a
-quantifier that is not, so it [rejects a stative](##Zhao2025.not_le_dom_of_hasSubintervalProperty),
+property](##Aspect.antitone_runTimes_iff_atomDist). *Le* is defined only of a
+quantifier that is not, so it [rejects a stative](##Zhao2025.not_le_dom_of_antitone_runTimes),
 and a duration argument or a measure phrase [repairs the failure](##Zhao2025.le_dom_dur_iff)
 whatever length it names, a length being measured only off points. *Guò* introduces events whose
 trace surpasses their theme; they license *méi-yǒu* and [place the theme strictly
@@ -207,9 +207,9 @@ variable {W T : Type*} [LinearOrder T] {τ : E → NonemptyInterval T} {P : W �
 
 /-- (3.40): *le* is not defined of the existential quantifier of a predicate with the subinterval
 property, the bare stative. -/
-theorem not_le_dom_of_hasSubintervalProperty (hP : Aspect.HasSubintervalProperty τ (P w)) :
+theorem not_le_dom_of_antitone_runTimes (hP : Antitone (Event.runTimes τ (P w))) :
     ¬ (le τ (Det.some {e | P w e}) a).Dom :=
-  not_not_intro (hasSubintervalProperty_iff_atomDist.1 hP)
+  not_not_intro (antitone_runTimes_iff_atomDist.1 hP)
 
 -- in time the perfect viewpoint entails it: an event that precedes the evaluation time is over
 -- by its start
