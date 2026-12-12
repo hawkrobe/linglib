@@ -211,6 +211,10 @@ theorem viewpoint_imperfective_le_unbounded :
 /-- The perfective is closed under superintervals. -/
 theorem monotone_perfective (P : E → Prop) : Monotone (perfective τ P) := monotone_inclusive _
 
+/-- An interval containing no event of the predicate has no subinterval containing one. -/
+theorem antitone_not_perfective (P : E → Prop) : Antitone fun t ↦ ¬ perfective τ P t :=
+  fun _ _ hle h hp ↦ h (monotone_perfective P hle hp)
+
 /-- The non-strict imperfective is closed under subintervals. -/
 theorem antitone_unbounded (P : E → Prop) : Antitone (unbounded τ P) :=
   antitone_diamond_le _
@@ -240,12 +244,8 @@ theorem unbounded_of_imperfective {acc : NonemptyInterval T → SetRel W W} {P :
 
 /-- The perfective holds at a moment exactly when the moment is the run time of an event of the
 predicate. -/
-theorem perfective_pure_iff {a : T} : perfective τ P (.pure a) ↔ ∃ e, τ e = .pure a ∧ P e := by
-  rw [perfective_iff]
-  refine exists_congr fun e ↦ and_congr_left fun _ ↦ ⟨fun hle ↦ ?_, fun h ↦ h.le⟩
-  obtain ⟨h₁, h₂⟩ := NonemptyInterval.le_def.1 hle
-  exact NonemptyInterval.ext (Prod.ext (((τ e).fst_le_snd.trans h₂).antisymm h₁)
-    (h₂.antisymm (h₁.trans (τ e).fst_le_snd)))
+theorem perfective_pure_iff {a : T} : perfective τ P (.pure a) ↔ ∃ e, τ e = .pure a ∧ P e :=
+  inclusive_pure_iff
 
 /-- The perfective holds throughout an interval exactly when every moment of it is the run time
 of an event of the predicate. -/

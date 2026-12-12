@@ -98,9 +98,7 @@ theorem not_durative_perfective (h : ∀ e, P e → (τ e).fst < (τ e).snd) :
 -- (44d)
 theorem durative_perfective_of_eq (hP : HasSubintervalProperty τ P) {e : E} (he : P e)
     (hτ : τ e = i) : durative (perfective τ P) i :=
-  durative_iff.2 fun j hj ↦
-    let ⟨e', hτ', hP'⟩ := hasSubintervalProperty_iff_witnesses.1 hP e he j (hτ ▸ hj)
-    perfective_iff.2 ⟨e', hτ'.le, hP'⟩
+  unbounded_le_iff.1 hP.unbounded_le_perfective i (hτ ▸ Event.runTimes_τ he)
 
 /-! ### Point 1: the universal perfect at both boundaries -/
 

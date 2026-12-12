@@ -103,6 +103,10 @@ theorem inclusive_eq_of_monotone (hp : Monotone p) : inclusive p = p :=
 theorem durative_eq_of_antitone (hp : Antitone p) : durative p = p :=
   le_antisymm (durative_le p) fun _ h ↦ durative_iff.2 fun _ hs ↦ hp hs h
 
+/-- A property is closed under subintervals exactly when it entails its durative reading. -/
+theorem le_durative_iff : p ≤ durative p ↔ Antitone p :=
+  ⟨fun h _ _ hst ht ↦ durative_iff.1 (h _ ht) _ hst, fun h ↦ (durative_eq_of_antitone h).ge⟩
+
 @[simp] theorem inclusive_inclusive (p : NonemptyInterval T → Prop) :
     inclusive (inclusive p) = inclusive p :=
   inclusive_eq_of_monotone (monotone_inclusive p)
@@ -222,6 +226,25 @@ theorem isGreatest_timeTrace_subintervals (i : NonemptyInterval T) :
     IsGreatest (timeTrace (· ≤ i)) i.snd := by
   rw [timeTrace_subintervals, ← timeTrace_eq]
   exact isGreatest_timeTrace_eq i
+
+end PartialOrder
+
+section PartialOrder
+
+variable {T : Type*} [PartialOrder T] {p : NonemptyInterval T → Prop} {a : T}
+
+/-- At a moment the inclusive reading of a property is the property, a moment having no other
+subinterval. -/
+@[simp] theorem inclusive_pure_iff : inclusive p (.pure a) ↔ p (.pure a) :=
+  ⟨fun h ↦ let ⟨_, hs, hp⟩ := inclusive_iff.1 h
+    (NonemptyInterval.IsPoint.isMin (i₁ := .pure a) rfl).eq_of_le hs ▸ hp, le_inclusive p _⟩
+
+/-- A property holds, on its inclusive reading, throughout each of its intervals exactly when it
+holds at every moment of each of them. -/
+theorem le_durative_inclusive_iff :
+    p ≤ durative (inclusive p) ↔ ∀ i, p i → ∀ a ∈ i, p (.pure a) := by
+  simp only [Pi.le_def, le_Prop_eq, durative_iff_of_monotone (monotone_inclusive p),
+    inclusive_pure_iff]
 
 end PartialOrder
 
