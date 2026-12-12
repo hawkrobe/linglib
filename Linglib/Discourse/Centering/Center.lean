@@ -246,7 +246,8 @@ theorem Utterance.rank_le_of_cp {u : Utterance E R F} (h : u.cp = some e) (e' : 
     rw [List.filter_map]; rfl
   rw [cb, cb, h, Utterance.indexed, List.filter_map, List.argmax_map, List.argmax_map,
     Option.map_map, Option.map_map]
-  exact congrArg _ (List.argmax_toLex_toDual_snd ((List.pairwise_snd_lt_zipIdx _ _).filter _))
+  exact congrArg _ <| List.argmax_toLex (f := fun p : Realization E R F × ℕ ↦ p.1.role)
+    (g := fun p ↦ OrderDual.toDual p.2) <| ((List.pairwise_snd_lt_zipIdx _ _).filter _).imp le_of_lt
 
 @[simp] theorem Utterance.cp_indexed (u : Utterance E R F) : u.indexed.cp = u.cp := by
   rw [← cb_cf_self, ← cb_cf_self, Utterance.cf_indexed, cb_indexed]

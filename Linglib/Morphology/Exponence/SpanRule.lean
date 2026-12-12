@@ -141,7 +141,7 @@ variable {v : RuleSet (SpanRule n F)}
 /-- Elsewhere gaps propagate downward, since a rule applying at a grade applies at every higher
 one; spellout gaps propagate the other way (`SupersetRule.realize_eq_none_of_le`). -/
 theorem realize_eq_none_of_le (h : realize v g' = none) (hg : g ≤ g') : realize v g = none :=
-  Option.map_eq_none_iff.mpr <| RuleSet.selectBy_eq_none_of_applies
+  Option.map_eq_none_iff.mpr <| RuleSet.selectMinimal_eq_none_of_applies
     (fun _ _ hs ↦ le_trans hs hg) (Option.map_eq_none_iff.mp h)
 
 /-- The rule selected at a grade is realized at every lower grade its threshold reaches, so
@@ -160,7 +160,7 @@ theorem isContiguous_realize (hv : v.Antihomophonous) : IsContiguous (realize v)
 
 theorem realize_const_of_cap {m : Fin n} (hcap : ∀ it ∈ v, it.threshold ≤ m) (hg : m ≤ g)
     (hg' : m ≤ g') : realize v g = realize v g' :=
-  RuleSet.realize_congr <| List.filter_congr fun it hit ↦ by
+  RuleSet.realizeMinimal_congr <| List.filter_congr fun it hit ↦ by
     simp [le_trans (hcap it hit) hg, le_trans (hcap it hit) hg']
 
 private theorem threshold_le_one {it : SpanRule 3 F} (h0 : (it.spans : ℕ) = 0)
@@ -185,11 +185,11 @@ theorem exists_portmanteau_of_ne {v : RuleSet (SpanRule 3 F)} (hA : Adjacent v)
     ∃ it, v.selectBy threshold 2 = some it ∧ 0 < (it.spans : ℕ) := by
   rcases hw : v.selectBy threshold 2 with - | w
   · refine absurd ?_ h12
-    simp [RuleSet.realize, hw, RuleSet.selectBy_eq_none_of_applies
+    simp [RuleSet.realizeMinimal, hw, RuleSet.selectMinimal_eq_none_of_applies
       (fun _ _ hs ↦ le_trans hs (by decide : (1 : Fin 3) ≤ 2)) hw]
   · refine ⟨w, rfl, Nat.pos_of_ne_zero fun h0 ↦ h12 ?_⟩
     exact realize_eq_of_threshold_le hw
-      (threshold_le_one h0 (hA w (RuleSet.selectBy_mem hw))) (by decide)
+      (threshold_le_one h0 (hA w (RuleSet.selectMinimal_mem hw))) (by decide)
 
 /-! ### Grounded rule sets -/
 
@@ -199,8 +199,8 @@ theorem exists_selectBy_threshold_eq (hG : Grounded v) (hit : it ∈ v) (hg : g 
     ∃ w, v.selectBy threshold g = some w ∧ w.threshold = g := by
   obtain ⟨jt, hjt, rfl⟩ := hG hg ⟨it, hit, rfl⟩
   obtain ⟨w, hw⟩ := Option.isSome_iff_exists.mp
-    (RuleSet.selectBy_isSome_iff (f := threshold).mpr ⟨jt, hjt, le_rfl⟩)
-  exact ⟨w, hw, le_antisymm (RuleSet.selectBy_applies hw)
+    (RuleSet.selectMinimal_isSome_iff (key := OrderDual.toDual ∘ threshold).mpr ⟨jt, hjt, le_rfl⟩)
+  exact ⟨w, hw, le_antisymm (RuleSet.selectMinimal_applies hw)
     (RuleSet.le_of_selectBy_eq_some hw hjt le_rfl)⟩
 
 theorem realize_ne_of_grounded (hv : v.Antihomophonous) (hG : Grounded v) (hit : it ∈ v)
@@ -208,8 +208,8 @@ theorem realize_ne_of_grounded (hv : v.Antihomophonous) (hG : Grounded v) (hit :
   obtain ⟨w, hw, rfl⟩ := exists_selectBy_threshold_eq hG hit (hg.le.trans hg')
   obtain ⟨w', hw', rfl⟩ := exists_selectBy_threshold_eq hG hit hg'
   intro h
-  simp only [RuleSet.realize, hw, hw', Option.map_some, Option.some.injEq] at h
-  exact hg.ne (congrArg _ (hv (RuleSet.selectBy_mem hw) (RuleSet.selectBy_mem hw') h))
+  simp only [RuleSet.realizeMinimal, hw, hw', Option.map_some, Option.some.injEq] at h
+  exact hg.ne (congrArg _ (hv (RuleSet.selectMinimal_mem hw) (RuleSet.selectMinimal_mem hw') h))
 
 /-- A grounded antihomophonous rule set that realizes two grades alike has no threshold above the
 lower one. -/
@@ -219,10 +219,10 @@ theorem threshold_le_of_realize_eq (hv : v.Antihomophonous) (hG : Grounded v) (h
   rcases le_total g' it.threshold with h' | h'
   · exact realize_ne_of_grounded hv hG hit hg h' h
   · obtain ⟨w, hw⟩ := Option.isSome_iff_exists.mp
-      (RuleSet.selectBy_isSome_iff (f := threshold).mpr ⟨it, hit, h'⟩)
-    exact realize_ne_of_grounded hv hG (RuleSet.selectBy_mem hw)
+      (RuleSet.selectMinimal_isSome_iff (key := OrderDual.toDual ∘ threshold).mpr ⟨it, hit, h'⟩)
+    exact realize_ne_of_grounded hv hG (RuleSet.selectMinimal_mem hw)
       (hlt.trans_le (RuleSet.le_of_selectBy_eq_some hw hit h')) le_rfl
-      (h.trans (realize_eq_of_threshold_le hw le_rfl (RuleSet.selectBy_applies hw)).symm)
+      (h.trans (realize_eq_of_threshold_le hw le_rfl (RuleSet.selectMinimal_applies hw)).symm)
 
 /-- *AAB ([bobaljik-2012] §5.3.1): over three grades, an antihomophonous rule set meeting the
 markedness condition with adjacent contexts that realizes the positive and the comparative alike

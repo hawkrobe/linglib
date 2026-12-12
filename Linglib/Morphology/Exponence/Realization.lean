@@ -66,8 +66,8 @@ theorem isUnivalent_toRealization : (v.toRealization f site).IsUnivalent :=
 /-- An index is licensed in a context exactly when some rule applies at its site. -/
 theorem isLicensed_toRealization_iff :
     (v.toRealization f site).IsLicensed i c ↔ ∃ r ∈ v, Applies r (site i c) := by
-  rw [toRealization, Realization.isLicensed_ofOption_iff, realize, Option.isSome_map,
-    selectBy_isSome_iff]
+  rw [toRealization, Realization.isLicensed_ofOption_iff, realize, realizeMinimal,
+    Option.isSome_map, selectMinimal_isSome_iff]
 
 /-- An index is suppletive exactly when two of its contexts select distinct exponents. -/
 theorem isSuppletive_toRealization_iff : (v.toRealization f site).IsSuppletive i ↔
