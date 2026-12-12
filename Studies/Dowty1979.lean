@@ -2,6 +2,7 @@ module
 
 public import Linglib.Core.Order.Interval.Basic
 public import Linglib.Logic.Temporal.HistoricalNecessity.Alternatives
+public import Linglib.Logic.Temporal.IntervalProperty
 public import Linglib.Data.Examples.Dowty1979
 public import Linglib.Data.Examples.Readers
 
@@ -114,11 +115,11 @@ theorem mem_of_mem_prog {F : Temporal.TWFrame W T}
     {inertia : W → NonemptyInterval T → Set W}
     (hInr : ∀ w I, inertia w I ⊆ F.alternatives ⟨w, I.snd⟩)
     (hagree : ∀ v ∈ F.alternatives ⟨w, I.snd⟩, I ∈ φ v ↔ I ∈ φ w)
-    (hsub : ∀ v J J', J ≤ J' → ¬ J.IsPoint → J' ∈ φ v → J ∈ φ v)
+    (hsub : ∀ v, Temporal.HasSubintervalProperty {J | ¬ J.IsPoint} (· ∈ φ v))
     (hne : (inertia w I).Nonempty) (hI : ¬ I.IsPoint) (h : I ∈ prog inertia φ w) : I ∈ φ w :=
   let ⟨v, hv⟩ := hne
   let ⟨_, hI', hall⟩ := h
-  (hagree v (hInr w I hv)).1 (hsub v I _ hI'.le hI (hall v hv))
+  (hagree v (hInr w I hv)).1 (hsub v hI'.le hI (hall v hv))
 
 end Defs
 

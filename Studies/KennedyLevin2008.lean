@@ -49,9 +49,9 @@ phrase requires at least its degree of change here and exactly that degree there
 ## TODO
 
 * Derive the telicity of the two readings from their truth conditions rather than from the
-  standard. The atelic reading lacks `Aspect.HasSubintervalProperty`, since nothing changes over
-  a point interval, so the atelic half needs a subinterval property relative to a minimal
-  duration.
+  standard. Nothing changes over a point interval, so the run times of the atelic reading are not
+  closed under subintervals, and the atelic half needs `Temporal.HasSubintervalProperty` at the
+  granularity of a minimal duration.
 
 ## References
 

@@ -21,6 +21,13 @@ subintervals: `inclusive p` is monotone and equals `p` when `p` is monotone, and
 antitone and equals `p` when `p` is antitone. Possibility over superintervals,
 `◇[{x | x.fst ≤ x.snd}] p`, is left adjoint to `durative`, and what it yields is antitone.
 
+An interval property has the subinterval property at a granularity, a set of intervals, when it
+holds at every subinterval in the granularity of an interval at which it holds. At all intervals
+this is closure under subintervals, which is the property of states. At the moments alone it is
+what makes the inclusive reading of the property hold throughout each of its intervals, and at
+the intervals larger than a moment it is the property of activities, which need time to count as
+going on.
+
 The time trace `timeTrace p` of an interval property is the set of moments its intervals cover,
 which are the moments `a` at which `p` is possible along containment,
 `◇[{x | x.fst ≤ x.snd}] p (.pure a)`. The trace of `(· = i)` and of `(· ≤ i)` is `i`.
@@ -28,6 +35,7 @@ which are the moments `a` at which `p` is possible along containment,
 ## Main definitions
 
 * `Temporal.inclusive`, `Temporal.durative`: possibility and necessity over subintervals.
+* `Temporal.HasSubintervalProperty`: the subinterval property at a granularity.
 * `Temporal.timeTrace`: the moments an interval property covers.
 * `Temporal.timeTraceSupBotHom`: the time trace as a map preserving joins and the bottom.
 
@@ -45,6 +53,7 @@ which are the moments `a` at which `p` is possible along containment,
 
 * [dowty-1979]
 * [krifka-1989]
+* [taylor-1977]
 -/
 
 @[expose] public section
@@ -103,6 +112,10 @@ theorem inclusive_eq_of_monotone (hp : Monotone p) : inclusive p = p :=
 theorem durative_eq_of_antitone (hp : Antitone p) : durative p = p :=
   le_antisymm (durative_le p) fun _ h ↦ durative_iff.2 fun _ hs ↦ hp hs h
 
+/-- A property is closed under subintervals exactly when it entails its durative reading. -/
+theorem le_durative_iff : p ≤ durative p ↔ Antitone p :=
+  ⟨fun h _ _ hst ht ↦ durative_iff.1 (h _ ht) _ hst, fun h ↦ (durative_eq_of_antitone h).ge⟩
+
 @[simp] theorem inclusive_inclusive (p : NonemptyInterval T → Prop) :
     inclusive (inclusive p) = inclusive p :=
   inclusive_eq_of_monotone (monotone_inclusive p)
@@ -119,6 +132,42 @@ theorem durative_iff_of_monotone (hp : Monotone p) : durative p t ↔ ∀ a ∈ 
   obtain ⟨h₁, h₂⟩ := NonemptyInterval.le_def.1 hs
   exact hp (NonemptyInterval.pure_le_iff.2 ⟨le_rfl, s.fst_le_snd⟩)
     (h s.fst ⟨h₁, s.fst_le_snd.trans h₂⟩)
+
+/-! ### The subinterval property -/
+
+/-- An interval property has the subinterval property at a granularity `g`, a set of intervals,
+when it holds at every subinterval in `g` of an interval at which it holds. At the granularity of
+all intervals this is closure under subintervals, `Antitone p`. At the moments it is half of the
+postulate of [taylor-1977] for states, and at the intervals larger than a moment it is his
+postulate for activities; [dowty-1979] restricts a durative adverbial to the subintervals large
+enough for the activity. -/
+def HasSubintervalProperty (g : Set (NonemptyInterval T)) (p : NonemptyInterval T → Prop) : Prop :=
+  ∀ ⦃s t⦄, s ≤ t → s ∈ g → p t → p s
+
+@[simp] theorem hasSubintervalProperty_univ :
+    HasSubintervalProperty Set.univ p ↔ Antitone p :=
+  ⟨fun h _ _ hst ht ↦ h hst trivial ht, fun h _ _ hst _ ht ↦ h hst ht⟩
+
+theorem HasSubintervalProperty.anti {g g' : Set (NonemptyInterval T)}
+    (h : HasSubintervalProperty g' p) (hg : g ⊆ g') : HasSubintervalProperty g p :=
+  fun _ _ hst hs ↦ h hst (hg hs)
+
+theorem _root_.Antitone.hasSubintervalProperty (hp : Antitone p) (g : Set (NonemptyInterval T)) :
+    HasSubintervalProperty g p :=
+  (hasSubintervalProperty_univ.2 hp).anti (Set.subset_univ g)
+
+theorem hasSubintervalProperty_union {g g' : Set (NonemptyInterval T)} :
+    HasSubintervalProperty (g ∪ g') p ↔ HasSubintervalProperty g p ∧ HasSubintervalProperty g' p :=
+  ⟨fun h ↦ ⟨h.anti Set.subset_union_left, h.anti Set.subset_union_right⟩,
+    fun h _ _ hst hs ↦ hs.elim (h.1 hst) (h.2 hst)⟩
+
+/-- A property is closed under subintervals exactly when it has the subinterval property at the
+moments and at the intervals larger than a moment. -/
+theorem antitone_iff_hasSubintervalProperty_isPoint :
+    Antitone p ↔ HasSubintervalProperty {s | s.IsPoint} p ∧
+      HasSubintervalProperty {s | ¬ s.IsPoint} p := by
+  rw [← hasSubintervalProperty_union, ← hasSubintervalProperty_univ]
+  exact iff_of_eq (congrArg (HasSubintervalProperty · p) (Set.union_compl_self _).symm)
 
 /-! ### Superintervals
 
@@ -222,6 +271,35 @@ theorem isGreatest_timeTrace_subintervals (i : NonemptyInterval T) :
     IsGreatest (timeTrace (· ≤ i)) i.snd := by
   rw [timeTrace_subintervals, ← timeTrace_eq]
   exact isGreatest_timeTrace_eq i
+
+end PartialOrder
+
+section PartialOrder
+
+variable {T : Type*} [PartialOrder T] {p : NonemptyInterval T → Prop} {a : T}
+
+/-- At a moment the inclusive reading of a property is the property, a moment having no other
+subinterval. -/
+@[simp] theorem inclusive_pure_iff : inclusive p (.pure a) ↔ p (.pure a) :=
+  ⟨fun h ↦ let ⟨_, hs, hp⟩ := inclusive_iff.1 h
+    (NonemptyInterval.IsPoint.isMin (i₁ := .pure a) rfl).eq_of_le hs ▸ hp, le_inclusive p _⟩
+
+/-- A property has the subinterval property at the moments when it holds at every moment of
+each of its intervals. -/
+theorem hasSubintervalProperty_isPoint_iff :
+    HasSubintervalProperty {s | s.IsPoint} p ↔ ∀ i, p i → ∀ a ∈ i, p (.pure a) :=
+  ⟨fun h _ hi _ ha ↦ h (NonemptyInterval.pure_le_iff.2 ha) rfl hi, fun h s t hst hs ht ↦ by
+    have hle : NonemptyInterval.pure s.fst ≤ s :=
+      NonemptyInterval.pure_le_iff.2 ⟨le_rfl, s.fst_le_snd⟩
+    rw [le_antisymm (hs.isMin hle) hle]
+    exact h t ht _ (NonemptyInterval.pure_le_iff.1 (hle.trans hst))⟩
+
+/-- A property holds, on its inclusive reading, throughout each of its intervals exactly when it
+has the subinterval property at the moments. -/
+theorem le_durative_inclusive_iff :
+    p ≤ durative (inclusive p) ↔ HasSubintervalProperty {s | s.IsPoint} p := by
+  simp only [hasSubintervalProperty_isPoint_iff, Pi.le_def, le_Prop_eq,
+    durative_iff_of_monotone (monotone_inclusive p), inclusive_pure_iff]
 
 end PartialOrder
 

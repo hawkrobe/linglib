@@ -35,6 +35,9 @@ theorem runTimes_iff : runTimes τ P s ↔ ∃ e, τ e = s ∧ P e := .rfl
 
 theorem runTimes_τ {e : E} (h : P e) : runTimes τ P (τ e) := ⟨e, rfl, h⟩
 
+theorem setOf_runTimes : {s | runTimes τ P s} = τ '' {e | P e} :=
+  Set.ext fun _ ↦ exists_congr fun _ ↦ and_comm
+
 /-- Possibility of a run time along a relation is possibility of an event along it. -/
 theorem diamond_runTimes_iff {α : Type*} {R : SetRel α (NonemptyInterval T)} {a : α} :
     ◇[R] (runTimes τ P) a ↔ ∃ e, a ~[R] τ e ∧ P e := by
